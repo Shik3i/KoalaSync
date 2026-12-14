@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" class="lang-en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoalaSync Error Messages | Meaning and Fix for Each One</title>
+    <meta name="description" content="Every error message KoalaSync can show — Room no longer exists, Invalid password, Room full, Server capacity reached, Incompatible protocol version, Duplicate Identity and more — with the exact cause and the fix.">
+    <meta name="robots" content="index, follow">
+    <link rel="preload" href="style.min.css" as="style">
+    <link rel="stylesheet" href="style.min.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+    <link rel="canonical" href="https://sync.koalastuff.net/errors">
+    <link rel="alternate" hreflang="en" href="https://sync.koalastuff.net/errors">
+    <link rel="alternate" hreflang="x-default" href="https://sync.koalastuff.net/errors">
+    <link rel="alternate" type="text/markdown" href="https://sync.koalastuff.net/llms.txt" title="KoalaSync information for AI assistants">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://sync.koalastuff.net/errors">
+    <meta property="og:title" content="KoalaSync Error Messages">
+    <meta property="og:description" content="What each KoalaSync error message means, why it appears, and what actually fixes it.">
+    <meta property="og:image" content="https://sync.koalastuff.net/assets/og-image.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="KoalaSync browser extension">
+    <meta property="og:site_name" content="KoalaSync">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="KoalaSync Error Messages">
+    <meta name="twitter:description" content="What each KoalaSync error message means, why it appears, and what actually fixes it.">
+    <meta name="twitter:image" content="https://sync.koalastuff.net/assets/og-image.png">
+    <meta name="twitter:image:alt" content="KoalaSync browser extension">
+    <meta name="theme-color" content="#10190e">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://sync.koalastuff.net/#website",
+          "name": "KoalaSync",
+          "url": "https://sync.koalastuff.net/"
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://sync.koalastuff.net/#organization",
+          "name": "KoalaSync",
+          "url": "https://sync.koalastuff.net/",
+          "logo": "https://sync.koalastuff.net/assets/NewLogoIcon.webp",
+          "sameAs": ["https://github.com/Shik3i/KoalaSync"]
+        },
+        {
+          "@type": ["TechArticle", "FAQPage"],
+          "@id": "https://sync.koalastuff.net/errors#webpage",
+          "name": "KoalaSync Error Messages",
+          "headline": "KoalaSync error messages: meaning and fix",
+          "description": "Reference for every error message the KoalaSync relay and extension can show, including cause and fix.",
+          "url": "https://sync.koalastuff.net/errors",
+          "datePublished": "2026-12-14",
+          "dateModified": "2026-12-14",
+          "inLanguage": "en",
+          "isPartOf": {"@id": "https://sync.koalastuff.net/#website"},
+          "publisher": {"@id": "https://sync.koalastuff.net/#organization"},
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What does Room no longer exists mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The relay has no room with that ID. Rooms live in memory only and are deleted when the last participant leaves or after two hours without activity. Ask the host for a fresh invite link, check the room ID in Manual Connect, and make sure everyone uses the same relay."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Invalid password mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The room is password protected and the password sent with the join did not match. Use the host's invite link, which carries the password, instead of typing room ID and password by hand."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Too many failed attempts mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Five failed password attempts for one IP address and room block further attempts for 15 minutes. Wait for the block to expire and then join with the host's invite link."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Room full mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The room reached the relay's participant limit, which defaults to 25 per room on a self-hosted relay. Join later, use a second room, or raise MAX_PEERS_PER_ROOM on your own relay."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Server capacity reached mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The relay reached its maximum number of rooms, which defaults to 1000 on a self-hosted relay. Retry later, join an existing room, or run your own relay."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Incompatible protocol version mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Extension and relay speak different protocol versions and the relay requires an exact match. Update the extension, and update a custom relay to the same release."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Version too old mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The relay enforces a minimum extension version. Update KoalaSync to the version named in the message or newer."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Unauthorized mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The client token does not match the relay, which happens with mixed versions or a relay that is not a KoalaSync relay. Use the official relay or a relay image from the same release."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Duplicate Identity mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Two connections use the same peer ID, and the relay disconnects the older one. Regenerate the peer ID in the popup settings, and use one browser profile per participant."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Room closed mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The relay ended the room because all participants had left or because it was inactive for two hours. Create a new room or ask the host for a new invite."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why was I removed from the room after inactivity?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The extension sends a heartbeat every 15 seconds. After five minutes without one, the relay removes the participant. This happens with sleeping laptops, discarded or frozen tabs, and network loss."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Server is restarting mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The relay is restarting for a deploy or maintenance and the extension reconnects automatically. Wait a moment; no action is required."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Room list refresh is rate limited mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The public room list has a ten second cooldown. Wait a few seconds before refreshing again."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What does Join error mean?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The relay could not complete the join, usually because too many actions arrived in a short time or the connection was in an unexpected state. Reload the popup page and try once more."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Why does the popup say Failed without an error message?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No WebSocket connection could be established, so the relay never sent an error. Check the custom relay URL (it must use wss://), open its /health endpoint, and rule out a proxy, firewall, or ad blocker blocking WebSockets."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="support-page">
+    <div class="scroll-progress-bar"></div>
+    <a class="skip-link" href="#main-content">Skip to error topics</a>
+
+    <nav>
+        <div class="container nav-content">
+            <a class="logo-area" href="./" aria-label="KoalaSync home">
+                <img class="nav-logo-img" src="assets/NewLogoIcon_128.webp" srcset="assets/NewLogoIcon_64.webp 64w, assets/NewLogoIcon_128.webp 128w, assets/NewLogoIcon.webp 256w" sizes="64px" alt="KoalaSync logo" width="64" height="64">
+                <span>KoalaSync</span>
+            </a>
+            <div class="nav-links" id="primary-nav" role="navigation" aria-label="Primary">
+                <a href="./">Home</a>
+                <a href="help">Help</a>
+                <a href="privacy">Privacy</a>
+                <a href="https://github.com/Shik3i/KoalaSync" target="_blank" rel="noopener">GitHub</a>
+            </div>
+            <div class="nav-right">
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Toggle light or dark theme">
+                    <svg class="theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <button class="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content" class="support-content">
+        <header class="support-hero">
+            <span class="support-status">Error reference</span>
+            <h1>KoalaSync error messages, explained</h1>
+            <p class="support-lead">Every message the relay or the extension can show you, what it actually means, and the one step that resolves it. Messages are quoted exactly as they appear.</p>
+        </header>
+
+        <div class="support-callout" role="note">
+            <span class="support-callout-icon" aria-hidden="true">i</span>
+            <div>
+                <strong>Where these messages appear</strong>
+                <p>Error text from the relay is written to the <strong>Status</strong> tab in the extension popup, prefixed with <code>Server Error:</code>, and shown as a browser notification if notifications are enabled. Most of them also end the room session, so the connection status drops to <strong>Disconnected</strong>.</p>
+            </div>
+        </div>
+
+        <section class="support-topic-index" aria-labelledby="errors-index-title">
+            <h2 id="errors-index-title" class="support-section-title">Jump to a message</h2>
+            <div class="support-topic-grid">
+                <article class="support-card support-topic-group">
+                    <header class="support-topic-header">
+                        <h3>Joining a room</h3>
+                        <p>The host, the room, or the password is the problem.</p>
+                    </header>
+                    <div class="support-topic-links" role="navigation" aria-label="Join errors">
+                        <a href="#room-no-longer-exists">Room no longer exists</a>
+                        <a href="#invalid-password">Invalid password</a>
+                        <a href="#too-many-failed-attempts">Too many failed attempts</a>
+                        <a href="#room-full">Room full</a>
+                        <a href="#server-capacity-reached">Server capacity reached</a>
+                    </div>
+                </article>
+                <article class="support-card support-topic-group">
+                    <header class="support-topic-header">
+                        <h3>Version and relay</h3>
+                        <p>Extension and relay do not match.</p>
+                    </header>
+                    <div class="support-topic-links" role="navigation" aria-label="Version errors">
+                        <a href="#incompatible-protocol-version">Incompatible protocol version</a>
+                        <a href="#version-too-old">Version too old</a>
+                        <a href="#unauthorized">Unauthorized</a>
+                    </div>
+                </article>
+                <article class="support-card support-topic-group">
+                    <header class="support-topic-header">
+                        <h3>Session and identity</h3>
+                        <p>The room or your own connection ended.</p>
+                    </header>
+                    <div class="support-topic-links" role="navigation" aria-label="Session errors">
+                        <a href="#duplicate-identity">Duplicate Identity</a>
+                        <a href="#room-closed">Room closed</a>
+                        <a href="#removed-after-inactivity">Removed after inactivity</a>
+                        <a href="#server-restarting">Server is restarting</a>
+                    </div>
+                </article>
+                <article class="support-card support-topic-group">
+                    <header class="support-topic-header">
+                        <h3>Rate limits and silent failures</h3>
+                        <p>Nothing is broken, something is throttled or unreachable.</p>
+                    </header>
+                    <div class="support-topic-links" role="navigation" aria-label="Connection errors">
+                        <a href="#rate-limited">Room list rate limited</a>
+                        <a href="#join-error">Join error</a>
+                        <a href="#failed-without-message">Failed without a message</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <h2 id="join-errors-title" class="support-section-title">Joining a room</h2>
+
+        <details id="room-no-longer-exists" class="support-card support-anchor-section support-accordion" aria-labelledby="room-no-longer-exists-title">
+            <summary><span class="support-eyebrow">Join error</span><h2 id="room-no-longer-exists-title">Room no longer exists</h2></summary>
+            <p>The relay has no room with that ID. Rooms are held in memory only: a room is deleted as soon as the last participant leaves, and any room without activity for two hours is removed by a cleanup job that runs every two minutes. A mistyped room ID in <strong>Manual Connect</strong>, or a join attempt against a different relay than the host's, produces the same message.</p>
+            <ol class="support-steps">
+                <li>Ask the host for a fresh invite link. Old links point at rooms that may already be gone.</li>
+                <li>If you join manually, compare the room ID character by character — it is case-sensitive and has no spaces.</li>
+                <li>Make sure you and the host use the same relay. With <strong>Custom Relay</strong> enabled, the invite link carries the host's relay URL; a manual join does not.</li>
+                <li>If the room really is gone, create a new one and send the new invite.</li>
+            </ol>
+            <p><a class="support-link" href="help#rooms">Create or join a room</a></p>
+        </details>
+
+        <details id="invalid-password" class="support-card support-anchor-section support-accordion" aria-labelledby="invalid-password-title">
+            <summary><span class="support-eyebrow">Join error</span><h2 id="invalid-password-title">Invalid password</h2></summary>
+            <p>The room is password protected and the password that reached the relay did not match. This almost always comes from <strong>Manual Connect</strong>: leading or trailing spaces, a different keyboard layout, or autocorrect change the password even when it looks right. An invite link carries the password inside the link, so it cannot be mistyped.</p>
+            <ol class="support-steps">
+                <li>Join with the host's invite link instead of typing room ID and password.</li>
+                <li>If you must type it, ask the host to send the password as text and copy it rather than retyping.</li>
+                <li>Do not keep retrying: after five failed attempts the relay blocks further attempts (see <a class="support-link" href="#too-many-failed-attempts">Too many failed attempts</a>).</li>
+            </ol>
+            <div class="support-callout support-callout-warning" role="note">
+                <span class="support-callout-icon" aria-hidden="true">!</span>
+                <div>
+                    <strong>Manual joins miss the chat secret.</strong>
+                    <p>Only a current invite link carries the chat secret. If you join with room ID and password alone, playback still synchronizes but room chat cannot be decrypted. Use the link the host generated.</p>
+                </div>
+            </div>
+            <p><a class="support-link" href="help#rooms">Create or join a room</a></p>
+        </details>
+
+        <details id="too-many-failed-attempts" class="support-card support-anchor-section support-accordion" aria-labelledby="too-many-failed-attempts-title">
+            <summary><span class="support-eyebrow">Rate limit</span><h2 id="too-many-failed-attempts-title">Too many failed attempts. Try again later.</h2></summary>
+            <p>The relay counted five failed password attempts for your IP address and this room, and blocks further join attempts for 15 minutes. The counter resets after two minutes without a failed attempt, but an active block has to expire. The limit is per IP address, so several people behind one connection — an office, a shared flat, or a mobile carrier network — share the same counter.</p>
+            <ol class="support-steps">
+                <li>Wait out the 15 minutes. Retrying during the block only extends the wait.</li>
+                <li>Join with the host's invite link so the password cannot be wrong again.</li>
+                <li>If the room password is the obstacle, ask the host to create a room without one, or to share the link instead of the password.</li>
+            </ol>
+            <p><a class="support-link" href="help#rooms">Create or join a room</a></p>
+        </details>
+
+        <details id="room-full" class="support-card support-anchor-section support-accordion" aria-labelledby="room-full-title">
+            <summary><span class="support-eyebrow">Capacity</span><h2 id="room-full-title">Room full</h2></summary>
+            <p>The room already holds the maximum number of participants the relay allows per room. On a self-hosted relay the default is 25 participants and can be changed with the <code>MAX_PEERS_PER_ROOM</code> environment variable.</p>
+            <ol class="support-steps">
+                <li>Try again later, when someone has left the room.</li>
+                <li>Split into a second room for part of the group.</li>
+                <li>On your own relay, raise <code>MAX_PEERS_PER_ROOM</code> and restart the container.</li>
+            </ol>
+            <p><a class="support-link" href="help#self-hosted-relay">Self-hosted relay</a></p>
+        </details>
+
+        <details id="server-capacity-reached" class="support-card support-anchor-section support-accordion" aria-labelledby="server-capacity-reached-title">
+            <summary><span class="support-eyebrow">Capacity</span><h2 id="server-capacity-reached-title">Server capacity reached</h2></summary>
+            <p>The relay is already holding its maximum number of rooms, so it refused to create a new one. This message appears when you <em>create</em> a room, not when you join an existing one. On a self-hosted relay the default is 1000 rooms and can be changed with the <code>MAX_ROOMS</code> environment variable.</p>
+            <ol class="support-steps">
+                <li>Retry in a few minutes — empty rooms are purged automatically.</li>
+                <li>Join an existing room instead of creating one.</li>
+                <li>On your own relay, raise <code>MAX_ROOMS</code>, or run the relay on a host with more memory.</li>
+            </ol>
+            <p><a class="support-link" href="help#self-hosted-relay">Self-hosted relay</a></p>
+        </details>
+
+        <h2 id="version-errors-title" class="support-section-title">Version and relay</h2>
+
+        <details id="incompatible-protocol-version" class="support-card support-anchor-section support-accordion" aria-labelledby="incompatible-protocol-version-title">
+            <summary><span class="support-eyebrow">Version mismatch</span><h2 id="incompatible-protocol-version-title">Incompatible protocol version</h2></summary>
+            <p>Extension and relay do not speak the same protocol version, and the relay requires an exact match instead of a compatible one. The usual cause is a relay that was not updated together with the extension — most often a self-hosted container pinned to an older image, while the extension updated itself through the browser store.</p>
+            <ol class="support-steps">
+                <li>Update KoalaSync in your browser to the newest version.</li>
+                <li>If you use a <strong>Custom Relay</strong>, update it to the same release as the extension, then restart it.</li>
+                <li>If only one person sees this message, that person's relay or extension is the outdated side.</li>
+            </ol>
+            <p><a class="support-link" href="help#custom-relay">Custom relay setup</a></p>
+        </details>
+
+        <details id="version-too-old" class="support-card support-anchor-section support-accordion" aria-labelledby="version-too-old-title">
+            <summary><span class="support-eyebrow">Version mismatch</span><h2 id="version-too-old-title">Version too old. Minimum: x.y.z</h2></summary>
+            <p>The relay enforces a minimum extension version and your version is below it. The number in the message is the minimum the relay accepts. Self-hosted relays set it with the <code>MIN_VERSION</code> environment variable; the official relay uses the same mechanism.</p>
+            <ol class="support-steps">
+                <li>Update KoalaSync to the version named in the message or newer.</li>
+                <li>Reload the video tab afterwards, so the new content script is active.</li>
+            </ol>
+            <p><a class="support-link" href="https://github.com/Shik3i/KoalaSync/releases" target="_blank" rel="noopener">View current releases</a></p>
+        </details>
+
+        <details id="unauthorized" class="support-card support-anchor-section support-accordion" aria-labelledby="unauthorized-title">
+            <summary><span class="support-eyebrow">Relay mismatch</span><h2 id="unauthorized-title">Unauthorized</h2></summary>
+            <p>The relay rejected the connection before any room logic ran, because the client token does not match the relay's token. That happens when the two sides come from different versions or forks, or when the address in <strong>Custom Relay</strong> is not a KoalaSync relay at all.</p>
+            <ol class="support-steps">
+                <li>Use the official relay, or a relay image from the same release as your extension.</li>
+                <li>Check the custom relay URL for typos and confirm that it is a KoalaSync relay and not another WebSocket service.</li>
+                <li>If you run the relay yourself, deploy the released image instead of a modified build.</li>
+            </ol>
+            <p><a class="support-link" href="help#custom-relay">Custom relay setup</a></p>
+        </details>
+
+        <h2 id="session-errors-title" class="support-section-title">Session and identity</h2>
+
+        <details id="duplicate-identity" class="support-card support-anchor-section support-accordion" aria-labelledby="duplicate-identity-title">
+            <summary><span class="support-eyebrow">Identity</span><h2 id="duplicate-identity-title">Duplicate Identity</h2></summary>
+            <p>Two connections reached the room with the same peer ID. The relay keeps the newer one and tells the older connection <code>Deduplication: Another session with this ID joined. Disconnecting...</code>. Typical causes are a cloned browser profile, two windows or profiles that share copied extension storage, or a restored session.</p>
+            <ol class="support-steps">
+                <li>Open the extension popup, go to the settings section, and use <strong>Regenerate Peer ID</strong>. The extension reconnects with a new identity.</li>
+                <li>Use one browser profile per participant; do not copy a profile folder to a second machine while both stay online.</li>
+                <li>Close the duplicate window or profile that is still connected to the room.</li>
+            </ol>
+            <p><a class="support-link" href="help#first-setup">First setup</a></p>
+        </details>
+
+        <details id="room-closed" class="support-card support-anchor-section support-accordion" aria-labelledby="room-closed-title">
+            <summary><span class="support-eyebrow">Session ended</span><h2 id="room-closed-title">Room closed</h2></summary>
+            <p>The relay ended the room. Rooms are deleted when the last participant leaves, and any room with no activity for two hours is closed by the cleanup job. When that happens the relay closes the room for everyone still attached to it.</p>
+            <ol class="support-steps">
+                <li>Create the room again, or ask the host for a new invite link.</li>
+                <li>Keep at least one participant in the room while you switch pages or reload the video.</li>
+                <li>A room that idles for two hours is closed even if the tab stays open — reload the invite after a long break.</li>
+            </ol>
+            <p><a class="support-link" href="help#rooms">Create or join a room</a></p>
+        </details>
+
+        <details id="removed-after-inactivity" class="support-card support-anchor-section support-accordion" aria-labelledby="removed-after-inactivity-title">
+            <summary><span class="support-eyebrow">Heartbeat</span><h2 id="removed-after-inactivity-title">Removed from room after inactivity</h2></summary>
+            <p>The extension sends a heartbeat every 15 seconds. If the relay sees none for five minutes, it removes that participant from the room. Sleeping laptops, browser tabs discarded under memory pressure, background throttling, or a dropped network connection all produce this.</p>
+            <ol class="support-steps">
+                <li>Keep the video tab and the browser awake during the session — disable sleep or hibernate for the duration.</li>
+                <li>Exclude the streaming site from aggressive tab-sleeping or memory-saver features if your browser has them.</li>
+                <li>Join the room again with the invite link once you are back.</li>
+            </ol>
+            <p><a class="support-link" href="help#sync-problems">Playback and sync problems</a></p>
+        </details>
+
+        <details id="server-restarting" class="support-card support-anchor-section support-accordion" aria-labelledby="server-restarting-title">
+            <summary><span class="support-eyebrow">Relay</span><h2 id="server-restarting-title">Server is restarting. Reconnecting automatically...</h2></summary>
+            <p>The relay is shutting down for a deploy or maintenance. The extension reconnects on its own, so nothing is required from you.</p>
+            <ol class="support-steps">
+                <li>Wait a few seconds. The popup shows <strong>Reconnecting...</strong> and returns to connected state by itself.</li>
+                <li>If it does not come back within a minute, reload the video tab and rejoin with the invite link.</li>
+                <li>Operators can confirm the relay is up by opening its <code>/health</code> endpoint.</li>
+            </ol>
+        </details>
+
+        <h2 id="limits-errors-title" class="support-section-title">Rate limits and silent failures</h2>
+
+        <details id="rate-limited" class="support-card support-anchor-section support-accordion" aria-labelledby="rate-limited-title">
+            <summary><span class="support-eyebrow">Rate limit</span><h2 id="rate-limited-title">Room list refresh is rate limited. Try again in a few seconds.</h2></summary>
+            <p>The public room list has a ten second cooldown per connection. The message appears when the list is refreshed faster than that, for example by clicking the refresh button repeatedly.</p>
+            <ol class="support-steps">
+                <li>Wait a few seconds and refresh once.</li>
+                <li>Nothing else is affected — playback in your current room keeps running.</li>
+            </ol>
+            <p><a class="support-link" href="help#rooms">Create or join a room</a></p>
+        </details>
+
+        <details id="join-error" class="support-card support-anchor-section support-accordion" aria-labelledby="join-error-title">
+            <summary><span class="support-eyebrow">Generic error</span><h2 id="join-error-title">Join error</h2></summary>
+            <p>The relay could not finish the join and reports a generic message instead of a specific cause. The most common reasons are too many events arriving in a short window — the relay drops a connection that exceeds its event budget — or a join attempt that arrived while the previous session was still tearing down.</p>
+            <ol class="support-steps">
+                <li>Close the popup, open it again, and join once — several rapid clicks each start a join attempt.</li>
+                <li>Reload the video tab, then join again with the invite link.</li>
+                <li>If it repeats, copy the logs from the <strong>Status</strong> tab and open an issue; the log line above the message names the failing step.</li>
+            </ol>
+            <div class="support-actions">
+                <a class="btn btn-primary" href="https://github.com/Shik3i/KoalaSync/issues/new?template=bug_report.md" target="_blank" rel="noopener">Create a bug report</a>
+                <a class="btn btn-secondary" href="help#report-issue">How to write a useful report</a>
+            </div>
+        </details>
+
+        <details id="failed-without-message" class="support-card support-anchor-section support-accordion" aria-labelledby="failed-without-message-title">
+            <summary><span class="support-eyebrow">No connection</span><h2 id="failed-without-message-title">The popup says Disconnected or Failed, with no message</h2></summary>
+            <p>When no WebSocket connection can be established, no error message ever arrives — the relay is never reached. The usual causes are a custom relay URL that is wrong or not served over TLS, a proxy or firewall that blocks WebSockets, an ad blocker or DNS filter in the path, or a relay that is down.</p>
+            <ol class="support-steps">
+                <li>Check the <strong>Custom Relay</strong> setting: the URL must use <code>wss://</code> and reach the relay's WebSocket port, not an HTML page.</li>
+                <li>Open the relay's <code>/health</code> URL in a normal tab. A JSON answer with <code>"status":"ok"</code> means the relay is reachable and the problem sits between your browser and the socket.</li>
+                <li>Disable the custom relay for one test to see whether the official relay connects.</li>
+                <li>Turn off VPN, proxy, or ad blocker for the streaming site and the relay host, then reload the extension and the tab.</li>
+            </ol>
+            <p><a class="support-link" href="help#custom-relay">Custom relay setup</a></p>
+        </details>
+
+        <div class="support-actions">
+            <a class="btn btn-secondary" href="help">Back to the help center</a>
+            <a class="btn btn-secondary" href="./">Back to KoalaSync</a>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="footer-ram">No chat or watch history. No tracking. Website access logs are deleted after 7 days.</p>
+            <p class="footer-copyright">&copy; 2026 KoalaSync. Open source under the MIT License.</p>
+            <div class="footer-links">
+                <a href="./">Home</a>
+                <a href="help">Help</a>
+                <a href="errors">Errors</a>
+                <a href="privacy">Privacy</a>
+                <a href="https://koalastuff.net/legal">Legal notice</a>
+                <a href="https://github.com/Shik3i/KoalaSync" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.min.js"></script>
+</body>
+</html>

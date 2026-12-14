@@ -479,6 +479,7 @@ async function compile() {
         { src: 'imprint.html', dest: 'imprint.html' },
         { src: 'privacy.html', dest: 'privacy.html' },
         { src: 'help.html', dest: 'help.html' },
+        { src: 'errors.html', dest: 'errors.html' },
         { src: 'site-access-help.html', dest: 'site-access-help.html' },
         { src: 'impressum-de.html', dest: 'de/impressum.html' },
         { src: 'datenschutz-de.html', dest: 'de/datenschutz.html' },
@@ -814,6 +815,9 @@ function generateSitemap(websiteDir, wwwDir) {
   </url>
   <url>
     <loc>https://sync.koalastuff.net/site-access-help</loc>${lastmod(['website/site-access-help.html', 'website/app.js'])}
+  </url>
+  <url>
+    <loc>https://sync.koalastuff.net/errors</loc>${lastmod(['website/errors.html', 'website/styles/support.css'])}
   </url>
   <url>
     <loc>https://sync.koalastuff.net/de/datenschutz</loc>${lastmod(['website/datenschutz-de.html'])}

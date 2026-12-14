@@ -79,6 +79,7 @@ Compatibility depends on each website's player implementation and can change whe
 ## Help and troubleshooting
 
 - [Help Center](https://sync.koalastuff.net/help): Browser permissions, missing tabs, video detection, synchronization checks and safe bug reports
+- [Error messages](https://sync.koalastuff.net/errors): What each relay and extension error means ("Room no longer exists", "Invalid password", "Room full", "Incompatible protocol version", "Duplicate Identity") and how to fix it
 - [Website access guide](https://sync.koalastuff.net/site-access-help): Restore access when Chrome, Edge, Brave, Opera or Vivaldi blocks KoalaSync on a video site
 - If a video tab is missing, disable `Hide Clutter Tabs` temporarily. If the tab then appears, report the affected domain so the filter can be corrected.
 - If a listed tab has no detected video, start playback once and inspect `Status` → `Video Debug Info`.
