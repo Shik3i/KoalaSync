@@ -9,6 +9,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Addon mock is laid out at 940px; scale it to whatever width the container offers
+    try {
+        const addonMocks = document.querySelectorAll('.ksm');
+        if (addonMocks.length) {
+            const narrowMock = window.matchMedia('(max-width: 640px)');
+            const fitAddonMock = (el) => {
+                if (narrowMock.matches) {
+                    el.style.removeProperty('--ksm-scale');
+                    return;
+                }
+                const width = el.clientWidth;
+                if (width > 0) el.style.setProperty('--ksm-scale', (width / 940).toFixed(4));
+            };
+            const addonMockObserver = new ResizeObserver(entries => entries.forEach(entry => fitAddonMock(entry.target)));
+            addonMocks.forEach(el => {
+                fitAddonMock(el);
+                addonMockObserver.observe(el);
+            });
+            narrowMock.addEventListener('change', () => addonMocks.forEach(fitAddonMock));
+        }
+    } catch (_) {}
+
     // Mockup Video Title Randomization on Load
     const SERIES_NAMES = [
         'Stranger Things',

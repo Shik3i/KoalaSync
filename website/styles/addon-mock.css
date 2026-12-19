@@ -1,10 +1,12 @@
-/* --- Addon mock: replica of the real KoalaSync popup inside a browser window --- */
+/* --- Addon mock: replica of the real KoalaSync popup inside a browser window ---
+   Colours are theme-aware: the mock follows the page theme (dark popup on dark pages,
+   light popup on light pages) so it never sits as a hard black block on a light page. */
 .ksm {
     position: relative;
     width: 100%;
-    max-width: 720px;
-    margin: 0 auto 0.9rem auto;
-    aspect-ratio: 720 / 520;
+    max-width: 940px;
+    margin: 0 auto 1rem auto;
+    aspect-ratio: 940 / 580;
     container-type: inline-size;
 }
 
@@ -12,24 +14,36 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 720px;
-    height: 520px;
+    width: 940px;
+    height: 580px;
     transform-origin: top left;
-    transform: scale(calc(100cqw / 720));
-    border-radius: 14px;
+    transform: scale(var(--ksm-scale, 1));
+    border-radius: 16px;
     overflow: hidden;
-    background: oklch(0.18 0.01 150);
-    box-shadow: 0 24px 55px oklch(0.05 0 0 / 0.45);
-    font-family: inherit;
     text-align: left;
+    font-family: inherit;
     user-select: none;
-}
 
-/* Fixed illustration palette: the mock stays dark in both themes, like a screenshot */
-.ksm-inner {
+    /* Dark theme palette (default) */
+    --ksm-shadow: 0 22px 50px oklch(0.05 0 0 / 0.45);
+    --ksm-chrome: oklch(0.26 0.008 160);
+    --ksm-tab: oklch(0.31 0.008 160);
+    --ksm-tab-active: oklch(0.38 0.01 160);
+    --ksm-chrome-ink: oklch(0.78 0.01 120);
+    --ksm-chrome-ink-strong: oklch(0.96 0.01 90);
+    --ksm-urlbar: oklch(0.31 0.008 160);
+    --ksm-url: oklch(0.24 0.006 160);
+    --ksm-url-ink: oklch(0.82 0.01 120);
+    --ksm-page: oklch(0.17 0.012 150);
+    --ksm-poster-a: oklch(0.34 0.03 250);
+    --ksm-poster-b: oklch(0.16 0.012 250);
+    --ksm-poster-ink: oklch(0.96 0.01 90);
+    --ksm-skel: oklch(0.30 0.015 150);
+
     --ksm-bg: oklch(0.205 0.025 155);
     --ksm-card: oklch(0.30 0.035 150);
     --ksm-card-border: oklch(0.39 0.038 145);
+    --ksm-field: oklch(0.24 0.03 150);
     --ksm-ink: oklch(0.96 0.01 90);
     --ksm-ink-soft: oklch(0.84 0.015 95);
     --ksm-ink-muted: oklch(0.72 0.015 100);
@@ -37,33 +51,75 @@
     --ksm-accent-ink: oklch(0.14 0.02 90);
     --ksm-yellow: oklch(0.83 0.13 90);
     --ksm-line: oklch(0.36 0.03 150);
+    --ksm-tabbar: oklch(0.17 0.02 150);
+    --ksm-tabbar-border: oklch(0.28 0.025 150);
+    --ksm-popup-shadow: 0 18px 40px oklch(0.02 0 0 / 0.55);
+    --ksm-toast-bg: oklch(0.32 0.04 150);
+    --ksm-toast-border: oklch(0.45 0.05 148);
+    --ksm-badge-bg: oklch(0.73 0.13 155 / 0.18);
+    --ksm-badge-border: oklch(0.73 0.13 155 / 0.45);
+
+    background: var(--ksm-page);
+    box-shadow: var(--ksm-shadow);
     color: var(--ksm-ink);
 }
 
 html.theme-light .ksm-inner {
-    box-shadow: 0 16px 38px oklch(0.2 0.02 140 / 0.28);
+    --ksm-shadow: 0 18px 40px oklch(0.25 0.02 140 / 0.18);
+    --ksm-chrome: oklch(0.90 0.006 110);
+    --ksm-tab: oklch(0.85 0.006 110);
+    --ksm-tab-active: oklch(0.98 0.004 100);
+    --ksm-chrome-ink: oklch(0.45 0.01 120);
+    --ksm-chrome-ink-strong: oklch(0.24 0.02 140);
+    --ksm-urlbar: oklch(0.88 0.006 110);
+    --ksm-url: oklch(0.97 0.004 100);
+    --ksm-url-ink: oklch(0.40 0.01 120);
+    --ksm-page: oklch(0.955 0.006 100);
+    --ksm-poster-a: oklch(0.50 0.06 250);
+    --ksm-poster-b: oklch(0.34 0.05 255);
+    --ksm-poster-ink: oklch(0.98 0.004 90);
+    --ksm-skel: oklch(0.88 0.006 110);
+
+    --ksm-bg: oklch(0.995 0.002 100);
+    --ksm-card: oklch(0.965 0.005 140);
+    --ksm-card-border: oklch(0.24 0.02 140 / 0.16);
+    --ksm-field: oklch(0.955 0.005 140);
+    --ksm-ink: oklch(0.24 0.02 140);
+    --ksm-ink-soft: oklch(0.34 0.02 140);
+    --ksm-ink-muted: oklch(0.46 0.015 120);
+    --ksm-accent: oklch(0.52 0.12 150);
+    --ksm-accent-ink: oklch(1 0 0);
+    --ksm-yellow: oklch(0.52 0.11 80);
+    --ksm-line: oklch(0.24 0.02 140 / 0.10);
+    --ksm-tabbar: oklch(0.95 0.006 140);
+    --ksm-tabbar-border: oklch(0.24 0.02 140 / 0.12);
+    --ksm-popup-shadow: 0 14px 30px oklch(0.25 0.02 140 / 0.16);
+    --ksm-toast-bg: oklch(0.93 0.03 150);
+    --ksm-toast-border: oklch(0.55 0.10 150 / 0.35);
+    --ksm-badge-bg: oklch(0.52 0.12 150 / 0.12);
+    --ksm-badge-border: oklch(0.52 0.12 150 / 0.40);
 }
 
 /* --- Browser window chrome --- */
 .ksm-chrome {
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 34px;
-    padding: 0 10px;
-    background: oklch(0.26 0.008 160);
+    gap: 12px;
+    height: 38px;
+    padding: 0 12px;
+    background: var(--ksm-chrome);
 }
 
 .ksm-dots {
     display: inline-flex;
-    gap: 5px;
+    gap: 6px;
 }
 
 .ksm-dots i {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: oklch(0.44 0.01 160);
+    background: var(--ksm-skel);
 }
 
 .ksm-dots i:nth-child(1) { background: oklch(0.62 0.14 25); }
@@ -75,100 +131,87 @@ html.theme-light .ksm-inner {
     align-items: flex-end;
     gap: 4px;
     height: 100%;
-    padding-top: 6px;
+    padding-top: 8px;
 }
 
 .ksm-wintab {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    max-width: 190px;
-    padding: 0 12px;
-    height: 28px;
-    border-radius: 8px 8px 0 0;
-    background: oklch(0.31 0.008 160);
-    color: oklch(0.80 0.01 120);
-    font-size: 11px;
+    gap: 7px;
+    max-width: 230px;
+    padding: 0 14px;
+    height: 30px;
+    border-radius: 9px 9px 0 0;
+    background: var(--ksm-tab);
+    color: var(--ksm-chrome-ink);
+    font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .ksm-wintab.is-active {
-    background: oklch(0.38 0.01 160);
-    color: var(--ksm-ink);
+    background: var(--ksm-tab-active);
+    color: var(--ksm-chrome-ink-strong);
 }
 
-.ksm-wintab .ksm-favicon {
-    width: 12px;
-    height: 12px;
+.ksm-favicon {
+    width: 13px;
+    height: 13px;
     border-radius: 3px;
-    background: oklch(0.32 0.01 160);
     flex: 0 0 auto;
+    background: var(--ksm-chrome-ink);
+    opacity: 0.5;
 }
 
-.ksm-wintab .ksm-favicon-netflix { background: oklch(0.55 0.2 25); }
-.ksm-wintab .ksm-favicon-koala { background: var(--ksm-accent); }
+.ksm-favicon-netflix { background: oklch(0.55 0.2 25); opacity: 1; }
+.ksm-favicon-koala { background: var(--ksm-accent); opacity: 1; }
 
 /* --- Address bar --- */
 .ksm-urlbar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 30px;
-    padding: 0 10px;
-    background: oklch(0.31 0.008 160);
+    gap: 10px;
+    height: 34px;
+    padding: 0 12px;
+    background: var(--ksm-urlbar);
 }
 
 .ksm-urlfield {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     flex: 1;
     min-width: 0;
-    height: 22px;
-    padding: 0 10px;
+    height: 24px;
+    padding: 0 12px;
     border-radius: 999px;
-    background: oklch(0.24 0.006 160);
-    color: oklch(0.82 0.01 120);
-    font-size: 10.5px;
+    background: var(--ksm-url);
+    color: var(--ksm-url-ink);
+    font-size: 11.5px;
     white-space: nowrap;
     overflow: hidden;
 }
 
-.ksm-urlfield .ksm-lock {
+.ksm-lock {
     font-size: 9px;
-    opacity: 0.75;
+    opacity: 0.7;
 }
 
-.ksm-url {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    height: 14px;
-}
-
-.ksm-url > span {
-    position: absolute;
-    inset: 0 auto auto 0;
-    white-space: nowrap;
-}
-
-/* Extension icon in the toolbar, highlighted while the popup is open */
 .ksm-toolbar-icon {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: oklch(0.24 0.006 160);
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--ksm-url);
 }
 
 .ksm-toolbar-icon img {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
     display: block;
 }
 
@@ -176,7 +219,7 @@ html.theme-light .ksm-inner {
     content: "";
     position: absolute;
     inset: -2px;
-    border-radius: 8px;
+    border-radius: 9px;
     border: 1.5px solid var(--ksm-accent);
     opacity: 0;
     animation: ksm-icon-glow 18s ease-in-out infinite;
@@ -185,78 +228,76 @@ html.theme-light .ksm-inner {
 @keyframes ksm-icon-glow {
     0%, 3%   { opacity: 0; }
     6%, 86%  { opacity: 0.9; }
-    92%,100% { opacity: 0; }
+    92%, 100% { opacity: 0; }
 }
 
-/* --- Page behind the popup --- */
+/* --- Streaming page behind the popup --- */
 .ksm-page {
     position: relative;
-    height: calc(520px - 64px);
-    padding: 18px 20px;
-    background:
-        radial-gradient(circle at 78% 12%, oklch(0.34 0.03 150 / 0.5), transparent 60%),
-        oklch(0.16 0.012 150);
+    height: calc(100% - 72px);
+    padding: 22px 24px;
+    background: var(--ksm-page);
 }
 
-.ksm-video {
+.ksm-player {
     position: relative;
-    width: 420px;
-    aspect-ratio: 16 / 10;
-    border-radius: 10px;
+    width: 520px;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
     overflow: hidden;
-    background: linear-gradient(160deg, oklch(0.24 0.02 260) 0%, oklch(0.17 0.015 250) 55%, oklch(0.13 0.01 250) 100%);
-    border: 1px solid oklch(0.3 0.02 250);
+    background: linear-gradient(155deg, var(--ksm-poster-a) 0%, var(--ksm-poster-b) 100%);
+    box-shadow: 0 10px 26px oklch(0.1 0.02 250 / 0.35);
 }
 
-.ksm-video::before {
+.ksm-player::before {
     content: "";
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(circle at 30% 30%, oklch(0.45 0.06 40 / 0.35), transparent 45%),
-        radial-gradient(circle at 70% 70%, oklch(0.35 0.08 280 / 0.4), transparent 55%);
+        radial-gradient(circle at 26% 30%, oklch(0.85 0.08 60 / 0.28), transparent 46%),
+        radial-gradient(circle at 74% 72%, oklch(0.65 0.1 280 / 0.30), transparent 55%);
 }
 
-.ksm-video-title {
+.ksm-player-title {
     position: absolute;
-    top: 12px;
-    left: 14px;
-    font-size: 12px;
+    top: 14px;
+    left: 16px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.01em;
-    color: oklch(0.92 0.01 90);
+    color: var(--ksm-poster-ink);
 }
 
-.ksm-video-sub {
+.ksm-player-sub {
     position: absolute;
-    top: 30px;
-    left: 14px;
-    font-size: 10px;
-    color: oklch(0.78 0.01 90);
+    top: 34px;
+    left: 16px;
+    font-size: 11px;
+    color: oklch(from var(--ksm-poster-ink) l c h / 0.78);
 }
 
-.ksm-video-controls {
+.ksm-player-controls {
     position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 9px;
-    color: oklch(0.86 0.01 90);
+    font-size: 10px;
+    color: var(--ksm-poster-ink);
 }
 
-.ksm-video-progress {
+.ksm-player-progress {
     position: relative;
     flex: 1;
     height: 4px;
     border-radius: 999px;
-    background: oklch(0.45 0.01 100 / 0.5);
+    background: oklch(from var(--ksm-poster-ink) l c h / 0.35);
     overflow: hidden;
 }
 
-.ksm-video-progress i {
+.ksm-player-progress i {
     position: absolute;
     inset: 0 auto 0 0;
     width: 28%;
@@ -272,17 +313,51 @@ html.theme-light .ksm-inner {
     100% { width: 31%; }
 }
 
-/* --- The popup itself (1:1 scale with the extension) --- */
+/* Page skeleton under the player (title, description, episode row) */
+.ksm-meta {
+    position: absolute;
+    top: 330px;
+    left: 24px;
+    width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ksm-skel {
+    border-radius: 6px;
+    background: var(--ksm-skel);
+    height: 10px;
+}
+
+.ksm-skel-title { width: 46%; height: 14px; }
+.ksm-skel-line { width: 78%; }
+.ksm-skel-line.short { width: 44%; }
+
+.ksm-skel-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.ksm-skel-row span {
+    flex: 1;
+    height: 66px;
+    border-radius: 8px;
+    background: var(--ksm-skel);
+}
+
+/* --- The popup itself (1:1 scale with the extension: 360px wide) --- */
 .ksm-popup {
     position: absolute;
-    top: 20px;
-    right: 14px;
+    top: 18px;
+    right: 22px;
     width: 360px;
     padding: 12px;
     border-radius: 14px;
     background: var(--ksm-bg);
     border: 1px solid var(--ksm-line);
-    box-shadow: 0 18px 40px oklch(0.02 0 0 / 0.6);
+    box-shadow: var(--ksm-popup-shadow);
     font-size: 12px;
 }
 
@@ -314,12 +389,11 @@ html.theme-light .ksm-inner {
     padding: 3px;
     margin-bottom: 10px;
     border-radius: 10px;
-    background: oklch(0.17 0.02 150);
-    border: 1px solid oklch(0.28 0.025 150);
+    background: var(--ksm-tabbar);
+    border: 1px solid var(--ksm-tabbar-border);
 }
 
 .ksm-pill {
-    position: relative;
     flex: 1;
     text-align: center;
     padding: 6px 4px;
@@ -332,7 +406,6 @@ html.theme-light .ksm-inner {
     text-overflow: ellipsis;
 }
 
-/* Active tab: Room until the sync step starts, then Sync */
 .ksm-pill-1 { animation: ksm-pill-room 18s steps(1, end) infinite; }
 .ksm-pill-2 { animation: ksm-pill-sync 18s steps(1, end) infinite; }
 
@@ -354,9 +427,22 @@ html.theme-light .ksm-inner {
     100%     { background: transparent; color: var(--ksm-ink-soft); }
 }
 
+/* Body height follows the active scene, like the real popup that grows with its content */
 .ksm-body {
     position: relative;
-    height: 268px;
+    animation: ksm-body-h 18s steps(1, end) infinite;
+}
+
+@keyframes ksm-body-h {
+    0%    { height: 90px; }
+    20%   { height: 90px; }
+    21%   { height: 312px; }
+    40%   { height: 312px; }
+    41%   { height: 312px; }
+    42%   { height: 278px; }
+    87%   { height: 278px; }
+    88%   { height: 278px; }
+    100%  { height: 90px; }
 }
 
 .ksm-scene {
@@ -369,12 +455,14 @@ html.theme-light .ksm-inner {
     pointer-events: none;
 }
 
+.ksm-scene-2 {
+    padding-bottom: 34px;
+}
+
 .ksm-scene-1 { animation: ksm-scene-1 18s steps(1, end) infinite; }
 .ksm-scene-2 { animation: ksm-scene-2 18s steps(1, end) infinite; }
 .ksm-scene-3 { animation: ksm-scene-3 18s steps(1, end) infinite; }
 
-/* 0-19% room empty (button pressed), 21-39% room with invite link + peers,
-   42-87% sync tab, then back to the start */
 @keyframes ksm-scene-1 {
     0%    { opacity: 1; }
     19%   { opacity: 1; }
@@ -400,6 +488,7 @@ html.theme-light .ksm-inner {
     100%  { opacity: 0; }
 }
 
+/* --- Cards and controls, mirroring the popup's own styling --- */
 .ksm-ico {
     width: 11px;
     height: 11px;
@@ -407,7 +496,6 @@ html.theme-light .ksm-inner {
     display: block;
 }
 
-/* --- Cards and controls, mirroring the popup's own styling --- */
 .ksm-card {
     border-radius: 10px;
     border: 1px solid var(--ksm-card-border);
@@ -436,11 +524,11 @@ html.theme-light .ksm-inner {
     justify-content: center;
     gap: 6px;
     width: 100%;
-    padding: 9px 10px;
+    padding: 10px;
     border-radius: 8px;
     background: var(--ksm-accent);
     color: var(--ksm-accent-ink);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     box-shadow: 0 0 0 0 oklch(0.73 0.13 155 / 0.55);
     animation: ksm-press 18s ease-out infinite;
@@ -456,19 +544,29 @@ html.theme-light .ksm-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     width: 100%;
-    padding: 9px 10px;
+    padding: 10px;
     border-radius: 8px;
-    background: oklch(0.24 0.03 150);
+    background: var(--ksm-field);
     border: 1px solid var(--ksm-card-border);
     color: var(--ksm-ink-soft);
     font-size: 11.5px;
     font-weight: 600;
 }
 
-.ksm-ghost .ksm-chevron {
-    color: var(--ksm-ink-muted);
-    font-size: 11px;
+.ksm-invite {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--ksm-field);
+    border: 1px solid var(--ksm-card-border);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 10px;
+    color: var(--ksm-ink-soft);
+    white-space: nowrap;
 }
 
 .ksm-invite > span:first-child {
@@ -478,28 +576,11 @@ html.theme-light .ksm-inner {
     text-overflow: ellipsis;
 }
 
-.ksm-invite {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 8px;
-    border-radius: 8px;
-    background: oklch(0.22 0.025 152);
-    border: 1px solid var(--ksm-card-border);
-    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    font-size: 9.5px;
-    color: var(--ksm-ink-soft);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
 .ksm-copy {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    margin-left: auto;
-    padding: 4px 7px;
+    padding: 4px 8px;
     border-radius: 6px;
     background: var(--ksm-accent);
     color: var(--ksm-accent-ink);
@@ -507,30 +588,31 @@ html.theme-light .ksm-inner {
     font-size: 9.5px;
     font-weight: 800;
     flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .ksm-peers {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
 }
 
 .ksm-peer {
     display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 11px;
+    gap: 8px;
+    font-size: 11.5px;
     color: var(--ksm-ink);
 }
 
 .ksm-avatar {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     flex: 0 0 auto;
-    background: oklch(0.73 0.13 155);
+    background: var(--ksm-accent);
     color: var(--ksm-accent-ink);
-    font-size: 9px;
+    font-size: 9.5px;
     font-weight: 800;
     display: grid;
     place-items: center;
@@ -541,11 +623,16 @@ html.theme-light .ksm-inner {
     color: oklch(0.14 0.02 260);
 }
 
+html.theme-light .ksm-avatar-alt {
+    background: oklch(0.55 0.1 255);
+    color: oklch(1 0 0);
+}
+
 .ksm-badge {
-    padding: 1px 5px;
+    padding: 1px 6px;
     border-radius: 999px;
-    background: oklch(0.73 0.13 155 / 0.2);
-    border: 1px solid oklch(0.73 0.13 155 / 0.45);
+    background: var(--ksm-badge-bg);
+    border: 1px solid var(--ksm-badge-border);
     color: var(--ksm-accent);
     font-size: 8.5px;
     font-weight: 800;
@@ -567,27 +654,27 @@ html.theme-light .ksm-inner {
 
 .ksm-toast {
     position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: -6px;
+    left: 6px;
+    right: 6px;
+    bottom: 4px;
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 9px;
+    padding: 7px 10px;
     border-radius: 8px;
-    background: oklch(0.32 0.04 150);
-    border: 1px solid oklch(0.45 0.05 148);
+    background: var(--ksm-toast-bg);
+    border: 1px solid var(--ksm-toast-border);
     color: var(--ksm-ink);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 600;
     opacity: 0;
     animation: ksm-toast 18s ease-in-out infinite;
 }
 
 @keyframes ksm-toast {
-    0%, 21%   { opacity: 0; transform: translateY(4px); }
-    23%, 33%  { opacity: 1; transform: translateY(0); }
-    37%, 100% { opacity: 0; transform: translateY(-3px); }
+    0%, 23%   { opacity: 0; transform: translateY(4px); }
+    25%, 35%  { opacity: 1; transform: translateY(0); }
+    38%, 100% { opacity: 0; transform: translateY(-3px); }
 }
 
 .ksm-select {
@@ -595,21 +682,16 @@ html.theme-light .ksm-inner {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
+    padding: 9px 10px;
     border-radius: 8px;
-    background: oklch(0.24 0.03 150);
+    background: var(--ksm-field);
     border: 1px solid var(--ksm-card-border);
     font-size: 11.5px;
     color: var(--ksm-ink);
 }
 
-.ksm-select .ksm-chevron {
-    color: var(--ksm-ink-muted);
-    font-size: 10px;
-}
-
 .ksm-hint {
-    font-size: 9.5px;
+    font-size: 10px;
     color: var(--ksm-accent);
 }
 
@@ -623,10 +705,10 @@ html.theme-light .ksm-inner {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 8px 6px;
+    gap: 6px;
+    padding: 9px 6px;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 800;
 }
 
@@ -636,13 +718,13 @@ html.theme-light .ksm-inner {
 }
 
 .ksm-btn-secondary {
-    background: oklch(0.24 0.03 150);
+    background: var(--ksm-field);
     border: 1px solid var(--ksm-card-border);
     color: var(--ksm-ink);
 }
 
 .ksm-btn-sync {
-    background: oklch(0.24 0.03 150);
+    background: var(--ksm-field);
     border: 1px solid var(--ksm-card-border);
     color: var(--ksm-ink);
     animation: ksm-sync-pulse 18s ease-in-out infinite;
@@ -657,12 +739,12 @@ html.theme-light .ksm-inner {
 .ksm-activity {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 10px;
+    gap: 8px;
+    padding: 9px 10px;
     border-radius: 8px;
     background: var(--ksm-card);
     border: 1px solid var(--ksm-card-border);
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--ksm-ink);
 }
 
@@ -671,34 +753,37 @@ html.theme-light .ksm-inner {
     height: 6px;
     border-radius: 50%;
     background: var(--ksm-accent);
-    box-shadow: 0 0 0 3px oklch(0.73 0.13 155 / 0.18);
+    box-shadow: 0 0 0 3px var(--ksm-badge-bg);
     flex: 0 0 auto;
 }
 
 .ksm-foot {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     margin-top: 10px;
     padding-top: 9px;
-    border-top: 1px solid oklch(0.3 0.025 150);
-    font-size: 9.5px;
+    border-top: 1px solid var(--ksm-line);
+    font-size: 10px;
     color: var(--ksm-ink-muted);
 }
 
 .ksm-rate {
     margin-left: auto;
-    padding: 3px 7px;
+    padding: 3px 8px;
     border-radius: 6px;
-    border: 1px solid oklch(0.75 0.12 90 / 0.55);
+    border: 1px solid var(--ksm-yellow);
     color: var(--ksm-yellow);
     font-weight: 700;
+    opacity: 0.85;
 }
 
 /* Static fallback: no animation, show the state that carries the most information */
 @media (prefers-reduced-motion: reduce) {
     .ksm-scene-1,
+    .ksm-scene-2,
     .ksm-scene-3,
+    .ksm-body,
     .ksm-toast,
     .ksm-peer-join,
     .ksm-pill-1,
@@ -706,7 +791,7 @@ html.theme-light .ksm-inner {
     .ksm-primary,
     .ksm-btn-sync,
     .ksm-toolbar-icon::after,
-    .ksm-video-progress i {
+    .ksm-player-progress i {
         animation: none;
     }
 
@@ -717,17 +802,25 @@ html.theme-light .ksm-inner {
 
     .ksm-scene-2 {
         opacity: 1;
-        animation: none;
     }
 
-    .ksm-peer-join {
-        opacity: 1;
-        transform: none;
-    }
-
+    .ksm-body { height: 312px; }
+    .ksm-peer-join { opacity: 1; transform: none; }
     .ksm-pill-1 { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
     .ksm-pill-2 { background: transparent; color: var(--ksm-ink-soft); }
     .ksm-toolbar-icon::after { opacity: 0.9; }
+}
+
+
+/* Fallbacks when JavaScript is unavailable (app.js sets the exact --ksm-scale) */
+@media (max-width: 1000px) {
+    .ksm-inner { transform: scale(var(--ksm-scale, 0.92)); }
+}
+@media (max-width: 880px) {
+    .ksm-inner { transform: scale(var(--ksm-scale, 0.82)); }
+}
+@media (max-width: 760px) {
+    .ksm-inner { transform: scale(var(--ksm-scale, 0.70)); }
 }
 
 /* Phones: show the popup alone at native width - the scaled browser frame would be unreadable */
@@ -749,14 +842,20 @@ html.theme-light .ksm-inner {
 
     .ksm-chrome,
     .ksm-urlbar,
-    .ksm-video {
+    .ksm-page {
+        background: transparent;
+    }
+
+    .ksm-chrome,
+    .ksm-urlbar,
+    .ksm-player,
+    .ksm-meta {
         display: none;
     }
 
     .ksm-page {
         height: auto;
         padding: 0;
-        background: transparent;
     }
 
     .ksm-popup {
@@ -764,6 +863,6 @@ html.theme-light .ksm-inner {
         top: 0;
         right: 0;
         width: 100%;
-        box-shadow: 0 12px 28px oklch(0.05 0 0 / 0.35);
+        box-shadow: var(--ksm-popup-shadow);
     }
 }
