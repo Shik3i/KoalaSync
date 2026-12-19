@@ -196,6 +196,7 @@ async function compile() {
         'styles/landing-sections.css',
         'styles/join.css',
         'styles/join-tutorial.css',
+        'styles/tutorial.css',
         'styles/landing-faq.css',
         'styles/alternatives.css',
         'styles/demo.css'
@@ -321,6 +322,8 @@ async function compile() {
     const kosmiTemplatePath = path.join(websiteDir, 'alternatives/kosmi.html');
     const twosevenTemplatePath = path.join(websiteDir, 'alternatives/twoseven.html');
     const overviewTemplatePath = path.join(websiteDir, 'alternatives/index.html');
+    const tutorialTemplatePath = path.join(websiteDir, 'tutorial.html');
+    const hasTutorialTemplate = fs.existsSync(tutorialTemplatePath);
     const hasTelepartyTemplate = fs.existsSync(telepartyTemplatePath);
     const hasScreenSharingTemplate = fs.existsSync(screenSharingTemplatePath);
     const hasWatch2getherTemplate = fs.existsSync(watch2getherTemplatePath);
@@ -335,6 +338,7 @@ async function compile() {
     const kosmiTemplate = hasKosmiTemplate ? fs.readFileSync(kosmiTemplatePath, 'utf8') : '';
     const twosevenTemplate = hasTwosevenTemplate ? fs.readFileSync(twosevenTemplatePath, 'utf8') : '';
     const overviewTemplate = hasOverviewTemplate ? fs.readFileSync(overviewTemplatePath, 'utf8') : '';
+    const tutorialTemplate = hasTutorialTemplate ? fs.readFileSync(tutorialTemplatePath, 'utf8') : '';
 
     // Preload English locale for fallback
     const englishLocalePath = path.join(localesDir, 'en.json');
@@ -355,6 +359,10 @@ async function compile() {
             zh: 'zh_CN', uk: 'uk_UA', pt: 'pt_PT'
         };
         compiled = compiled.replace(/\{\{OG_LOCALE\}\}/g, ogLocales[lang] || 'en_US');
+        // Only the active language keeps the "selected" marker in the picker
+        languages.forEach(l => {
+            compiled = compiled.replace(new RegExp(`\\{\\{SELECTED_${l.toUpperCase()}\\}\\}`, 'g'), l === lang ? 'selected' : '');
+        });
 
         // Merge locale with English fallback for keys not present in current locale
         const mergedLocale = { ...englishLocale, ...locale };
@@ -374,6 +382,11 @@ async function compile() {
             const html = compilePage(locale, '', lang);
             fs.writeFileSync(path.join(wwwDir, 'index.html'), html);
             englishHtml[''] = html;
+
+            if (hasTutorialTemplate) {
+                const tutCompiled = compileAlternativePage(tutorialTemplate, locale, lang, '', '');
+                fs.writeFileSync(path.join(wwwDir, 'tutorial.html'), tutCompiled);
+            }
 
             // Compile alternatives for English (assets resolved using '../' prefix)
             if (hasTelepartyTemplate) {
@@ -425,6 +438,11 @@ async function compile() {
             const html = compilePage(locale, '../', lang);
             fs.writeFileSync(path.join(langDir, 'index.html'), html);
             englishHtml[lang] = html;
+
+            if (hasTutorialTemplate) {
+                const tutCompiled = compileAlternativePage(tutorialTemplate, locale, lang, '../', lang + '/');
+                fs.writeFileSync(path.join(langDir, 'tutorial.html'), tutCompiled);
+            }
 
             // Compile alternatives for other languages (assets resolved using '../../' prefix)
             if (hasTelepartyTemplate) {
@@ -845,6 +863,7 @@ function generateSitemap(websiteDir, wwwDir) {
 
     addPage('', 'website/template.html');
     addPage('alternatives', 'website/alternatives/index.html');
+    if (fs.existsSync(path.join(websiteDir, 'tutorial.html'))) addPage('tutorial', 'website/tutorial.html');
 
     const subpages = [
       ['alternatives/teleparty', 'website/alternatives/teleparty.html'],

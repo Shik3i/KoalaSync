@@ -1510,8 +1510,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         const pathSegments = path.split('/');
-        const isAlternative = pathSegments.includes('alternatives');
-        if (isAlternative) {
+        const subPage = pathSegments.includes('alternatives') ? 'alternatives'
+            : (pathSegments.some(seg => seg.startsWith('tutorial')) ? 'tutorial' : null);
+        if (subPage) {
             let target;
             const firstSeg = pathSegments[1];
             const isLangSubdir = ['de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'pt-BR', 'tr', 'ru', 'ja', 'ko', 'zh', 'uk'].includes(firstSeg);
