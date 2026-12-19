@@ -192,86 +192,117 @@
             <p class="tut-lead">{{TUT_LEAD}}</p>
         </header>
 
-        <div class="jtut-browser tut-mock" aria-hidden="true">
-            <div class="jtut-chrome">
-                <span class="jtut-dots"><i></i><i></i><i></i></span>
-                <div class="jtut-tabs">
-                    <span class="jtut-tab jtut-tab-chat"><i></i>Chat</span>
-                    <span class="jtut-tab jtut-tab-join"><i></i>Join</span>
-                    <span class="jtut-tab jtut-tab-stream"><i></i>Streaming</span>
+            <div class="ksm" aria-hidden="true">
+        <div class="ksm-inner">
+            <div class="ksm-chrome">
+                <span class="ksm-dots"><i></i><i></i><i></i></span>
+                <div class="ksm-wintabs">
+                    <span class="ksm-wintab is-active"><span class="ksm-favicon ksm-favicon-netflix"></span>Stranger Things | Netflix</span>
+                    <span class="ksm-wintab"><span class="ksm-favicon ksm-favicon-koala"></span>KoalaSync</span>
                 </div>
-                <img class="jtut-ext-icon" src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="20" height="20" loading="lazy" decoding="async">
+            </div>
+            <div class="ksm-urlbar">
+                <span class="ksm-urlfield">
+                    <span class="ksm-lock">&#128274;</span>
+                    <span class="ksm-url"><span class="ksm-url-1">netflix.com/watch/81234567</span></span>
+                </span>
+                <span class="ksm-toolbar-icon"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="14" height="14" loading="lazy" decoding="async"></span>
             </div>
 
-            <div class="jtut-stage">
-                <div class="jtut-panel jtut-panel-chat">
-                    <div class="jtut-chat-app">
-                        <div class="jtut-chat-head">
-                            <span class="jtut-chat-avatars"><i></i><i></i></span>
-                            <span>Chat</span>
-                        </div>
-                        <div class="jtut-chat">
-                            <span class="jtut-bubble jtut-bubble-in">{{TUT_MOCK_CHAT_1}}</span>
-                            <span class="jtut-bubble jtut-bubble-out">{{TUT_MOCK_CHAT_2}}</span>
-                            <span class="jtut-bubble jtut-bubble-link">
-                                <span class="jtut-link-url">sync.koalastuff.net/join#j2:r=SILENT-EAGLE…</span>
-                                <span class="jtut-link-pill">{{TUT_MOCK_JOIN_BTN}}</span>
-                                <span class="jtut-cursor">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 3.5 19 10l-6.2 2.1L10.9 18 5 3.5Z" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4" stroke-linejoin="round"/></svg>
-                                </span>
-                            </span>
-                        </div>
-                        <div class="jtut-chat-input">{{TUT_MOCK_INPUT}}</div>
+            <div class="ksm-page">
+                <div class="ksm-video">
+                    <div class="ksm-video-title">Stranger Things</div>
+                    <div class="ksm-video-sub">S4E1 &#183; Chapter One</div>
+                    <div class="ksm-video-controls">
+                        <span class="ksm-video-play"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+                        <span class="ksm-video-progress"><i></i></span>
+                        <span>12:34 / 45:00</span>
                     </div>
                 </div>
 
-                <div class="jtut-panel jtut-panel-join">
-                    <div class="jtut-mini-join">
-                        <span class="jtut-mini-badge">INVITATION DETECTED</span>
-                        <span class="jtut-mini-room">Room SILENT-EAGLE-90</span>
-                        <span class="jtut-join-wait">
-                            <span class="jtut-spinner"></span>
-                            <span>{{TUT_MOCK_JOINING}}</span>
-                        </span>
-                        <span class="jtut-join-done">
-                            <span class="jtut-check">✓</span>
-                            <span>{{TUT_MOCK_JOINED}}</span>
-                        </span>
+                <div class="ksm-popup">
+                    <div class="ksm-head">
+                        <img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="ksm-brand">KoalaSync</span>
+                        <span class="ksm-ver">v{{VERSION}}</span>
                     </div>
-                </div>
 
-                <div class="jtut-panel jtut-panel-stream">
-                    <div class="jtut-stream-wrap">
-                        <div class="jtut-player">
-                            <div class="jtut-video">
-                                <div class="jtut-controls">
-                                    <span>❚❚</span>
-                                    <span class="jtut-progress"><i></i></span>
-                                    <span class="jtut-time">12:34 / 45:00</span>
+                    <div class="ksm-tabs">
+                        
+                        <span class="ksm-pill ksm-pill-1">{{TUT_M_TAB_ROOM}}</span>
+                        <span class="ksm-pill ksm-pill-2">{{TUT_M_TAB_SYNC}}</span>
+                        <span class="ksm-pill">{{TUT_M_TAB_SETTINGS}}</span>
+                        <span class="ksm-pill">{{TUT_M_TAB_STATUS}}</span>
+                    </div>
+
+                    <div class="ksm-body">
+                        <!-- Schritt 1: Raum anlegen -->
+                        <div class="ksm-scene ksm-scene-1">
+                            <div class="ksm-primary">{{TUT_M_CREATE}}</div>
+                            <div class="ksm-ghost"><span>{{TUT_M_MANUAL}}</span><span class="ksm-chevron">&#8250;</span></div>
+                        </div>
+
+                        <!-- Schritt 2: Einladungslink teilen, Freund tritt bei -->
+                        <div class="ksm-scene ksm-scene-2">
+                            <div class="ksm-card ksm-row">
+                                <span>{{TUT_M_SERVER}}</span>
+                                <span class="ksm-badge">online</span>
+                            </div>
+                            <div class="ksm-card">
+                                <div class="ksm-label">{{TUT_M_INVITE}}</div>
+                                <div class="ksm-invite">
+                                    <span>sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90</span>
+                                    <span class="ksm-copy">{{TUT_M_COPY}}</span>
                                 </div>
                             </div>
+                            <div class="ksm-card">
+                                <div class="ksm-label">{{TUT_M_PEERS}}</div>
+                                <div class="ksm-peers">
+                                    <span class="ksm-peer"><span class="ksm-avatar">Y</span>{{TUT_M_YOU}} <span class="ksm-badge">{{TUT_M_HOST_BADGE}}</span></span>
+                                    <span class="ksm-peer ksm-peer-join"><span class="ksm-avatar ksm-avatar-alt">M</span>Mira</span>
+                                </div>
+                            </div>
+                            <div class="ksm-card ksm-hint">{{TUT_M_HOST_NOTE}}</div>
                         </div>
-                        <div class="jtut-popup">
-                            <div class="jtut-popup-head">
-                                <img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="18" height="18" loading="lazy" decoding="async">
-                                <span>KoalaSync</span>
+
+                        <!-- Schritt 3: Video auswählen und steuern -->
+                        <div class="ksm-scene ksm-scene-3">
+                            <div class="ksm-label">{{TUT_M_SELECT}}</div>
+                            <div class="ksm-select">
+                                <span>Stranger Things &#183; S4E1 &#8212; Netflix</span>
+                                <span class="ksm-chevron">&#9662;</span>
                             </div>
-                            <div class="jtut-popup-label">{{TUT_MOCK_SELECT}}</div>
-                            <div class="jtut-popup-select">
-                                <span>Streaming · S1E4</span>
-                                <span>✓</span>
+                            <div class="ksm-hint">{{TUT_M_SELECT_HINT}}</div>
+                            <div class="ksm-row" style="margin-top:2px;">
+                                <span class="ksm-label" style="margin:0;">{{TUT_M_REMOTE}}</span>
+                                <span class="ksm-copy" style="margin:0;">{{TUT_M_COPY}}</span>
                             </div>
-                            <div class="jtut-sync-badge">
-                                <i></i>
-                                <span>IN SYNC</span>
+                            <div class="ksm-actions">
+                                <span class="ksm-btn ksm-btn-primary"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {{TUT_M_PLAY}}</span>
+                                <span class="ksm-btn ksm-btn-secondary"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg> {{TUT_M_PAUSE}}</span>
                             </div>
+                            <div class="ksm-actions">
+                                <span class="ksm-btn ksm-btn-sync"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> {{TUT_M_SYNC}}</span>
+                                <span class="ksm-btn ksm-btn-secondary">{{TUT_M_JUMP}} &#9662;</span>
+                            </div>
+                            <div class="ksm-label">{{TUT_M_ACTIVITY}}</div>
+                            <div class="ksm-activity"><i></i>{{TUT_M_PLAY}} &#183; 12:34 &#183; Mira</div>
                         </div>
+
+                        <div class="ksm-toast">&#128203; {{TUT_M_COPIED}}</div>
+                    </div>
+
+                    <div class="ksm-foot">
+                        <span>{{TUT_M_FOOTER_GITHUB}}</span>
+                        <span>{{TUT_M_SUPPORT}}</span>
+                        <span class="ksm-rate">{{TUT_M_REVIEW}}</span>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <p class="tut-caption">{{TUT_MOCK_CAPTION}}</p>
+<p class="tut-caption">{{TUT_MOCK_CAPTION}}</p>
 
         <ol class="tut-steps">
             <li class="tut-step" data-reveal>

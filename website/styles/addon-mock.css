@@ -1,0 +1,769 @@
+/* --- Addon mock: replica of the real KoalaSync popup inside a browser window --- */
+.ksm {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto 0.9rem auto;
+    aspect-ratio: 720 / 520;
+    container-type: inline-size;
+}
+
+.ksm-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 720px;
+    height: 520px;
+    transform-origin: top left;
+    transform: scale(calc(100cqw / 720));
+    border-radius: 14px;
+    overflow: hidden;
+    background: oklch(0.18 0.01 150);
+    box-shadow: 0 24px 55px oklch(0.05 0 0 / 0.45);
+    font-family: inherit;
+    text-align: left;
+    user-select: none;
+}
+
+/* Fixed illustration palette: the mock stays dark in both themes, like a screenshot */
+.ksm-inner {
+    --ksm-bg: oklch(0.205 0.025 155);
+    --ksm-card: oklch(0.30 0.035 150);
+    --ksm-card-border: oklch(0.39 0.038 145);
+    --ksm-ink: oklch(0.96 0.01 90);
+    --ksm-ink-soft: oklch(0.84 0.015 95);
+    --ksm-ink-muted: oklch(0.72 0.015 100);
+    --ksm-accent: oklch(0.73 0.13 155);
+    --ksm-accent-ink: oklch(0.14 0.02 90);
+    --ksm-yellow: oklch(0.83 0.13 90);
+    --ksm-line: oklch(0.36 0.03 150);
+    color: var(--ksm-ink);
+}
+
+html.theme-light .ksm-inner {
+    box-shadow: 0 16px 38px oklch(0.2 0.02 140 / 0.28);
+}
+
+/* --- Browser window chrome --- */
+.ksm-chrome {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 10px;
+    background: oklch(0.26 0.008 160);
+}
+
+.ksm-dots {
+    display: inline-flex;
+    gap: 5px;
+}
+
+.ksm-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: oklch(0.44 0.01 160);
+}
+
+.ksm-dots i:nth-child(1) { background: oklch(0.62 0.14 25); }
+.ksm-dots i:nth-child(2) { background: oklch(0.76 0.12 90); }
+.ksm-dots i:nth-child(3) { background: oklch(0.66 0.13 145); }
+
+.ksm-wintabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 100%;
+    padding-top: 6px;
+}
+
+.ksm-wintab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 190px;
+    padding: 0 12px;
+    height: 28px;
+    border-radius: 8px 8px 0 0;
+    background: oklch(0.31 0.008 160);
+    color: oklch(0.80 0.01 120);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ksm-wintab.is-active {
+    background: oklch(0.38 0.01 160);
+    color: var(--ksm-ink);
+}
+
+.ksm-wintab .ksm-favicon {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: oklch(0.32 0.01 160);
+    flex: 0 0 auto;
+}
+
+.ksm-wintab .ksm-favicon-netflix { background: oklch(0.55 0.2 25); }
+.ksm-wintab .ksm-favicon-koala { background: var(--ksm-accent); }
+
+/* --- Address bar --- */
+.ksm-urlbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    background: oklch(0.31 0.008 160);
+}
+
+.ksm-urlfield {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: oklch(0.24 0.006 160);
+    color: oklch(0.82 0.01 120);
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.ksm-urlfield .ksm-lock {
+    font-size: 9px;
+    opacity: 0.75;
+}
+
+.ksm-url {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 14px;
+}
+
+.ksm-url > span {
+    position: absolute;
+    inset: 0 auto auto 0;
+    white-space: nowrap;
+}
+
+/* Extension icon in the toolbar, highlighted while the popup is open */
+.ksm-toolbar-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: oklch(0.24 0.006 160);
+}
+
+.ksm-toolbar-icon img {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+.ksm-toolbar-icon::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 8px;
+    border: 1.5px solid var(--ksm-accent);
+    opacity: 0;
+    animation: ksm-icon-glow 18s ease-in-out infinite;
+}
+
+@keyframes ksm-icon-glow {
+    0%, 3%   { opacity: 0; }
+    6%, 86%  { opacity: 0.9; }
+    92%,100% { opacity: 0; }
+}
+
+/* --- Page behind the popup --- */
+.ksm-page {
+    position: relative;
+    height: calc(520px - 64px);
+    padding: 18px 20px;
+    background:
+        radial-gradient(circle at 78% 12%, oklch(0.34 0.03 150 / 0.5), transparent 60%),
+        oklch(0.16 0.012 150);
+}
+
+.ksm-video {
+    position: relative;
+    width: 420px;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(160deg, oklch(0.24 0.02 260) 0%, oklch(0.17 0.015 250) 55%, oklch(0.13 0.01 250) 100%);
+    border: 1px solid oklch(0.3 0.02 250);
+}
+
+.ksm-video::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 30% 30%, oklch(0.45 0.06 40 / 0.35), transparent 45%),
+        radial-gradient(circle at 70% 70%, oklch(0.35 0.08 280 / 0.4), transparent 55%);
+}
+
+.ksm-video-title {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: oklch(0.92 0.01 90);
+}
+
+.ksm-video-sub {
+    position: absolute;
+    top: 30px;
+    left: 14px;
+    font-size: 10px;
+    color: oklch(0.78 0.01 90);
+}
+
+.ksm-video-controls {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 9px;
+    color: oklch(0.86 0.01 90);
+}
+
+.ksm-video-progress {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: oklch(0.45 0.01 100 / 0.5);
+    overflow: hidden;
+}
+
+.ksm-video-progress i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 28%;
+    border-radius: 999px;
+    background: oklch(0.65 0.2 25);
+    animation: ksm-progress 18s linear infinite;
+}
+
+@keyframes ksm-progress {
+    0%   { width: 27%; }
+    45%  { width: 28%; }
+    88%  { width: 31%; }
+    100% { width: 31%; }
+}
+
+/* --- The popup itself (1:1 scale with the extension) --- */
+.ksm-popup {
+    position: absolute;
+    top: 20px;
+    right: 14px;
+    width: 360px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--ksm-bg);
+    border: 1px solid var(--ksm-line);
+    box-shadow: 0 18px 40px oklch(0.02 0 0 / 0.6);
+    font-size: 12px;
+}
+
+.ksm-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 2px 10px 2px;
+}
+
+.ksm-brand {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: var(--ksm-accent);
+    text-transform: uppercase;
+}
+
+.ksm-ver {
+    margin-left: auto;
+    font-size: 9.5px;
+    color: var(--ksm-ink-muted);
+}
+
+.ksm-tabs {
+    position: relative;
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: oklch(0.17 0.02 150);
+    border: 1px solid oklch(0.28 0.025 150);
+}
+
+.ksm-pill {
+    position: relative;
+    flex: 1;
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ksm-ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Active tab: Room until the sync step starts, then Sync */
+.ksm-pill-1 { animation: ksm-pill-room 18s steps(1, end) infinite; }
+.ksm-pill-2 { animation: ksm-pill-sync 18s steps(1, end) infinite; }
+
+@keyframes ksm-pill-room {
+    0%       { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+    41%      { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+    41.1%    { background: transparent; color: var(--ksm-ink-soft); }
+    88.8%    { background: transparent; color: var(--ksm-ink-soft); }
+    88.9%    { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+    100%     { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+}
+
+@keyframes ksm-pill-sync {
+    0%       { background: transparent; color: var(--ksm-ink-soft); }
+    41%      { background: transparent; color: var(--ksm-ink-soft); }
+    41.1%    { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+    88.8%    { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+    88.9%    { background: transparent; color: var(--ksm-ink-soft); }
+    100%     { background: transparent; color: var(--ksm-ink-soft); }
+}
+
+.ksm-body {
+    position: relative;
+    height: 268px;
+}
+
+.ksm-scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ksm-scene-1 { animation: ksm-scene-1 18s steps(1, end) infinite; }
+.ksm-scene-2 { animation: ksm-scene-2 18s steps(1, end) infinite; }
+.ksm-scene-3 { animation: ksm-scene-3 18s steps(1, end) infinite; }
+
+/* 0-19% room empty (button pressed), 21-39% room with invite link + peers,
+   42-87% sync tab, then back to the start */
+@keyframes ksm-scene-1 {
+    0%    { opacity: 1; }
+    19%   { opacity: 1; }
+    20%   { opacity: 0; }
+    100%  { opacity: 0; }
+}
+
+@keyframes ksm-scene-2 {
+    0%    { opacity: 0; }
+    20%   { opacity: 0; }
+    21%   { opacity: 1; }
+    39%   { opacity: 1; }
+    40%   { opacity: 0; }
+    100%  { opacity: 0; }
+}
+
+@keyframes ksm-scene-3 {
+    0%    { opacity: 0; }
+    41%   { opacity: 0; }
+    42%   { opacity: 1; }
+    87%   { opacity: 1; }
+    88%   { opacity: 0; }
+    100%  { opacity: 0; }
+}
+
+.ksm-ico {
+    width: 11px;
+    height: 11px;
+    flex: 0 0 auto;
+    display: block;
+}
+
+/* --- Cards and controls, mirroring the popup's own styling --- */
+.ksm-card {
+    border-radius: 10px;
+    border: 1px solid var(--ksm-card-border);
+    background: var(--ksm-card);
+    padding: 10px 11px;
+}
+
+.ksm-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ksm-ink-soft);
+    margin-bottom: 6px;
+}
+
+.ksm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ksm-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: var(--ksm-accent);
+    color: var(--ksm-accent-ink);
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: 0 0 0 0 oklch(0.73 0.13 155 / 0.55);
+    animation: ksm-press 18s ease-out infinite;
+}
+
+@keyframes ksm-press {
+    0%, 8%    { box-shadow: 0 0 0 0 oklch(0.73 0.13 155 / 0.55); }
+    12%       { box-shadow: 0 0 0 6px oklch(0.73 0.13 155 / 0); }
+    16%, 100% { box-shadow: 0 0 0 0 oklch(0.73 0.13 155 / 0); }
+}
+
+.ksm-ghost {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    background: oklch(0.24 0.03 150);
+    border: 1px solid var(--ksm-card-border);
+    color: var(--ksm-ink-soft);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.ksm-ghost .ksm-chevron {
+    color: var(--ksm-ink-muted);
+    font-size: 11px;
+}
+
+.ksm-invite > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ksm-invite {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: oklch(0.22 0.025 152);
+    border: 1px solid var(--ksm-card-border);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    color: var(--ksm-ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ksm-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: var(--ksm-accent);
+    color: var(--ksm-accent-ink);
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: 800;
+    flex: 0 0 auto;
+}
+
+.ksm-peers {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ksm-peer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--ksm-ink);
+}
+
+.ksm-avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: oklch(0.73 0.13 155);
+    color: var(--ksm-accent-ink);
+    font-size: 9px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+}
+
+.ksm-avatar-alt {
+    background: oklch(0.62 0.09 250);
+    color: oklch(0.14 0.02 260);
+}
+
+.ksm-badge {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: oklch(0.73 0.13 155 / 0.2);
+    border: 1px solid oklch(0.73 0.13 155 / 0.45);
+    color: var(--ksm-accent);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ksm-peer-join {
+    opacity: 0;
+    animation: ksm-peer-in 18s ease-out infinite;
+}
+
+@keyframes ksm-peer-in {
+    0%, 24%   { opacity: 0; transform: translateY(3px); }
+    28%       { opacity: 1; transform: translateY(0); }
+    88%       { opacity: 1; transform: translateY(0); }
+    89%, 100% { opacity: 0; transform: translateY(3px); }
+}
+
+.ksm-toast {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: oklch(0.32 0.04 150);
+    border: 1px solid oklch(0.45 0.05 148);
+    color: var(--ksm-ink);
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0;
+    animation: ksm-toast 18s ease-in-out infinite;
+}
+
+@keyframes ksm-toast {
+    0%, 21%   { opacity: 0; transform: translateY(4px); }
+    23%, 33%  { opacity: 1; transform: translateY(0); }
+    37%, 100% { opacity: 0; transform: translateY(-3px); }
+}
+
+.ksm-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: oklch(0.24 0.03 150);
+    border: 1px solid var(--ksm-card-border);
+    font-size: 11.5px;
+    color: var(--ksm-ink);
+}
+
+.ksm-select .ksm-chevron {
+    color: var(--ksm-ink-muted);
+    font-size: 10px;
+}
+
+.ksm-hint {
+    font-size: 9.5px;
+    color: var(--ksm-accent);
+}
+
+.ksm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.ksm-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ksm-btn-primary {
+    background: var(--ksm-accent);
+    color: var(--ksm-accent-ink);
+}
+
+.ksm-btn-secondary {
+    background: oklch(0.24 0.03 150);
+    border: 1px solid var(--ksm-card-border);
+    color: var(--ksm-ink);
+}
+
+.ksm-btn-sync {
+    background: oklch(0.24 0.03 150);
+    border: 1px solid var(--ksm-card-border);
+    color: var(--ksm-ink);
+    animation: ksm-sync-pulse 18s ease-in-out infinite;
+}
+
+@keyframes ksm-sync-pulse {
+    0%, 55%   { border-color: var(--ksm-card-border); }
+    60%, 66%  { border-color: var(--ksm-accent); }
+    72%, 100% { border-color: var(--ksm-card-border); }
+}
+
+.ksm-activity {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--ksm-card);
+    border: 1px solid var(--ksm-card-border);
+    font-size: 10.5px;
+    color: var(--ksm-ink);
+}
+
+.ksm-activity i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ksm-accent);
+    box-shadow: 0 0 0 3px oklch(0.73 0.13 155 / 0.18);
+    flex: 0 0 auto;
+}
+
+.ksm-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid oklch(0.3 0.025 150);
+    font-size: 9.5px;
+    color: var(--ksm-ink-muted);
+}
+
+.ksm-rate {
+    margin-left: auto;
+    padding: 3px 7px;
+    border-radius: 6px;
+    border: 1px solid oklch(0.75 0.12 90 / 0.55);
+    color: var(--ksm-yellow);
+    font-weight: 700;
+}
+
+/* Static fallback: no animation, show the state that carries the most information */
+@media (prefers-reduced-motion: reduce) {
+    .ksm-scene-1,
+    .ksm-scene-3,
+    .ksm-toast,
+    .ksm-peer-join,
+    .ksm-pill-1,
+    .ksm-pill-2,
+    .ksm-primary,
+    .ksm-btn-sync,
+    .ksm-toolbar-icon::after,
+    .ksm-video-progress i {
+        animation: none;
+    }
+
+    .ksm-scene-1,
+    .ksm-scene-3 {
+        opacity: 0;
+    }
+
+    .ksm-scene-2 {
+        opacity: 1;
+        animation: none;
+    }
+
+    .ksm-peer-join {
+        opacity: 1;
+        transform: none;
+    }
+
+    .ksm-pill-1 { background: var(--ksm-accent); color: var(--ksm-accent-ink); }
+    .ksm-pill-2 { background: transparent; color: var(--ksm-ink-soft); }
+    .ksm-toolbar-icon::after { opacity: 0.9; }
+}
+
+/* Phones: show the popup alone at native width - the scaled browser frame would be unreadable */
+@media (max-width: 640px) {
+    .ksm {
+        aspect-ratio: auto;
+        max-width: 400px;
+    }
+
+    .ksm-inner {
+        position: relative;
+        width: 100%;
+        height: auto;
+        transform: none;
+        border-radius: 12px;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .ksm-chrome,
+    .ksm-urlbar,
+    .ksm-video {
+        display: none;
+    }
+
+    .ksm-page {
+        height: auto;
+        padding: 0;
+        background: transparent;
+    }
+
+    .ksm-popup {
+        position: relative;
+        top: 0;
+        right: 0;
+        width: 100%;
+        box-shadow: 0 12px 28px oklch(0.05 0 0 / 0.35);
+    }
+}

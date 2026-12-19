@@ -196,6 +196,7 @@ async function compile() {
         'styles/landing-sections.css',
         'styles/join.css',
         'styles/join-tutorial.css',
+        'styles/addon-mock.css',
         'styles/tutorial.css',
         'styles/landing-faq.css',
         'styles/alternatives.css',
