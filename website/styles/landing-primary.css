@@ -1226,6 +1226,16 @@ footer a:hover {
     color: var(--text);
 }
 
+/* Light theme: visited links must not keep the dark muted tone (contrast < 2:1 on cream) */
+html.theme-light footer a,
+html.theme-light footer a:visited {
+    color: var(--text-muted);
+}
+
+html.theme-light footer a:hover {
+    color: var(--text);
+}
+
 .footer-ram {
     font-size: 0.72rem;
     margin-bottom: 0.8rem;
