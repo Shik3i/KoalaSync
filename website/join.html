@@ -180,6 +180,123 @@
         </div>
     </main>
 
+    <section class="join-tutorial" aria-labelledby="jtut-heading">
+        <h2 class="jtut-title" id="jtut-heading">
+            <span lang="en">How it works — no screen sharing</span>
+            <span lang="de">So funktioniert's – kein Bildschirm-Teilen</span>
+        </h2>
+        <p class="jtut-lead">
+            <span lang="en">Everyone opens the same video on their own device and needs the extension plus their own access to the streaming site. KoalaSync only keeps play, pause and seek in sync.</span>
+            <span lang="de">Jeder öffnet dasselbe Video auf seinem eigenen Gerät und braucht die Erweiterung sowie eigenen Zugang zur Streaming-Seite. KoalaSync hält nur Play, Pause und Spulen synchron.</span>
+        </p>
+
+        <!-- Decorative animation; the steps list below carries the same information -->
+        <div class="jtut-browser" aria-hidden="true">
+            <div class="jtut-chrome">
+                <span class="jtut-dots"><i></i><i></i><i></i></span>
+                <div class="jtut-tabs">
+                    <span class="jtut-tab jtut-tab-chat"><i></i>Chat</span>
+                    <span class="jtut-tab jtut-tab-join"><i></i>Join</span>
+                    <span class="jtut-tab jtut-tab-stream"><i></i>Streaming</span>
+                </div>
+                <img class="jtut-ext-icon" src="assets/NewLogoIcon_128.webp" alt="" width="20" height="20" loading="lazy" decoding="async">
+            </div>
+
+            <div class="jtut-stage">
+                <!-- 1. Invite link arrives in chat and gets clicked -->
+                <div class="jtut-panel jtut-panel-chat">
+                    <div class="jtut-chat-app">
+                        <div class="jtut-chat-head">
+                            <span class="jtut-chat-avatars"><i></i><i></i></span>
+                            <span>Chat</span>
+                        </div>
+                        <div class="jtut-chat">
+                            <span class="jtut-bubble jtut-bubble-in">
+                                <span lang="en">Movie tonight?</span><span lang="de">Film heute Abend?</span>
+                            </span>
+                            <span class="jtut-bubble jtut-bubble-out">
+                                <span lang="en">Yes — join my room!</span><span lang="de">Ja – komm in meinen Raum!</span>
+                            </span>
+                            <span class="jtut-bubble jtut-bubble-link">
+                                <span class="jtut-link-url">sync.koalastuff.net/join#j2:r=SILENT-EAGLE…</span>
+                                <span class="jtut-link-pill"><span lang="en">Join</span><span lang="de">Beitreten</span></span>
+                                <span class="jtut-cursor">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 3.5 19 10l-6.2 2.1L10.9 18 5 3.5Z" fill="#ffffff" stroke="#1b1b1b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                                </span>
+                            </span>
+                        </div>
+                        <div class="jtut-chat-input">
+                            <span lang="en">Message…</span><span lang="de">Nachricht…</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Join page opens and the extension connects -->
+                <div class="jtut-panel jtut-panel-join">
+                    <div class="jtut-mini-join">
+                        <span class="jtut-mini-badge">INVITATION DETECTED</span>
+                        <span class="jtut-mini-room">Room SILENT-EAGLE-90</span>
+                        <span class="jtut-join-wait">
+                            <span class="jtut-spinner"></span>
+                            <span lang="en">Joining room automatically…</span><span lang="de">Raum wird automatisch betreten…</span>
+                        </span>
+                        <span class="jtut-join-done">
+                            <span class="jtut-check">✓</span>
+                            <span lang="en">Joined — now open the video page</span><span lang="de">Beigetreten – jetzt die Videoseite öffnen</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3. Streaming page: pick the video tab, playback stays in sync -->
+                <div class="jtut-panel jtut-panel-stream">
+                    <div class="jtut-stream-wrap">
+                        <div class="jtut-player">
+                            <div class="jtut-video">
+                                <div class="jtut-controls">
+                                    <span>❚❚</span>
+                                    <span class="jtut-progress"><i></i></span>
+                                    <span class="jtut-time">12:34 / 45:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="jtut-popup">
+                            <div class="jtut-popup-head">
+                                <img src="assets/NewLogoIcon_128.webp" alt="" width="18" height="18" loading="lazy" decoding="async">
+                                <span>KoalaSync</span>
+                            </div>
+                            <div class="jtut-popup-label">
+                                <span lang="en">Select video tab</span><span lang="de">Video-Tab wählen</span>
+                            </div>
+                            <div class="jtut-popup-select">
+                                <span>Streaming · S1E4</span>
+                                <span>✓</span>
+                            </div>
+                            <div class="jtut-sync-badge">
+                                <i></i>
+                                <span>IN SYNC</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ol class="jtut-steps">
+            <li>
+                <span lang="en">Click the invite link in your chat. It opens the KoalaSync join page.</span>
+                <span lang="de">Klick den Einladungslink im Chat. Er öffnet die KoalaSync-Join-Seite.</span>
+            </li>
+            <li>
+                <span lang="en">The extension joins the room automatically. Both of you need it installed.</span>
+                <span lang="de">Die Erweiterung betritt den Raum automatisch. Ihr braucht sie beide.</span>
+            </li>
+            <li>
+                <span lang="en">Open the same video on your own device, pick its tab in the extension — play, pause and seek stay in sync.</span>
+                <span lang="de">Öffne dasselbe Video auf deinem Gerät, wähle den Tab in der Erweiterung – Play, Pause und Spulen bleiben synchron.</span>
+            </li>
+        </ol>
+    </section>
+
     <footer>
         <div class="container">
             <p>&copy; 2026 KoalaSync. <span lang="en">Open source under the MIT License.</span><span lang="de">Open Source unter der MIT-Lizenz.</span></p>
