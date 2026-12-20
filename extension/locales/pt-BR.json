@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "Nenhum participante com posição conhecida. Mude para 'Trazer para a minha posição'.",
   "ERR_NO_VIDEO_TAB": "Não foi possível conectar à aba do vídeo.",
   "SITE_ACCESS_REQUIRED": "Seu navegador está bloqueando o KoalaSync em {host}. Clique em «Permitir acesso» abaixo. Se nenhuma caixa de diálogo aparecer, permita o KoalaSync neste site nas permissões da extensão ou do site.",
+  "ERR_TARGET_TAB_MISSING": "A aba de vídeo selecionada foi fechada. Selecione um vídeo novamente.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "O KoalaSync não pode acessar esta página. Selecione uma aba que esteja reproduzindo um vídeo.",
   "BTN_RETRY_ACCESS": "Permitir acesso",
   "ERR_SELECT_VIDEO": "Selecione um vídeo primeiro.",
   "TOAST_INVITE_COPIED": "Link de convite copiado.",
