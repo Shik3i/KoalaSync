@@ -43,6 +43,8 @@ who added the track is asked right away, not when the track comes up:
 - skip it for that listener, or
 - remove it from the queue.
 
+If the adder has left the room, the prompt goes to the host or a DJ instead.
+
 When a peer with a new service joins, their extension checks the existing
 queue. Known limits: live and remastered versions can be mismatched, and the
 services can change their search pages. A link service such as song.link could
@@ -69,9 +71,11 @@ later be used as a second opinion for `uncertain` results.
    a whole playlist by reading the playlist page (including scrolling through
    lazily loaded rows).
 5. **Staying in sync.** The DJ's player (the host's in equal rooms) is the
-   clock. It reports position with timestamps; others seek when they drift more
-   than ~250 ms. On a track change everyone waits until all peers have loaded
-   the next track and then starts together, as Episode Sync does today.
+   clock. If that player skips the current track, the first participating peer
+   is the clock for that track. The clock reports position with timestamps;
+   others seek when they drift more than ~250 ms. On a track change everyone
+   waits until all participating peers (those not skipping the track) have
+   loaded it and then starts together, as Episode Sync does today.
 6. **Popup UI.** Queue with per-track matching state, the DJ's suggestion inbox,
    missing-track prompts, and room settings (order, shuffle, Auto-DJ,
    empty-queue behaviour).
