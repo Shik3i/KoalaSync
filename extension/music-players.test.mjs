@@ -1,0 +1,301 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const extensionDir = path.dirname(fileURLToPath(import.meta.url));
+const source = fs.readFileSync(path.join(extensionDir, 'music-players.js'), 'utf8');
+
+function loadModule() {
+    const sandbox = {};
+    vm.runInNewContext(source, { globalThis: sandbox });
+    return sandbox.koalaMusicPlayers;
+}
+
+class FakeTarget {
+    constructor() { this.listeners = new Map(); }
+    addEventListener(type, cb) {
+        if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+        this.listeners.get(type).add(cb);
+    }
+    removeEventListener(type, cb) { this.listeners.get(type)?.delete(cb); }
+    dispatch(type, event = {}) {
+        for (const cb of Array.from(this.listeners.get(type) || [])) cb({ type, ...event });
+    }
+}
+
+class FakeMedia extends FakeTarget {
+    constructor(durationSec) {
+        super();
+        this.duration = durationSec;
+        this.currentTime = 0;
+        this.paused = true;
+        this.ended = false;
+    }
+    play() { this.paused = false; this.dispatch('play'); return Promise.resolve(); }
+    pause() { this.paused = true; this.dispatch('pause'); }
+}
+
+function makeEnv({ hostname, selectors = {}, media = [] }) {
+    let clock = 1000;
+    const win = new FakeTarget();
+    win.location = { hostname, pathname: '/', origin: `https://${hostname}` };
+    win.HTMLMediaElement = FakeMedia;
+    win.history = { pushState: (_s, _t, url) => { win.location.pathname = url; } };
+    win.PopStateEvent = class { constructor(type) { this.type = type; } };
+    win.dispatchEvent = event => win.dispatch(event.type, event);
+    win.postMessage = message => { win.posted.push(message); };
+    win.posted = [];
+    const doc = {
+        querySelector: sel => {
+            const value = selectors[sel];
+            return typeof value === 'function' ? value() : value || null;
+        },
+        querySelectorAll: () => media
+    };
+    win.document = doc;
+    const env = {
+        win,
+        doc,
+        now: () => clock,
+        sleep: ms => { clock += ms; return Promise.resolve(); }
+    };
+    return env;
+}
+
+function button(attrs = {}, onClick = () => {}) {
+    return {
+        clicks: 0,
+        getAttribute: name => attrs[name] ?? null,
+        setAttribute: (name, value) => { attrs[name] = value; },
+        click() { this.clicks++; onClick(attrs); }
+    };
+}
+
+describe('detectMusicSource', () => {
+    it('recognises the two web players only', () => {
+        const m = loadModule();
+        expect(m.detectMusicSource('music.apple.com')).toBe('apple');
+        expect(m.detectMusicSource('beta.music.apple.com')).toBe('apple');
+        expect(m.detectMusicSource('open.spotify.com')).toBe('spotify');
+        expect(m.detectMusicSource('evilopen.spotify.com.example')).toBe(null);
+        expect(m.detectMusicSource('www.apple.com')).toBe(null);
+    });
+});
+
+function makeMusicKit() {
+    const kit = new FakeTarget();
+    Object.assign(kit, {
+        playbackState: 0,
+        currentPlaybackTime: 0,
+        currentPlaybackDuration: 0,
+        nowPlayingItem: null,
+        shuffleMode: 1,
+        repeatMode: 2,
+        autoplayEnabled: true,
+        calls: [],
+        async setQueue(opts) {
+            kit.calls.push(['setQueue', opts]);
+            kit.nowPlayingItem = { id: opts.song, playbackDuration: 370000 };
+            kit.playbackState = 3;
+        },
+        async play() { kit.calls.push(['play']); kit.playbackState = 2; kit.dispatch('playbackStateDidChange', { state: 2 }); },
+        async pause() { kit.calls.push(['pause']); kit.playbackState = 3; kit.dispatch('playbackStateDidChange', { state: 3 }); },
+        async seekToTime(sec) { kit.calls.push(['seekToTime', sec]); kit.currentPlaybackTime = sec; }
+    });
+    return kit;
+}
+
+describe('Apple Music adapter', () => {
+    it('loads one quiet track and drives play, pause and seek through MusicKit', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+
+        expect(adapter.isReady()).toBe(true);
+        expect(await adapter.load('617154366')).toEqual({ ok: true });
+        expect(kit.calls[0]).toEqual(['setQueue', { song: '617154366', startPlaying: false }]);
+        expect(kit.shuffleMode).toBe(0);
+        expect(kit.repeatMode).toBe(0);
+        expect(kit.autoplayEnabled).toBe(false);
+
+        await adapter.play();
+        await adapter.seek(123456);
+        expect(kit.calls).toContainEqual(['seekToTime', 123.456]);
+        const state = adapter.getState();
+        expect(state).toMatchObject({ source: 'apple', sourceId: '617154366', positionMs: 123456, durationMs: 370000, playing: true });
+        await adapter.pause();
+        expect(adapter.getState().playing).toBe(false);
+    });
+
+    it('prefers the media element position and reports the end once per track', async () => {
+        const m = loadModule();
+        const el = new FakeMedia(370);
+        el.currentTime = 12.3456;
+        const env = makeEnv({ hostname: 'music.apple.com', media: [el] });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+        await adapter.load('1');
+        expect(adapter.getState().positionMs).toBe(12346);
+
+        const events = [];
+        adapter.onEvent(e => events.push(e.type));
+        kit.dispatch('playbackStateDidChange', { state: 10 });
+        kit.dispatch('playbackStateDidChange', { state: 5 });
+        expect(events).toEqual(['ended']);
+    });
+
+    it('rejects bad input and reports a missing player', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const adapter = m.createAppleMusicAdapter(env);
+        expect(adapter.isReady()).toBe(false);
+        expect(await adapter.load('bad id!')).toEqual({ ok: false, reason: 'invalid_source_id' });
+        expect(await adapter.load('1')).toEqual({ ok: false, reason: 'player_unavailable' });
+        expect(await adapter.seek(-1)).toEqual({ ok: false, reason: 'invalid_position' });
+    });
+});
+
+function makeSpotify() {
+    const el = new FakeMedia(369.674);
+    const state = { nowPlaying: null };
+    const selectors = {};
+    const env = makeEnv({ hostname: 'open.spotify.com', selectors, media: [el] });
+    const playPause = button({}, () => { if (el.paused) el.play(); else el.pause(); });
+    const shuffle = button({ 'aria-checked': 'true' }, attrs => { attrs['aria-checked'] = 'false'; });
+    let repeatStep = 1;
+    const repeat = button({ 'aria-checked': 'true' }, attrs => {
+        repeatStep = (repeatStep + 1) % 3;
+        attrs['aria-checked'] = repeatStep === 0 ? 'false' : 'true';
+    });
+    const trackPagePlay = button({}, () => {
+        state.nowPlaying = env.win.location.pathname.split('/').pop();
+        el.currentTime = 0;
+        el.play();
+    });
+    Object.assign(selectors, {
+        '[data-testid="control-button-playpause"]': playPause,
+        '[data-testid="control-button-shuffle"]': shuffle,
+        '[data-testid="control-button-repeat"]': repeat,
+        '[data-testid="action-bar-row"] [data-testid="play-button"]': () =>
+            env.win.location.pathname.startsWith('/track/') ? trackPagePlay : null,
+        '[data-testid="now-playing-widget"] a[href*="/track/"], [data-testid="context-item-link"][href*="/track/"]': () =>
+            state.nowPlaying ? { getAttribute: () => `/track/${state.nowPlaying}` } : null
+    });
+    return { env, el, state, playPause, shuffle, repeat, trackPagePlay };
+}
+
+describe('Spotify adapter', () => {
+    it('routes to the track page in place, starts it, then leaves it paused at 0', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const popstates = [];
+        s.env.win.addEventListener('popstate', e => popstates.push(e));
+        const adapter = m.createSpotifyAdapter(s.env);
+
+        expect(await adapter.load('69kOkLUCkxIZYexIgSG8rq')).toEqual({ ok: true });
+        expect(s.env.win.location.pathname).toBe('/track/69kOkLUCkxIZYexIgSG8rq');
+        expect(popstates).toHaveLength(1);
+        expect(s.trackPagePlay.clicks).toBe(1);
+        expect(s.shuffle.getAttribute('aria-checked')).toBe('false');
+        expect(s.repeat.getAttribute('aria-checked')).toBe('false');
+        expect(adapter.getState()).toMatchObject({
+            source: 'spotify', sourceId: '69kOkLUCkxIZYexIgSG8rq', positionMs: 0, durationMs: 369674, playing: false
+        });
+    });
+
+    it('plays, pauses with the site button and seeks on the media element', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        expect(await adapter.play()).toEqual({ ok: true });
+        expect(adapter.getState().playing).toBe(true);
+        expect(await adapter.play()).toEqual({ ok: true });
+        await adapter.seek(200500);
+        expect(s.el.currentTime).toBe(200.5);
+        expect(await adapter.pause()).toEqual({ ok: true });
+        expect(s.el.paused).toBe(true);
+    });
+
+    it('reports the end and stops the site from starting its own next track', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        const events = [];
+        adapter.onEvent(e => events.push([e.type, e.sourceId]));
+        await adapter.play();
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        expect(events.at(-1)).toEqual(['ended', 'abc']);
+
+        // Spotify autoplay: another track starts on its own.
+        s.state.nowPlaying = 'other';
+        s.el.ended = false;
+        s.el.play();
+        expect(s.el.paused).toBe(true);
+    });
+
+    it('lets the site continue when auto-advance is allowed', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        adapter.setAutoAdvance(true);
+        await adapter.play();
+        s.el.dispatch('ended');
+        s.state.nowPlaying = 'other';
+        s.el.play();
+        expect(s.el.paused).toBe(false);
+    });
+
+    it('validates ids and fails when the track page never shows', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        expect(await adapter.load('spotify:track:x')).toEqual({ ok: false, reason: 'invalid_source_id' });
+        s.env.doc.querySelector = () => null;
+        expect(await adapter.load('abc')).toEqual({ ok: false, reason: 'track_page_timeout' });
+    });
+});
+
+describe('installMusicPlayerBridge', () => {
+    it('answers same-window commands and forwards events', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const bridge = m.installMusicPlayerBridge(env.win, env);
+        expect(m.installMusicPlayerBridge(env.win, env)).toBe(bridge);
+
+        const send = (data, extra = {}) => env.win.dispatch('message', {
+            source: env.win, origin: 'https://music.apple.com', data, ...extra
+        });
+        send({ __koalaMusic: 'command', id: 'a', command: 'load', args: ['42'] });
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(env.win.posted).toContainEqual({ __koalaMusic: 'reply', id: 'a', result: { ok: true } });
+
+        send({ __koalaMusic: 'command', id: 'b', command: 'destroy' });
+        send({ __koalaMusic: 'command', id: 'c', command: 'play' }, { origin: 'https://evil.example' });
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(env.win.posted.some(p => p.id === 'b' || p.id === 'c')).toBe(false);
+
+        await bridge.adapter.play();
+        expect(env.win.posted.some(p => p.__koalaMusic === 'event' && p.event.type === 'state' && p.event.playing)).toBe(true);
+
+        bridge.remove();
+        expect(env.win.__koalaMusicPlayerBridge).toBeUndefined();
+    });
+
+    it('does nothing outside the music players', () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'www.youtube.com' });
+        expect(m.installMusicPlayerBridge(env.win, env)).toBe(null);
+    });
+});
