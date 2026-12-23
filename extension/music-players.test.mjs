@@ -150,6 +150,9 @@ describe('Apple Music adapter', () => {
         env.win.MusicKit = { getInstance: () => kit };
         const adapter = m.createAppleMusicAdapter(env);
         await adapter.load('1');
+        // load() leaves the track paused at 0, even if the element kept a position.
+        expect(adapter.getState().positionMs).toBe(0);
+        el.currentTime = 12.3456;
         expect(adapter.getState().positionMs).toBe(12346);
 
         await adapter.play();
@@ -162,6 +165,22 @@ describe('Apple Music adapter', () => {
         kit.dispatch('playbackStateDidChange', { state: 10 });
         expect(events).toEqual([['ended', '1']]);
         expect(adapter.getState().sourceId).toBe('1');
+    });
+
+    it('reports whether MusicKit accepted the autoplay setting', () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const noKit = m.createAppleMusicAdapter(env);
+        expect(noKit.setAutoAdvance(true)).toEqual({ ok: false, reason: 'player_unavailable' });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+        expect(adapter.setAutoAdvance(true)).toEqual({ ok: true });
+        expect(kit.autoplayEnabled).toBe(true);
+        Object.defineProperty(kit, 'autoplayEnabled', { get: () => false, set: () => {}, configurable: true });
+        expect(adapter.setAutoAdvance(true)).toEqual({ ok: false, reason: 'not_applied' });
+        delete kit.autoplayEnabled;
+        expect(adapter.setAutoAdvance(true)).toEqual({ ok: false, reason: 'unsupported' });
     });
 
     it('rejects bad input and reports a missing player', async () => {
@@ -195,7 +214,9 @@ function makeSpotify({ autoplayOnRoute = true } = {}) {
         el.play();
     };
     env.win.addEventListener('popstate', () => { if (autoplayOnRoute) startRoutedTrack(); });
-    const playPause = button({}, () => { if (el.paused) el.play(); else el.pause(); });
+    // The site button drives whichever element Spotify uses right now.
+    const ctl = { el };
+    const playPause = button({}, () => { if (ctl.el.paused) ctl.el.play(); else ctl.el.pause(); });
     const shuffle = button({ 'aria-checked': 'true' }, attrs => { attrs['aria-checked'] = 'false'; });
     let repeatStep = 1;
     const repeat = button({ 'aria-checked': 'true' }, attrs => {
@@ -213,7 +234,7 @@ function makeSpotify({ autoplayOnRoute = true } = {}) {
             ? { textContent: titles[env.win.location.pathname.split('/').pop()] || 'Unknown' }
             : null
     });
-    return { env, el, canvas, state, playPause, shuffle, repeat, trackPagePlay };
+    return { env, el, ctl, canvas, state, titles, playPause, shuffle, repeat, trackPagePlay };
 }
 
 describe('Spotify adapter', () => {
@@ -285,6 +306,50 @@ describe('Spotify adapter', () => {
         expect(await adapter.load('other')).toEqual({ ok: true });
         expect(adapter.getState().sourceId).toBe('other');
         expect(s.trackPagePlay.clicks).toBe(0);
+    });
+
+    it('holds autoplay that starts on a new element without any adapter call', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        await adapter.play();
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        const next = new s.env.win.HTMLMediaElement(200);
+        next.mediaKeys = {};
+        s.state.nowPlaying = 'other';
+        s.ctl.el = next;
+        next.play();
+        expect(next.paused).toBe(true);
+    });
+
+    it('stops the current track before routing, so a same-titled track cannot pass as loaded', async () => {
+        const m = loadModule();
+        const s = makeSpotify({ autoplayOnRoute: false });
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        await adapter.play();
+        // 'twin' has the same title as the playing track.
+        s.titles.twin = 'Get Lucky';
+        s.trackPagePlay.clicks = 0;
+        const result = await adapter.load('twin');
+        expect(result).toEqual({ ok: true });
+        // Without the pause first, the old track would have satisfied the check and no click happened.
+        expect(s.trackPagePlay.clicks).toBe(1);
+    });
+
+    it('stops pending work once destroyed', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        const sleep = s.env.sleep;
+        let calls = 0;
+        s.env.sleep = ms => { if (++calls === 1) adapter.destroy(); return sleep(ms); };
+        s.env.doc.querySelector = (orig => sel => sel === '[data-testid="entityTitle"]' ? null : orig(sel))(s.env.doc.querySelector);
+        expect(await adapter.load('abc')).toEqual({ ok: false, reason: 'destroyed' });
+        expect(await adapter.play()).toEqual({ ok: false, reason: 'destroyed' });
     });
 
     it('does not claim a track it did not load', async () => {
@@ -385,6 +450,29 @@ describe('installMusicPlayerBridge', () => {
 
         bridge.remove();
         expect(env.win.__koalaMusicPlayerBridge).toBeUndefined();
+    });
+
+    it('runs commands one at a time and stays silent after removal', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const bridge = m.installMusicPlayerBridge(env.win, env);
+        const order = [];
+        const realSetQueue = kit.setQueue;
+        kit.setQueue = async opts => { order.push(`start ${opts.song}`); await Promise.resolve(); await realSetQueue(opts); order.push(`end ${opts.song}`); };
+        const send = (id, song) => env.win.dispatch('message', {
+            source: env.win, origin: 'https://music.apple.com', data: { __koalaMusic: 'command', id, command: 'load', args: [song] }
+        });
+        send('a', '1');
+        send('b', '2');
+        await new Promise(resolve => setTimeout(resolve, 10));
+        expect(order).toEqual(['start 1', 'end 1', 'start 2', 'end 2']);
+        env.win.posted.length = 0;
+        send('c', '3');
+        bridge.remove();
+        await new Promise(resolve => setTimeout(resolve, 10));
+        expect(env.win.posted).toEqual([]);
     });
 
     it('does nothing outside the music players', () => {

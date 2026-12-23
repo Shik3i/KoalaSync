@@ -108,9 +108,10 @@ Consequences for the plan:
    position and end-of-track, using the sites' own controls. Keep the sites'
    own shuffle and autoplay off unless they are the empty-queue source.
    `extension/music-players.js` runs in the page (MAIN world) and answers
-   commands over `window.postMessage`. Checked in Chrome: loading a track takes
-   under 1 s on Spotify and about 0.3 s on Apple Music, and the end of a track
-   is reported once on both.
+   commands over `window.postMessage`, one at a time. Checked in Chrome:
+   loading a track takes about 1 s on Spotify (about 2 s while another track
+   plays, which is paused first) and about 0.3 s on Apple Music, and the end of
+   a track is reported once on both.
 3. **Track matching.** Per-peer search and scoring, the three states, the
    immediate prompt for the person who added the track, and re-checks when a
    peer joins.

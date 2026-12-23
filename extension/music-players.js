@@ -75,17 +75,20 @@
     // so remember elements the page called play() on and prefer a playing one
     // with media keys, then the most recent one with media keys, then the
     // longest one.
-    function createMediaTracker(env) {
+    function createMediaTracker(env, onPlay = () => {}) {
         const proto = env.win.HTMLMediaElement && env.win.HTMLMediaElement.prototype;
         const played = [];
         let originalPlay = null;
         if (proto && typeof proto.play === 'function' && !proto.play.__koalaMusicWrapped) {
             originalPlay = proto.play;
             const wrapped = function(...args) {
-                if (!played.includes(this)) {
-                    played.push(this);
-                    if (played.length > 5) played.shift();
-                }
+                // Keep the most recent play() last, also for an element played before.
+                const index = played.indexOf(this);
+                if (index !== -1) played.splice(index, 1);
+                played.push(this);
+                if (played.length > 5) played.shift();
+                // Let the adapter attach its listeners before playback starts.
+                try { onPlay(this); } catch (_e) { /* never block the page's play() */ }
                 return originalPlay.apply(this, args);
             };
             wrapped.__koalaMusicWrapped = true;
@@ -115,6 +118,7 @@
         const media = createMediaTracker(env);
         let mk = null;
         let endedFor;
+        let destroyed = false;
         let detach = () => {};
 
         // Before the first play, MusicKit has no nowPlayingItem: the loaded
@@ -190,6 +194,7 @@
             source: 'apple',
             isReady: () => Boolean(instance()),
             async load(sourceId) {
+                if (destroyed) return fail('destroyed');
                 if (!SOURCE_ID_RE.test(String(sourceId || ''))) return fail('invalid_source_id');
                 const kit = instance();
                 if (!kit || typeof kit.setQueue !== 'function') return fail('player_unavailable');
@@ -197,14 +202,24 @@
                     endedFor = undefined;
                     quietQueue(kit);
                     await kit.setQueue({ song: String(sourceId), startPlaying: false });
+                    if (destroyed) return fail('destroyed');
                     if (kit.playbackState === MK_PLAYING && typeof kit.pause === 'function') await kit.pause();
-                    const loaded = await waitFor(env, () => getState().sourceId === String(sourceId), 5000);
-                    return loaded ? { ok: true } : fail('load_timeout');
+                    const loaded = await waitFor(env, () => destroyed || getState().sourceId === String(sourceId), 5000);
+                    if (destroyed) return fail('destroyed');
+                    if (!loaded) return fail('load_timeout');
+                    // Contract: the loaded track waits paused at 0.
+                    if (getState().positionMs > 0 && typeof kit.seekToTime === 'function') {
+                        await kit.seekToTime(0);
+                        const el = media.current();
+                        if (el && el.currentTime > 0) el.currentTime = 0;
+                    }
+                    return { ok: true };
                 } catch (err) {
                     return fail(`load_failed:${err && err.message ? err.message : 'unknown'}`);
                 }
             },
             async play() {
+                if (destroyed) return fail('destroyed');
                 const kit = instance();
                 if (!kit || typeof kit.play !== 'function') return fail('player_unavailable');
                 await kit.play();
@@ -213,6 +228,7 @@
                 return done ? { ok: true } : fail('play_timeout');
             },
             async pause() {
+                if (destroyed) return fail('destroyed');
                 const kit = instance();
                 if (!kit || typeof kit.pause !== 'function') return fail('player_unavailable');
                 await kit.pause();
@@ -220,6 +236,7 @@
                 return done ? { ok: true } : fail('pause_timeout');
             },
             async seek(ms) {
+                if (destroyed) return fail('destroyed');
                 const kit = instance();
                 if (!Number.isFinite(ms) || ms < 0) return fail('invalid_position');
                 if (!kit || typeof kit.seekToTime !== 'function') return fail('player_unavailable');
@@ -229,12 +246,15 @@
             getState,
             onEvent: cb => emitter.on(cb),
             setAutoAdvance(allowed) {
+                // The room relies on this, so report whether MusicKit took it.
                 const kit = instance();
-                if (kit && 'autoplayEnabled' in kit) {
-                    try { kit.autoplayEnabled = Boolean(allowed); } catch (_e) { /* not supported */ }
-                }
+                if (!kit) return fail('player_unavailable');
+                if (!('autoplayEnabled' in kit)) return fail('unsupported');
+                try { kit.autoplayEnabled = Boolean(allowed); } catch (_e) { /* checked below */ }
+                return kit.autoplayEnabled === Boolean(allowed) ? { ok: true } : fail('not_applied');
             },
             destroy() {
+                destroyed = true;
                 detach();
                 media.restore();
                 emitter.clear();
@@ -262,7 +282,10 @@
 
     function createSpotifyAdapter(env) {
         const emitter = createEmitter();
-        const media = createMediaTracker(env);
+        let destroyed = false;
+        // A new element can start Spotify's next track on its own; bind it
+        // before playback so the autoplay hold applies to it too.
+        const media = createMediaTracker(env, el => { if (!destroyed) bindTo(el); });
         let allowAutoAdvance = false;
         // After our track ends, hold any playback the site starts on its own
         // until the next command from us. Its next track can start before the
@@ -298,17 +321,22 @@
         }
 
         function bind() {
-            const el = media.current();
-            if (!el || el === boundEl) return el;
+            return bindTo(media.current());
+        }
+
+        function bindTo(el) {
+            if (destroyed || !el || el === boundEl) return el;
             unbind();
             boundEl = el;
             const onState = () => {
-                const snapshot = getState();
-                if (holdAfterEnd && snapshot.playing) {
+                // Judge by this element: another one may still be marked playing.
+                if (holdAfterEnd && !el.paused && !el.ended) {
                     const button = env.doc.querySelector(SPOTIFY.playPause);
-                    if (button) button.click(); else el.pause();
+                    if (button) button.click();
+                    if (!el.paused) el.pause();
                     return;
                 }
+                const snapshot = getState();
                 emitter.emit({ type: 'state', ...snapshot });
             };
             const onEnded = () => {
@@ -347,6 +375,7 @@
         }
 
         async function setPlaying(wanted) {
+            if (destroyed) return fail('destroyed');
             holdAfterEnd = false;
             const reached = () => {
                 const current = bind();
@@ -366,7 +395,9 @@
                 } else {
                     return fail('player_unavailable');
                 }
-                if (await waitFor(env, reached, 1200)) return { ok: true };
+                if (await waitFor(env, () => destroyed || reached(), 1200)) {
+                    return destroyed ? fail('destroyed') : { ok: true };
+                }
             }
             return fail(wanted ? 'play_timeout' : 'pause_timeout');
         }
@@ -383,6 +414,7 @@
             source: 'spotify',
             isReady: () => Boolean(env.doc.querySelector(SPOTIFY.playPause)),
             async load(sourceId) {
+                if (destroyed) return fail('destroyed');
                 if (!/^[A-Za-z0-9]{1,64}$/.test(String(sourceId || ''))) return fail('invalid_source_id');
                 quietPlayer();
                 holdAfterEnd = false;
@@ -398,6 +430,13 @@
                     // title is accepted after a short grace period.
                     const routed = spotifyTrackId(env.win.location.pathname) !== sourceId;
                     const previous = routed ? headingText() : '';
+                    // Stop whatever plays now, so that playback after routing can
+                    // only be the routed track starting, even under the same title.
+                    const before = bind();
+                    if (before && !before.paused) {
+                        const stopped = await setPlaying(false);
+                        if (!stopped.ok) return stopped;
+                    }
                     const routedAt = env.now();
                     openTrackPage(sourceId);
                     const title = await waitFor(env, () => {
@@ -406,6 +445,7 @@
                         if (previous && text === previous && env.now() - routedAt < 2500) return null;
                         return text;
                     }, 8000);
+                    if (destroyed) return fail('destroyed');
                     if (!title) return fail('track_page_timeout');
                     // Wait until it really plays: the metadata switches before
                     // playback starts, and a pause sent earlier would be undone.
@@ -415,10 +455,12 @@
                     };
                     // Routing to a track page usually starts it on its own.
                     let started = await waitFor(env, isPlaying, 4000);
+                    if (destroyed) return fail('destroyed');
                     if (!started) {
                         const playButton = env.doc.querySelector(SPOTIFY.trackPagePlay);
                         if (playButton) playButton.click();
                         started = await waitFor(env, isPlaying, 8000);
+                        if (destroyed) return fail('destroyed');
                     }
                     if (!started) return fail('load_timeout');
                     loaded = { id: sourceId, title };
@@ -432,6 +474,7 @@
             play: () => setPlaying(true),
             pause: () => setPlaying(false),
             async seek(ms) {
+                if (destroyed) return fail('destroyed');
                 if (!Number.isFinite(ms) || ms < 0) return fail('invalid_position');
                 const el = bind();
                 if (!el) return fail('player_unavailable');
@@ -446,8 +489,10 @@
             setAutoAdvance(allowed) {
                 allowAutoAdvance = Boolean(allowed);
                 if (allowAutoAdvance) holdAfterEnd = false;
+                return { ok: true };
             },
             destroy() {
+                destroyed = true;
                 unbind();
                 media.restore();
                 emitter.clear();
@@ -474,11 +519,13 @@
         if (!adapter) return null;
         const origin = win.location.origin;
         const post = message => win.postMessage({ [BRIDGE_TAG]: message.kind, ...message.body }, origin);
-        const stopEvents = adapter.onEvent(event => post({ kind: 'event', body: { event } }));
-        const onMessage = async message => {
-            if (message.source !== win || message.origin !== origin) return;
-            const data = message.data;
-            if (!data || data[BRIDGE_TAG] !== 'command' || !COMMANDS.has(data.command)) return;
+        let removed = false;
+        const stopEvents = adapter.onEvent(event => { if (!removed) post({ kind: 'event', body: { event } }); });
+        // Commands run one at a time, in arrival order, so a later load can
+        // never interleave with an earlier one on the same player.
+        let chain = Promise.resolve();
+        const run = async data => {
+            if (removed) return;
             let result;
             try {
                 const args = Array.isArray(data.args) ? data.args : [];
@@ -486,12 +533,20 @@
             } catch (err) {
                 result = fail(`error:${err && err.message ? err.message : 'unknown'}`);
             }
+            if (removed) return;
             post({ kind: 'reply', body: { id: data.id, result: result === undefined ? { ok: true } : result } });
+        };
+        const onMessage = message => {
+            if (removed || message.source !== win || message.origin !== origin) return;
+            const data = message.data;
+            if (!data || data[BRIDGE_TAG] !== 'command' || !COMMANDS.has(data.command)) return;
+            chain = chain.then(() => run(data));
         };
         win.addEventListener('message', onMessage);
         const bridge = {
             adapter,
             remove() {
+                removed = true;
                 win.removeEventListener('message', onMessage);
                 stopEvents();
                 adapter.destroy();
