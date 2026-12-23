@@ -70,16 +70,22 @@
         };
     }
 
-    // Pick the page's main media element: the longest playable one in the DOM,
-    // or the last one the page called play() on (Spotify may keep it detached).
+    // Pick the page's main media element. Spotify plays through a detached,
+    // DRM-protected <video> and keeps a short looping canvas video in the DOM,
+    // so remember elements the page called play() on and prefer a playing one
+    // with media keys, then the most recent one with media keys, then the
+    // longest one.
     function createMediaTracker(env) {
         const proto = env.win.HTMLMediaElement && env.win.HTMLMediaElement.prototype;
-        let lastPlayed = null;
+        const played = [];
         let originalPlay = null;
         if (proto && typeof proto.play === 'function' && !proto.play.__koalaMusicWrapped) {
             originalPlay = proto.play;
             const wrapped = function(...args) {
-                lastPlayed = this;
+                if (!played.includes(this)) {
+                    played.push(this);
+                    if (played.length > 5) played.shift();
+                }
                 return originalPlay.apply(this, args);
             };
             wrapped.__koalaMusicWrapped = true;
@@ -87,10 +93,16 @@
         }
         return {
             current() {
-                const inDom = Array.from(env.doc.querySelectorAll('video, audio'))
-                    .filter(el => Number.isFinite(el.duration) && el.duration > 0)
-                    .sort((a, b) => b.duration - a.duration)[0];
-                return inDom || lastPlayed;
+                // Most recently played first: Spotify may use a new element per track.
+                const candidates = played.slice().reverse();
+                for (const el of env.doc.querySelectorAll('video, audio')) {
+                    if (!candidates.includes(el)) candidates.push(el);
+                }
+                const usable = candidates.filter(el => Number.isFinite(el.duration) && el.duration > 0);
+                return usable.find(el => el.mediaKeys && !el.paused)
+                    || usable.find(el => el.mediaKeys)
+                    || usable.sort((a, b) => b.duration - a.duration)[0]
+                    || null;
             },
             restore() {
                 if (proto && originalPlay && proto.play.__koalaMusicWrapped) proto.play = originalPlay;
@@ -102,8 +114,20 @@
         const emitter = createEmitter();
         const media = createMediaTracker(env);
         let mk = null;
-        let endedFor = null;
+        let endedFor;
         let detach = () => {};
+
+        // Before the first play, MusicKit has no nowPlayingItem: the loaded
+        // track only sits in the queue. After it ends, nowPlayingItem is
+        // cleared again, so the queue is the stable source of the track.
+        function currentItem(kit) {
+            if (!kit) return null;
+            if (kit.nowPlayingItem) return kit.nowPlayingItem;
+            const queue = kit.queue;
+            const items = queue && Array.isArray(queue.items) ? queue.items : [];
+            const position = queue && Number.isInteger(queue.position) && queue.position > 0 ? queue.position : 0;
+            return items[position] || null;
+        }
 
         function instance() {
             if (mk) return mk;
@@ -115,9 +139,12 @@
                 const state = event && typeof event.state === 'number' ? event.state : mk.playbackState;
                 const snapshot = getState();
                 if (MK_ENDED_STATES.has(state)) {
-                    if (endedFor !== snapshot.sourceId) {
-                        endedFor = snapshot.sourceId;
-                        emitter.emit({ type: 'ended', ...snapshot });
+                    // 'ended' (5) and then 'completed' (10) both arrive; report once.
+                    const item = event && event.nowPlayingItem;
+                    const sourceId = item && item.id != null ? String(item.id) : snapshot.sourceId;
+                    if (endedFor !== sourceId) {
+                        endedFor = sourceId;
+                        emitter.emit({ type: 'ended', ...snapshot, sourceId, playing: false });
                     }
                     return;
                 }
@@ -132,7 +159,7 @@
 
         function getState() {
             const kit = instance();
-            const item = kit && kit.nowPlayingItem;
+            const item = currentItem(kit);
             const el = media.current();
             let positionMs = 0;
             if (el && Number.isFinite(el.currentTime)) positionMs = el.currentTime * 1000;
@@ -167,7 +194,7 @@
                 const kit = instance();
                 if (!kit || typeof kit.setQueue !== 'function') return fail('player_unavailable');
                 try {
-                    endedFor = null;
+                    endedFor = undefined;
                     quietQueue(kit);
                     await kit.setQueue({ song: String(sourceId), startPlaying: false });
                     if (kit.playbackState === MK_PLAYING && typeof kit.pause === 'function') await kit.pause();
@@ -181,13 +208,16 @@
                 const kit = instance();
                 if (!kit || typeof kit.play !== 'function') return fail('player_unavailable');
                 await kit.play();
-                return { ok: true };
+                // playbackState can trail the resolved promise briefly.
+                const done = await waitFor(env, () => kit.playbackState === MK_PLAYING, 2000);
+                return done ? { ok: true } : fail('play_timeout');
             },
             async pause() {
                 const kit = instance();
                 if (!kit || typeof kit.pause !== 'function') return fail('player_unavailable');
                 await kit.pause();
-                return { ok: true };
+                const done = await waitFor(env, () => kit.playbackState !== MK_PLAYING, 2000);
+                return done ? { ok: true } : fail('pause_timeout');
             },
             async seek(ms) {
                 const kit = instance();
@@ -216,7 +246,7 @@
         playPause: '[data-testid="control-button-playpause"]',
         shuffle: '[data-testid="control-button-shuffle"]',
         repeat: '[data-testid="control-button-repeat"]',
-        nowPlayingTrack: '[data-testid="now-playing-widget"] a[href*="/track/"], [data-testid="context-item-link"][href*="/track/"]',
+        pageTitle: '[data-testid="entityTitle"]',
         trackPagePlay: '[data-testid="action-bar-row"] [data-testid="play-button"]'
     };
 
@@ -234,14 +264,25 @@
         const emitter = createEmitter();
         const media = createMediaTracker(env);
         let allowAutoAdvance = false;
-        let blockNextAfter = null;
+        // After our track ends, hold any playback the site starts on its own
+        // until the next command from us. Its next track can start before the
+        // Media Session title changes, so this cannot go by track id.
+        let holdAfterEnd = false;
         let endedFor = null;
         let boundEl = null;
         let unbind = () => {};
+        // The player bar links the album, not the track, so remember the title
+        // of the track we loaded and compare it with the Media Session metadata.
+        let loaded = null;
+
+        function playingTitle() {
+            const metadata = env.win.navigator && env.win.navigator.mediaSession
+                && env.win.navigator.mediaSession.metadata;
+            return metadata && metadata.title ? String(metadata.title) : null;
+        }
 
         function nowPlayingId() {
-            const link = env.doc.querySelector(SPOTIFY.nowPlayingTrack);
-            return link ? spotifyTrackId(link.getAttribute('href')) : null;
+            return loaded && playingTitle() === loaded.title ? loaded.id : null;
         }
 
         function getState() {
@@ -263,17 +304,16 @@
             boundEl = el;
             const onState = () => {
                 const snapshot = getState();
-                // The site's own autoplay started another track after ours ended.
-                if (blockNextAfter && snapshot.playing && snapshot.sourceId !== blockNextAfter) {
-                    blockNextAfter = null;
-                    el.pause();
+                if (holdAfterEnd && snapshot.playing) {
+                    const button = env.doc.querySelector(SPOTIFY.playPause);
+                    if (button) button.click(); else el.pause();
                     return;
                 }
                 emitter.emit({ type: 'state', ...snapshot });
             };
             const onEnded = () => {
                 const snapshot = getState();
-                if (!allowAutoAdvance) blockNextAfter = snapshot.sourceId || '__unknown__';
+                if (!allowAutoAdvance) holdAfterEnd = true;
                 if (endedFor !== snapshot.sourceId) {
                     endedFor = snapshot.sourceId;
                     emitter.emit({ type: 'ended', ...snapshot, playing: false });
@@ -307,21 +347,28 @@
         }
 
         async function setPlaying(wanted) {
-            const el = bind();
-            if (el && !el.paused === wanted) return { ok: true };
-            const button = env.doc.querySelector(SPOTIFY.playPause);
-            if (button) {
-                button.click();
-            } else if (el) {
-                if (wanted) await el.play(); else el.pause();
-            } else {
-                return fail('player_unavailable');
-            }
-            const done = await waitFor(env, () => {
+            holdAfterEnd = false;
+            const reached = () => {
                 const current = bind();
                 return current && !current.paused === wanted;
-            }, 3000);
-            return done ? { ok: true } : fail(wanted ? 'play_timeout' : 'pause_timeout');
+            };
+            if (reached()) return { ok: true };
+            // The site button keeps Spotify's own state right, but a click can be
+            // swallowed while a track is still starting. Retry, then fall back
+            // to the media element itself.
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const button = env.doc.querySelector(SPOTIFY.playPause);
+                const el = bind();
+                if (button && attempt < 2) {
+                    button.click();
+                } else if (el) {
+                    if (wanted) await el.play(); else el.pause();
+                } else {
+                    return fail('player_unavailable');
+                }
+                if (await waitFor(env, reached, 1200)) return { ok: true };
+            }
+            return fail(wanted ? 'play_timeout' : 'pause_timeout');
         }
 
         function openTrackPage(sourceId) {
@@ -338,18 +385,43 @@
             async load(sourceId) {
                 if (!/^[A-Za-z0-9]{1,64}$/.test(String(sourceId || ''))) return fail('invalid_source_id');
                 quietPlayer();
-                blockNextAfter = null;
+                holdAfterEnd = false;
                 endedFor = null;
                 if (nowPlayingId() !== sourceId) {
+                    loaded = null;
+                    const headingText = () => {
+                        const heading = env.doc.querySelector(SPOTIFY.pageTitle);
+                        return heading && heading.textContent ? heading.textContent.trim() : '';
+                    };
+                    // Right after routing, the previous page's heading is still
+                    // shown. Wait for it to change; a track with the very same
+                    // title is accepted after a short grace period.
+                    const routed = spotifyTrackId(env.win.location.pathname) !== sourceId;
+                    const previous = routed ? headingText() : '';
+                    const routedAt = env.now();
                     openTrackPage(sourceId);
-                    const playButton = await waitFor(env, () => {
-                        const button = env.doc.querySelector(SPOTIFY.trackPagePlay);
-                        return button && spotifyTrackId(env.win.location.pathname) === sourceId ? button : null;
+                    const title = await waitFor(env, () => {
+                        const text = headingText();
+                        if (!text || spotifyTrackId(env.win.location.pathname) !== sourceId) return null;
+                        if (previous && text === previous && env.now() - routedAt < 2500) return null;
+                        return text;
                     }, 8000);
-                    if (!playButton) return fail('track_page_timeout');
-                    playButton.click();
-                    const started = await waitFor(env, () => nowPlayingId() === sourceId && bind(), 8000);
+                    if (!title) return fail('track_page_timeout');
+                    // Wait until it really plays: the metadata switches before
+                    // playback starts, and a pause sent earlier would be undone.
+                    const isPlaying = () => {
+                        const el = playingTitle() === title ? bind() : null;
+                        return el && !el.paused ? el : null;
+                    };
+                    // Routing to a track page usually starts it on its own.
+                    let started = await waitFor(env, isPlaying, 4000);
+                    if (!started) {
+                        const playButton = env.doc.querySelector(SPOTIFY.trackPagePlay);
+                        if (playButton) playButton.click();
+                        started = await waitFor(env, isPlaying, 8000);
+                    }
                     if (!started) return fail('load_timeout');
+                    loaded = { id: sourceId, title };
                 }
                 const paused = await setPlaying(false);
                 if (!paused.ok) return paused;
@@ -373,7 +445,7 @@
             },
             setAutoAdvance(allowed) {
                 allowAutoAdvance = Boolean(allowed);
-                if (allowAutoAdvance) blockNextAfter = null;
+                if (allowAutoAdvance) holdAfterEnd = false;
             },
             destroy() {
                 unbind();

@@ -41,7 +41,8 @@ function makeEnv({ hostname, selectors = {}, media = [] }) {
     let clock = 1000;
     const win = new FakeTarget();
     win.location = { hostname, pathname: '/', origin: `https://${hostname}` };
-    win.HTMLMediaElement = FakeMedia;
+    // A fresh class per page, as each page has its own prototype to wrap.
+    win.HTMLMediaElement = class PageMedia extends FakeMedia {};
     win.history = { pushState: (_s, _t, url) => { win.location.pathname = url; } };
     win.PopStateEvent = class { constructor(type) { this.type = type; } };
     win.dispatchEvent = event => win.dispatch(event.type, event);
@@ -95,12 +96,21 @@ function makeMusicKit() {
         repeatMode: 2,
         autoplayEnabled: true,
         calls: [],
+        queue: { items: [], position: -1 },
         async setQueue(opts) {
             kit.calls.push(['setQueue', opts]);
-            kit.nowPlayingItem = { id: opts.song, playbackDuration: 370000 };
-            kit.playbackState = 3;
+            // Like MusicKit: the track waits in the queue, nothing is "now playing" yet.
+            kit.queue = { items: [{ id: opts.song, playbackDuration: 370000 }], position: -1 };
+            kit.nowPlayingItem = null;
+            kit.playbackState = 4;
         },
-        async play() { kit.calls.push(['play']); kit.playbackState = 2; kit.dispatch('playbackStateDidChange', { state: 2 }); },
+        async play() {
+            kit.calls.push(['play']);
+            kit.queue.position = 0;
+            kit.nowPlayingItem = kit.queue.items[0] || null;
+            kit.playbackState = 2;
+            kit.dispatch('playbackStateDidChange', { state: 2 });
+        },
         async pause() { kit.calls.push(['pause']); kit.playbackState = 3; kit.dispatch('playbackStateDidChange', { state: 3 }); },
         async seekToTime(sec) { kit.calls.push(['seekToTime', sec]); kit.currentPlaybackTime = sec; }
     });
@@ -142,11 +152,16 @@ describe('Apple Music adapter', () => {
         await adapter.load('1');
         expect(adapter.getState().positionMs).toBe(12346);
 
+        await adapter.play();
         const events = [];
-        adapter.onEvent(e => events.push(e.type));
+        adapter.onEvent(e => events.push([e.type, e.sourceId]));
+        // MusicKit clears nowPlayingItem first, then reports ended (5) and completed (10).
+        const item = kit.nowPlayingItem;
+        kit.nowPlayingItem = null;
+        kit.dispatch('playbackStateDidChange', { state: 5, nowPlayingItem: item });
         kit.dispatch('playbackStateDidChange', { state: 10 });
-        kit.dispatch('playbackStateDidChange', { state: 5 });
-        expect(events).toEqual(['ended']);
+        expect(events).toEqual([['ended', '1']]);
+        expect(adapter.getState().sourceId).toBe('1');
     });
 
     it('rejects bad input and reports a missing player', async () => {
@@ -160,11 +175,26 @@ describe('Apple Music adapter', () => {
     });
 });
 
-function makeSpotify() {
-    const el = new FakeMedia(369.674);
+function makeSpotify({ autoplayOnRoute = true } = {}) {
     const state = { nowPlaying: null };
+    const titles = { abc: 'Get Lucky', other: 'Other Song' };
     const selectors = {};
-    const env = makeEnv({ hostname: 'open.spotify.com', selectors, media: [el] });
+    const media = [];
+    // The DRM element is detached; only the short canvas loop sits in the DOM.
+    const env = makeEnv({ hostname: 'open.spotify.com', selectors, media });
+    const el = new env.win.HTMLMediaElement(369.674);
+    el.mediaKeys = {};
+    const canvas = new env.win.HTMLMediaElement(7.4);
+    media.push(canvas);
+    env.win.navigator = { mediaSession: { get metadata() {
+        return state.nowPlaying ? { title: titles[state.nowPlaying] || state.nowPlaying } : null;
+    } } };
+    const startRoutedTrack = () => {
+        state.nowPlaying = env.win.location.pathname.split('/').pop();
+        el.currentTime = 0;
+        el.play();
+    };
+    env.win.addEventListener('popstate', () => { if (autoplayOnRoute) startRoutedTrack(); });
     const playPause = button({}, () => { if (el.paused) el.play(); else el.pause(); });
     const shuffle = button({ 'aria-checked': 'true' }, attrs => { attrs['aria-checked'] = 'false'; });
     let repeatStep = 1;
@@ -172,21 +202,18 @@ function makeSpotify() {
         repeatStep = (repeatStep + 1) % 3;
         attrs['aria-checked'] = repeatStep === 0 ? 'false' : 'true';
     });
-    const trackPagePlay = button({}, () => {
-        state.nowPlaying = env.win.location.pathname.split('/').pop();
-        el.currentTime = 0;
-        el.play();
-    });
+    const trackPagePlay = button({}, startRoutedTrack);
+    const onTrackPage = () => env.win.location.pathname.startsWith('/track/');
     Object.assign(selectors, {
         '[data-testid="control-button-playpause"]': playPause,
         '[data-testid="control-button-shuffle"]': shuffle,
         '[data-testid="control-button-repeat"]': repeat,
-        '[data-testid="action-bar-row"] [data-testid="play-button"]': () =>
-            env.win.location.pathname.startsWith('/track/') ? trackPagePlay : null,
-        '[data-testid="now-playing-widget"] a[href*="/track/"], [data-testid="context-item-link"][href*="/track/"]': () =>
-            state.nowPlaying ? { getAttribute: () => `/track/${state.nowPlaying}` } : null
+        '[data-testid="action-bar-row"] [data-testid="play-button"]': () => onTrackPage() ? trackPagePlay : null,
+        '[data-testid="entityTitle"]': () => onTrackPage()
+            ? { textContent: titles[env.win.location.pathname.split('/').pop()] || 'Unknown' }
+            : null
     });
-    return { env, el, state, playPause, shuffle, repeat, trackPagePlay };
+    return { env, el, canvas, state, playPause, shuffle, repeat, trackPagePlay };
 }
 
 describe('Spotify adapter', () => {
@@ -197,15 +224,76 @@ describe('Spotify adapter', () => {
         s.env.win.addEventListener('popstate', e => popstates.push(e));
         const adapter = m.createSpotifyAdapter(s.env);
 
-        expect(await adapter.load('69kOkLUCkxIZYexIgSG8rq')).toEqual({ ok: true });
-        expect(s.env.win.location.pathname).toBe('/track/69kOkLUCkxIZYexIgSG8rq');
+        expect(await adapter.load('abc')).toEqual({ ok: true });
+        expect(s.env.win.location.pathname).toBe('/track/abc');
         expect(popstates).toHaveLength(1);
-        expect(s.trackPagePlay.clicks).toBe(1);
+        expect(s.trackPagePlay.clicks).toBe(0);
         expect(s.shuffle.getAttribute('aria-checked')).toBe('false');
         expect(s.repeat.getAttribute('aria-checked')).toBe('false');
         expect(adapter.getState()).toMatchObject({
-            source: 'spotify', sourceId: '69kOkLUCkxIZYexIgSG8rq', positionMs: 0, durationMs: 369674, playing: false
+            source: 'spotify', sourceId: 'abc', positionMs: 0, durationMs: 369674, playing: false
         });
+    });
+
+    it('clicks the track page play button when routing does not start the track', async () => {
+        const m = loadModule();
+        const s = makeSpotify({ autoplayOnRoute: false });
+        const adapter = m.createSpotifyAdapter(s.env);
+        expect(await adapter.load('abc')).toEqual({ ok: true });
+        expect(s.trackPagePlay.clicks).toBe(1);
+        expect(adapter.getState().sourceId).toBe('abc');
+    });
+
+    it('falls back to the media element when the site button is swallowed', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        s.playPause.clicks = 0;
+        s.playPause.click = function() { this.clicks++; };
+        expect(await adapter.play()).toEqual({ ok: true });
+        expect(s.playPause.clicks).toBe(2);
+        expect(s.el.paused).toBe(false);
+    });
+
+    it('follows the newest DRM element when the site switches elements', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        const next = new s.env.win.HTMLMediaElement(192.8);
+        next.mediaKeys = {};
+        await next.play();
+        expect(adapter.getState().durationMs).toBe(192800);
+        next.pause();
+        expect(adapter.getState().durationMs).toBe(192800);
+    });
+
+    it('waits for the new track page instead of reading the old heading', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        // The heading lags one poll behind the route, like React rendering.
+        const headingSel = '[data-testid="entityTitle"]';
+        const real = s.env.doc.querySelector;
+        let stale = 2;
+        s.env.doc.querySelector = sel => {
+            if (sel === headingSel && stale > 0) { stale--; return { textContent: 'Get Lucky' }; }
+            return real(sel);
+        };
+        expect(await adapter.load('other')).toEqual({ ok: true });
+        expect(adapter.getState().sourceId).toBe('other');
+        expect(s.trackPagePlay.clicks).toBe(0);
+    });
+
+    it('does not claim a track it did not load', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        s.state.nowPlaying = 'other';
+        expect(adapter.getState().sourceId).toBe(null);
     });
 
     it('plays, pauses with the site button and seeks on the media element', async () => {
@@ -235,11 +323,17 @@ describe('Spotify adapter', () => {
         s.el.dispatch('ended');
         expect(events.at(-1)).toEqual(['ended', 'abc']);
 
-        // Spotify autoplay: another track starts on its own.
-        s.state.nowPlaying = 'other';
+        // Spotify autoplay: the next track starts before the title changes.
         s.el.ended = false;
         s.el.play();
         expect(s.el.paused).toBe(true);
+        s.state.nowPlaying = 'other';
+        s.el.play();
+        expect(s.el.paused).toBe(true);
+
+        // Our own command releases the hold.
+        expect(await adapter.play()).toEqual({ ok: true });
+        expect(s.el.paused).toBe(false);
     });
 
     it('lets the site continue when auto-advance is allowed', async () => {
