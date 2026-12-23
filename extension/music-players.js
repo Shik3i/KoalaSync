@@ -215,11 +215,12 @@
                     if (destroyed) return fail('destroyed');
                     if (!loaded) return fail('load_timeout');
                     // Contract: the loaded track waits paused at 0.
-                    if (getState().positionMs > 0 && typeof kit.seekToTime === 'function') {
-                        await kit.seekToTime(0);
+                    if (getState().positionMs > 0) {
+                        if (typeof kit.seekToTime === 'function') await kit.seekToTime(0);
                         if (destroyed) return fail('destroyed');
                         const el = media.current();
                         if (el && el.currentTime > 0) el.currentTime = 0;
+                        if (getState().positionMs > 0) return fail('position_reset_failed');
                     }
                     return { ok: true };
                 } catch (err) {

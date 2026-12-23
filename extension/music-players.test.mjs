@@ -151,7 +151,7 @@ describe('Apple Music adapter', () => {
         const adapter = m.createAppleMusicAdapter(env);
         await adapter.load('1');
         // load() leaves the track paused at 0, even if the element kept a position.
-        expect(adapter.getState().positionMs).toBe(0);
+        expect(adapter.getState()).toMatchObject({ positionMs: 0, playing: false });
         el.currentTime = 12.3456;
         expect(adapter.getState().positionMs).toBe(12346);
 
@@ -165,6 +165,17 @@ describe('Apple Music adapter', () => {
         kit.dispatch('playbackStateDidChange', { state: 10 });
         expect(events).toEqual([['ended', '1']]);
         expect(adapter.getState().sourceId).toBe('1');
+    });
+
+    it('fails the load when the position cannot be reset to 0', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        delete kit.seekToTime;
+        kit.currentPlaybackTime = 30;
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+        expect(await adapter.load('1')).toEqual({ ok: false, reason: 'position_reset_failed' });
     });
 
     it('reports whether MusicKit accepted the autoplay setting', () => {
