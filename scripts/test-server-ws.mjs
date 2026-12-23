@@ -1509,6 +1509,24 @@ try {
     const syncReply = await w(guest, 'music_queue');
     assert.equal(syncReply.revision, 3);
     assert.equal(syncReply.requestId, 'sync-1', 'sync snapshot parts echo the requestId');
+
+    // Sole-peer session replacement (same peerId, e.g. reconnect / second tab)
+    // must keep the room and its queue live, not detach it from the relay.
+    const soloRid = 'music-solo-' + Date.now();
+    const soloOld = await c();
+    await j(soloOld, soloRid, 'solo', null, musicCaps);
+    s(soloOld, 'music_queue', { op: 'add', tracks: [songA] });
+    await w(soloOld, 'music_queue');
+    const soloNew = await c();
+    await j(soloNew, soloRid, 'solo', null, musicCaps);
+    assert.equal((await w(soloNew, 'music_queue')).revision, 1, 'replacement sees the queue');
+    s(soloNew, 'music_queue', { op: 'add', tracks: [songB], requestId: 'solo-2' });
+    const soloAdded = await w(soloNew, 'music_queue');
+    assert.equal(soloAdded.kind, 'added');
+    assert.equal(soloAdded.revision, 2, 'replacement can still change the live queue');
+    const soloLate = await c();
+    await j(soloLate, soloRid, 'solo-friend', null, musicCaps);
+    assert.equal((await w(soloLate, 'music_queue')).revision, 2, 'a later joiner sees the same live queue');
     close();
 
     // Health HTTP (no conn needed)

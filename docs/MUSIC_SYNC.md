@@ -85,8 +85,8 @@ Consequences for the plan:
    fails, revisit the plan before building anything else.
 1. **Protocol and relay (done).** Capability `music-v1`. The relay keeps the queue as
    in-memory room state and accepts small operations (add, remove, move,
-   suggest, approve). Joining peers receive the queue in chunks because of the
-   4 KB message cap. Permissions follow the room mode. Cap the queue length.
+   suggest, approve). Joining peers receive the queue in chunks of 25 tracks, so
+   a long queue never arrives as one large message. Permissions follow the room mode. Cap the queue length.
    Server tests.
 2. **Player adapters.** Spotify and Apple Music adapters for play, pause, seek,
    position and end-of-track, using the sites' own controls. Keep the sites'

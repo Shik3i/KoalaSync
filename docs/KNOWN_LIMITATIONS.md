@@ -53,7 +53,10 @@ host, and become host — controlling or locking `host-only` mode.
 **Why NOFIX:** Requires a *modified client* + an *invited* participant + a `peerId` that is
 only meaningful inside that one *temporary* room. The payoff is sending play/pause or
 locking a room the attacker is already in — pure trolling, instantly reversible (kick /
-new room). Cryptographic per-user identity is wildly disproportionate for an ad-hoc,
+new room). The same applies to the Music Sync queue (`music-v1`): a seized
+controller identity can remove or clear the room's queue, which lives only in relay
+memory and is not recoverable. Clearing a queue the attacker can already see is the
+same class of in-room trolling, so it stays out of scope. Cryptographic per-user identity is wildly disproportionate for an ad-hoc,
 account-less, ephemeral watch party. **Out of threat model.**
 Do **not** "fix" with accounts, signed peerIds, or per-user tokens — that breaks the
 core design.

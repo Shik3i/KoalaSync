@@ -398,8 +398,10 @@ function log(type, message, details = '') {
  * @param {string}  reason     - Log label ('disconnect', 'leave', 'reaper', 'dedupe', 'room-switch').
  * @param {object}  options
  * @param {boolean} options.notifyRemainingPeers - Whether to emit room-state updates after removal.
+ * @param {boolean} options.keepEmptyRoom - Keep the room registered even if it is now empty
+ *        (dedupe: the replacement socket is attached right after, in the same tick).
  */
-function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = true } = {}) {
+function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = true, keepEmptyRoom = false } = {}) {
     const room = rooms.get(roomId);
     if (!room) return;
 
@@ -490,7 +492,7 @@ function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = t
     }
 
     // 4. Delete empty room
-    if (room.peers.size === 0) {
+    if (room.peers.size === 0 && !keepEmptyRoom) {
         clearEpisodeSyncV2Timer(room.episodeSyncV2);
         rooms.delete(roomId);
         log('ROOM', `Deleted empty room after ${reason}: ${roomId.substring(0, 3)}***`);
@@ -741,6 +743,12 @@ io.on('connection', (socket) => {
                     const currentMapping = room.peerData.get(sid);
                     if (!currentMapping || currentMapping.peerId !== peerId) continue;
                     
+                    // Remove first, keeping the room registered: the replacement
+                    // is attached synchronously below. disconnect(true) fires the
+                    // old socket's 'disconnect' handler synchronously, which would
+                    // otherwise delete a sole-peer room (and its music queue) and
+                    // leave the replacement attached to a detached room object.
+                    removePeerFromRoom(sid, roomId, 'dedupe', { keepEmptyRoom: true });
                     const oldSocket = io.sockets.sockets.get(sid);
                     if (oldSocket) {
                         oldSocket.emit(EVENTS.ERROR, { message: 'Deduplication: Another session with this ID joined. Disconnecting...' });
@@ -748,7 +756,6 @@ io.on('connection', (socket) => {
                         oldSocket.disconnect(true);
                         log('DEDUPE', `Kicked old session for peer ${peerId}`);
                     }
-                    removePeerFromRoom(sid, roomId, 'dedupe');
                 }
             }
 
@@ -1508,7 +1515,8 @@ io.on('connection', (socket) => {
             if (!data || typeof data !== 'object' || !clientSupportsMusic(socket)) return;
             const mapping = socketToRoom.get(socket.id);
             const room = mapping ? rooms.get(mapping.roomId) : null;
-            if (!mapping || !room) return;
+            // Bind to live membership of this exact room instance, not just its name.
+            if (!mapping || !room || !room.peers.has(socket.id)) return;
             const now = Date.now();
             room.lastActivity = now;
             // Queue traffic counts as presence, like heartbeats do.
