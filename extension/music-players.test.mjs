@@ -446,11 +446,11 @@ describe('Spotify adapter', () => {
             aux.dispatch = () => {};
             await play.call(aux).then(() => Promise.reject(new Error('not supported'))).catch(() => {});
         }
-        expect(adapter.getState().durationMs).toBe(369674);
         s.el.ended = true;
         s.el.paused = true;
         s.el.dispatch('ended');
         expect(events).toContain('ended');
+        expect(adapter.getState().durationMs).toBe(369674);
     });
 
     it('does not report a same-titled next recording as the loaded track', async () => {
