@@ -1505,8 +1505,10 @@ try {
     assert.deepEqual(snapshot.suggestions, []);
 
     // An explicit sync request returns the same snapshot.
-    s(guest, 'music_queue', { op: 'sync' });
-    assert.equal((await w(guest, 'music_queue')).revision, 3);
+    s(guest, 'music_queue', { op: 'sync', requestId: 'sync-1' });
+    const syncReply = await w(guest, 'music_queue');
+    assert.equal(syncReply.revision, 3);
+    assert.equal(syncReply.requestId, 'sync-1', 'sync snapshot parts echo the requestId');
     close();
 
     // Health HTTP (no conn needed)

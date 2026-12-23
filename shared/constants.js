@@ -107,6 +107,7 @@ export const MUSIC_QUEUE_MAX_TRACKS = 500;
 export const MUSIC_QUEUE_MAX_SUGGESTIONS = 100;
 export const MUSIC_QUEUE_MAX_TRACKS_PER_ADD = 8;
 export const MUSIC_QUEUE_SNAPSHOT_CHUNK = 25;
+export const MUSIC_QUEUE_MAX_IDS_PER_OP = 50;
 
 // Relay and extension media-time validation must use the same upper bound.
 export const MAX_MEDIA_TIME = 86400;

@@ -3,6 +3,7 @@ import {
     MUSIC_QUEUE_MAX_SUGGESTIONS,
     MUSIC_QUEUE_MAX_TRACKS_PER_ADD,
     MUSIC_QUEUE_SNAPSHOT_CHUNK,
+    MUSIC_QUEUE_MAX_IDS_PER_OP,
     MUSIC_SOURCES,
     MAX_MEDIA_TIME,
     CONTROL_MODES
@@ -18,7 +19,6 @@ import {
 
 const SOURCE_ID_PATTERN = /^[A-Za-z0-9._:-]{1,64}$/;
 const TRACK_ID_PATTERN = /^t[0-9]{1,9}$/;
-const MAX_IDS_PER_OP = 50;
 
 export function createMusicQueue() {
     return { revision: 0, nextId: 1, tracks: [], suggestions: [] };
@@ -49,8 +49,11 @@ export function normalizeTrack(value) {
 
 function normalizeIds(value) {
     if (!Array.isArray(value)) return [];
-    return [...new Set(value.slice(0, MAX_IDS_PER_OP)
-        .filter(id => typeof id === 'string' && TRACK_ID_PATTERN.test(id)))];
+    return [...new Set(value.filter(id => typeof id === 'string' && TRACK_ID_PATTERN.test(id)))];
+}
+
+function tooManyIds(op) {
+    return Array.isArray(op.ids) && op.ids.length > MUSIC_QUEUE_MAX_IDS_PER_OP;
 }
 
 export function canControlQueue(room, peerId) {
@@ -99,6 +102,7 @@ export function applyMusicQueueOp(room, op, senderPeerId) {
     }
     case 'approve': {
         if (!isController) return reject('not_controller');
+        if (tooManyIds(op)) return reject('too_many_ids');
         const ids = normalizeIds(op.ids);
         const approved = queue.suggestions.filter(track => ids.includes(track.id));
         if (approved.length === 0) return reject('unknown_ids');
@@ -109,6 +113,7 @@ export function applyMusicQueueOp(room, op, senderPeerId) {
         return commit(queue, { kind: 'approved', ids: approved.map(track => track.id) });
     }
     case 'remove': {
+        if (tooManyIds(op)) return reject('too_many_ids');
         const ids = normalizeIds(op.ids);
         // A controller may remove anything. Anyone may withdraw their own
         // pending suggestions.

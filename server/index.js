@@ -242,9 +242,9 @@ function clientSupportsMusic(socket) {
         && socket.data.clientCapabilities.includes(CAPABILITIES.MUSIC_V1);
 }
 
-function emitMusicQueueSnapshot(socket, room) {
+function emitMusicQueueSnapshot(socket, room, requestId = undefined) {
     for (const part of musicQueueSnapshotParts(room.musicQueue)) {
-        socket.emit(EVENTS.MUSIC_QUEUE, part);
+        socket.emit(EVENTS.MUSIC_QUEUE, requestId === undefined ? part : { ...part, requestId });
     }
 }
 
@@ -1509,11 +1509,15 @@ io.on('connection', (socket) => {
             const mapping = socketToRoom.get(socket.id);
             const room = mapping ? rooms.get(mapping.roomId) : null;
             if (!mapping || !room) return;
-            room.lastActivity = Date.now();
+            const now = Date.now();
+            room.lastActivity = now;
+            // Queue traffic counts as presence, like heartbeats do.
+            const senderPeer = room.peerData.get(socket.id);
+            if (senderPeer) senderPeer.lastSeen = now;
             const requestId = typeof data.requestId === 'string' ? data.requestId.substring(0, 32) : undefined;
 
             if (data.op === 'sync') {
-                emitMusicQueueSnapshot(socket, room);
+                emitMusicQueueSnapshot(socket, room, requestId);
                 return;
             }
 

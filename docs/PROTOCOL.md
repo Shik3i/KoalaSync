@@ -246,8 +246,8 @@ echoes only to the sender.
 | `op` | Fields | Who |
 |---|---|---|
 | `add` | `tracks`: 1-8 tracks | Anyone. In `host-only` rooms a non-controller's add becomes a suggestion. |
-| `approve` | `ids` | Controllers. Moves suggestions to the end of the queue. |
-| `remove` | `ids` | Controllers; anyone may remove their own suggestions. |
+| `approve` | `ids` (max 50) | Controllers. Moves suggestions to the end of the queue. |
+| `remove` | `ids` (max 50) | Controllers; anyone may remove their own suggestions. |
 | `move` | `id`, `toIndex` | Controllers (everyone in `everyone` rooms). |
 | `clear` | none | Controllers. |
 | `sync` | none | Anyone. The relay answers with a snapshot. |
@@ -273,7 +273,8 @@ Track IDs (`t1`, `t2`, ...) are assigned by the relay. A client that sees a revi
 gap sends `{ op: "sync" }`.
 
 Snapshots arrive after `room_data` when a music-capable peer joins a room that has
-a queue, and in answer to `sync`. They come in parts of up to 25 entries:
+a queue, and in answer to `sync`, whose `requestId` every part echoes. They come
+in parts of up to 25 entries:
 
 ```json
 { "kind": "snapshot", "revision": 3, "part": 0, "parts": 1, "tracks": [], "suggestions": [] }
@@ -281,7 +282,7 @@ a queue, and in answer to `sync`. They come in parts of up to 25 entries:
 
 A rejected operation is answered only to the sender:
 `{ kind: "rejected", reason, requestId }` with `reason` one of `invalid_op`,
-`invalid_tracks`, `too_many_tracks`, `queue_full`, `not_controller`,
+`invalid_tracks`, `too_many_tracks`, `too_many_ids`, `queue_full`, `not_controller`,
 `unknown_ids`, `invalid_index` or `no_change`.
 
 ## Room Leave

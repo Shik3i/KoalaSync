@@ -167,6 +167,13 @@ describe('invalid input', () => {
         expect(applyMusicQueueOp(null, { op: 'clear' }, 'a').reason).toBe('invalid_op');
     });
 
+    it('rejects more than 50 IDs instead of truncating', () => {
+        const room = djRoom();
+        const many = Array.from({ length: 51 }, (_, i) => `t${i + 1}`);
+        expect(applyMusicQueueOp(room, { op: 'remove', ids: many }, 'dj').reason).toBe('too_many_ids');
+        expect(applyMusicQueueOp(room, { op: 'approve', ids: many }, 'dj').reason).toBe('too_many_ids');
+    });
+
     it('ignores malformed IDs', () => {
         const room = everyoneRoom();
         applyMusicQueueOp(room, { op: 'add', tracks: [track(1)] }, 'a');
