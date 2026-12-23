@@ -120,6 +120,8 @@
         let endedFor;
         let destroyed = false;
         let detach = () => {};
+        // What the room asked for; load() re-applies it after quieting the queue.
+        let allowAutoAdvance = false;
 
         // Before the first play, MusicKit has no nowPlayingItem: the loaded
         // track only sits in the queue. After it ends, nowPlayingItem is
@@ -186,7 +188,7 @@
             try { kit.shuffleMode = 0; } catch (_e) { /* read-only in some builds */ }
             try { kit.repeatMode = 0; } catch (_e) { /* read-only in some builds */ }
             if ('autoplayEnabled' in kit) {
-                try { kit.autoplayEnabled = false; } catch (_e) { /* not supported */ }
+                try { kit.autoplayEnabled = allowAutoAdvance; } catch (_e) { /* not supported */ }
             }
         }
 
@@ -210,6 +212,7 @@
                     // Contract: the loaded track waits paused at 0.
                     if (getState().positionMs > 0 && typeof kit.seekToTime === 'function') {
                         await kit.seekToTime(0);
+                        if (destroyed) return fail('destroyed');
                         const el = media.current();
                         if (el && el.currentTime > 0) el.currentTime = 0;
                     }
@@ -250,6 +253,7 @@
                 const kit = instance();
                 if (!kit) return fail('player_unavailable');
                 if (!('autoplayEnabled' in kit)) return fail('unsupported');
+                allowAutoAdvance = Boolean(allowed);
                 try { kit.autoplayEnabled = Boolean(allowed); } catch (_e) { /* checked below */ }
                 return kit.autoplayEnabled === Boolean(allowed) ? { ok: true } : fail('not_applied');
             },
@@ -292,8 +296,9 @@
         // Media Session title changes, so this cannot go by track id.
         let holdAfterEnd = false;
         let endedFor = null;
-        let boundEl = null;
-        let unbind = () => {};
+        // Listeners stay on every element the page played (a few at most), so a
+        // canvas video starting or failing never drops the player's listeners.
+        const bound = new Map();
         // The player bar links the album, not the track, so remember the title
         // of the track we loaded and compare it with the Media Session metadata.
         let loaded = null;
@@ -324,11 +329,20 @@
             return bindTo(media.current());
         }
 
+        // The player is the DRM element; without one, whatever current() picks.
+        function isPlayer(el) {
+            return Boolean(el.mediaKeys) || el === media.current();
+        }
+
+        function unbindAll() {
+            for (const remove of bound.values()) remove();
+            bound.clear();
+        }
+
         function bindTo(el) {
-            if (destroyed || !el || el === boundEl) return el;
-            unbind();
-            boundEl = el;
+            if (destroyed || !el || bound.has(el)) return el;
             const onState = () => {
+                if (!isPlayer(el)) return;
                 // Judge by this element: another one may still be marked playing.
                 if (holdAfterEnd && !el.paused && !el.ended) {
                     const button = env.doc.querySelector(SPOTIFY.playPause);
@@ -340,26 +354,37 @@
                 emitter.emit({ type: 'state', ...snapshot });
             };
             const onEnded = () => {
+                if (!isPlayer(el)) return;
                 const snapshot = getState();
                 if (!allowAutoAdvance) holdAfterEnd = true;
                 if (endedFor !== snapshot.sourceId) {
                     endedFor = snapshot.sourceId;
                     emitter.emit({ type: 'ended', ...snapshot, playing: false });
                 }
+                // The title alone cannot tell the next recording from this one,
+                // so the loaded identity ends with its track.
+                loaded = null;
             };
             el.addEventListener('play', onState);
             el.addEventListener('playing', onState);
             el.addEventListener('pause', onState);
             el.addEventListener('seeked', onState);
             el.addEventListener('ended', onEnded);
-            unbind = () => {
+            bound.set(el, () => {
                 el.removeEventListener('play', onState);
                 el.removeEventListener('playing', onState);
                 el.removeEventListener('pause', onState);
                 el.removeEventListener('seeked', onState);
                 el.removeEventListener('ended', onEnded);
-                boundEl = null;
-            };
+            });
+            // Drop the oldest elements, never the current player.
+            const keep = media.current();
+            for (const [old, remove] of bound) {
+                if (bound.size <= 6) break;
+                if (old === keep || old === el) continue;
+                remove();
+                bound.delete(old);
+            }
             return el;
         }
 
@@ -493,7 +518,7 @@
             },
             destroy() {
                 destroyed = true;
-                unbind();
+                unbindAll();
                 media.restore();
                 emitter.clear();
             }

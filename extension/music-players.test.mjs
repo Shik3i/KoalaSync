@@ -183,6 +183,18 @@ describe('Apple Music adapter', () => {
         expect(adapter.setAutoAdvance(true)).toEqual({ ok: false, reason: 'unsupported' });
     });
 
+    it('keeps an allowed auto-advance across later loads', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+        expect(adapter.setAutoAdvance(true)).toEqual({ ok: true });
+        expect(await adapter.load('617154366')).toEqual({ ok: true });
+        expect(kit.autoplayEnabled).toBe(true);
+        expect(kit.shuffleMode).toBe(0);
+    });
+
     it('rejects bad input and reports a missing player', async () => {
         const m = loadModule();
         const env = makeEnv({ hostname: 'music.apple.com' });
@@ -399,6 +411,47 @@ describe('Spotify adapter', () => {
         // Our own command releases the hold.
         expect(await adapter.play()).toEqual({ ok: true });
         expect(s.el.paused).toBe(false);
+    });
+
+    it('keeps the player listeners when the canvas video fails to play', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        const events = [];
+        adapter.onEvent(e => events.push(e.type));
+        await adapter.play();
+        s.canvas.play = function() {
+            return s.env.win.HTMLMediaElement.prototype.play.call(this).then(() => Promise.reject(new Error('not supported')));
+        };
+        s.canvas.dispatch = () => {};
+        await s.canvas.play().catch(() => {});
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        expect(events).toContain('ended');
+    });
+
+    it('does not report a same-titled next recording as the loaded track', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        adapter.setAutoAdvance(true);
+        const events = [];
+        adapter.onEvent(e => events.push([e.type, e.sourceId]));
+        await adapter.play();
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        expect(events.at(-1)).toEqual(['ended', 'abc']);
+        // Another recording with the very same title follows.
+        s.el.ended = false;
+        s.el.play();
+        expect(adapter.getState().sourceId).toBe(null);
+        s.el.ended = true;
+        s.el.dispatch('ended');
+        expect(events.at(-1)).toEqual(['ended', null]);
     });
 
     it('lets the site continue when auto-advance is allowed', async () => {
