@@ -61,6 +61,9 @@ export const EVENTS = {
     // Ephemeral end-to-end encrypted chat
     CHAT_MESSAGE: "chat_message", // Ciphertext relay; no server history
 
+    // Music Sync (capability music-v1)
+    MUSIC_QUEUE: "music_queue", // Client -> Server: queue op; Server -> Client: change, snapshot part or rejection
+
     // Ping / Latency
     PING: "ping",  // { t: timestamp, target?: peerId } — empty target = server echo
     PONG: "pong"   // server responds with same { t } for client RTT calculation
@@ -93,8 +96,17 @@ export const CAPABILITIES = {
     CHAT: 'chat',        // legacy server capability used by the first chat beta
     CHAT_V1: 'chat-v1',  // versioned client/server chat wire contract
     MEDIA_STATE_V1: 'media-state-v1', // server-authoritative room playback recovery snapshot
-    EPISODE_SYNC_V2: 'episode-sync-v2' // transaction IDs + relay-owned load/prepare/execute phases
+    EPISODE_SYNC_V2: 'episode-sync-v2', // transaction IDs + relay-owned load/prepare/execute phases
+    MUSIC_V1: 'music-v1' // relay-owned shared music queue (see docs/MUSIC_SYNC.md)
 };
+
+// Music Sync queue limits. Incoming messages are capped at 4 KB, so a client
+// adds a playlist in batches of MUSIC_QUEUE_MAX_TRACKS_PER_ADD tracks.
+export const MUSIC_SOURCES = ['spotify', 'apple'];
+export const MUSIC_QUEUE_MAX_TRACKS = 500;
+export const MUSIC_QUEUE_MAX_SUGGESTIONS = 100;
+export const MUSIC_QUEUE_MAX_TRACKS_PER_ADD = 8;
+export const MUSIC_QUEUE_SNAPSHOT_CHUNK = 25;
 
 // Relay and extension media-time validation must use the same upper bound.
 export const MAX_MEDIA_TIME = 86400;

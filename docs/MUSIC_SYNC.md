@@ -1,6 +1,7 @@
 # Music Sync (planned)
 
-> Status: plan only. Nothing in this document is implemented yet.
+> Status: work package 1 (relay queue) is implemented; see `music_queue` in
+> [PROTOCOL.md](PROTOCOL.md). Everything else is planned.
 
 Music Sync is a planned mode of the KoalaSync extension that lets a room listen
 to one shared queue across different music services. The first target is
@@ -50,13 +51,39 @@ queue. Known limits: live and remastered versions can be mismatched, and the
 services can change their search pages. A link service such as song.link could
 later be used as a second opinion for `uncertain` results.
 
+## Web player findings (December 2026)
+
+Checked by hand in desktop Chrome on macOS, signed in to both services, muted,
+with "Get Lucky" by Daft Punk:
+
+| | Apple Music | Spotify |
+|---|---|---|
+| Full track | Yes (370 s) | Yes (369.7 s) |
+| Control surface | The page's own `MusicKit.getInstance()`: `setQueue`, `play`, `pause`, `seekToTime` | The site's buttons; position by setting `currentTime` on its EME `<video>` element, the UI follows |
+| Seek | ~260 ms, lands exactly | Immediate |
+| Position | Media element, millisecond resolution | Media element, millisecond resolution |
+| End of track | `playbackStateDidChange` (completed) | `ended` on the media element; Spotify autoplay then loads the next track |
+| Search | Catalog API through the page's MusicKit instance, including lookup by ISRC | Search page readable without sign-in: title, artists, duration, track link |
+
+Consequences for the plan:
+
+- On Apple Music the adapter calls the page's MusicKit instance instead of
+  clicking controls, and matching a Spotify track can use the catalog API.
+- Neither page calls `navigator.mediaSession.setPositionState`, so position
+  comes from the media element.
+- The Spotify adapter must stop Spotify's own autoplay after `ended` unless
+  autoplay is the empty-queue source.
+- Embedded browsers without Widevine/FairPlay (such as Electron shells) only get
+  previews on Apple Music and nothing on Spotify; Music Sync needs a regular
+  desktop browser.
+
 ## Work packages
 
-0. **Feasibility spike (first, throwaway).** In both web players: start a track
+0. **Feasibility spike (done, see findings above).** In both web players: start a track
    from a link, pause, seek to a given second, read the position, detect the
    end of the track, and read search results for a title and artist. If this
    fails, revisit the plan before building anything else.
-1. **Protocol and relay.** Capability `music-v1`. The relay keeps the queue as
+1. **Protocol and relay (done).** Capability `music-v1`. The relay keeps the queue as
    in-memory room state and accepts small operations (add, remove, move,
    suggest, approve). Joining peers receive the queue in chunks because of the
    4 KB message cap. Permissions follow the room mode. Cap the queue length.

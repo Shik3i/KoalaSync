@@ -1,6 +1,7 @@
 export const VITEST_COVERAGE_INCLUDE = Object.freeze([
     'server/chat.js',
     'server/media-state.js',
+    'server/music-queue.js',
     'server/ops.js',
     'server/rate-limiter.js',
     'shared/blacklist.js',

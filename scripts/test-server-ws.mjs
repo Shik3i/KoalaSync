@@ -1457,6 +1457,58 @@ try {
     assert.equal(reEmit.roomId, srid, 'same-socket rejoin returns room_data');
     close();
 
+    // --- Music Sync queue (music-v1) ---
+    resetConnectionRate();
+    const musicRid = 'music-' + Date.now();
+    const musicCaps = ['chat-v1', 'media-state-v1', 'music-v1'];
+    const dj = await c(), guest = await c(), oldClient = await c();
+    const djData = await j(dj, musicRid, 'dj', null, musicCaps);
+    assert.ok(djData.capabilities.includes('music-v1'), 'ROOM_DATA advertises music-v1');
+    await j(guest, musicRid, 'guest', null, musicCaps);
+    await j(oldClient, musicRid, 'old', null, ['chat-v1']);
+    dj._m.length = guest._m.length = oldClient._m.length = 0;
+    const songA = { source: 'spotify', sourceId: '69kOkLUCkxIZYexIgSG8rq', title: 'Get Lucky', artist: 'Daft Punk', durationMs: 369674 };
+    const songB = { source: 'apple', sourceId: '617154366', title: 'Get Lucky', artist: 'Daft Punk', durationMs: 369629 };
+
+    s(dj, 'music_queue', { op: 'add', tracks: [songA, songB], requestId: 'r1' });
+    const djAdded = await w(dj, 'music_queue');
+    const guestAdded = await w(guest, 'music_queue');
+    assert.equal(djAdded.kind, 'added');
+    assert.equal(djAdded.requestId, 'r1', 'sender gets its requestId back');
+    assert.equal(guestAdded.requestId, undefined, 'other peers do not see the requestId');
+    assert.deepEqual(guestAdded.tracks.map(t => t.id), ['t1', 't2']);
+    assert.equal(guestAdded.senderId, 'dj');
+    let oldGotMusic = false;
+    try { await w(oldClient, 'music_queue', 300); oldGotMusic = true; } catch { /* expected */ }
+    assert.equal(oldGotMusic, false, 'clients without music-v1 never receive queue events');
+
+    // DJ mode: a guest add becomes a suggestion; the guest cannot reorder.
+    s(dj, 'set_control_mode', { controlMode: 'host-only' });
+    await w(dj, 'control_mode'); await w(guest, 'control_mode');
+    s(guest, 'music_queue', { op: 'add', tracks: [songA] });
+    assert.equal((await w(dj, 'music_queue')).kind, 'suggested');
+    assert.equal((await w(guest, 'music_queue')).kind, 'suggested');
+    s(guest, 'music_queue', { op: 'move', id: 't2', toIndex: 0, requestId: 'r2' });
+    const guestRejected = await w(guest, 'music_queue');
+    assert.deepEqual(guestRejected, { kind: 'rejected', reason: 'not_controller', requestId: 'r2' });
+    s(dj, 'music_queue', { op: 'approve', ids: ['t3'] });
+    assert.deepEqual((await w(guest, 'music_queue')).ids, ['t3']);
+    await w(dj, 'music_queue');
+
+    // A late music-capable joiner gets the queue as a snapshot after ROOM_DATA.
+    const musicLate = await c();
+    await j(musicLate, musicRid, 'late', null, musicCaps);
+    const snapshot = await w(musicLate, 'music_queue');
+    assert.equal(snapshot.kind, 'snapshot');
+    assert.equal(snapshot.revision, 3);
+    assert.deepEqual(snapshot.tracks.map(t => t.id), ['t1', 't2', 't3']);
+    assert.deepEqual(snapshot.suggestions, []);
+
+    // An explicit sync request returns the same snapshot.
+    s(guest, 'music_queue', { op: 'sync' });
+    assert.equal((await w(guest, 'music_queue')).revision, 3);
+    close();
+
     // Health HTTP (no conn needed)
     const [st,body] = await new Promise(r => http.get(`http://127.0.0.1:${port}/`, res => {
         let d=''; res.on('data',c=>d+=c); res.on('end',()=>r([res.statusCode,JSON.parse(d)])); }));
