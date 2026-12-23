@@ -468,6 +468,7 @@
                     if (before && !before.paused) {
                         const stopped = await setPlaying(false);
                         if (!stopped.ok) return stopped;
+                        if (destroyed) return fail('destroyed');
                     }
                     const routedAt = env.now();
                     openTrackPage(sourceId);
@@ -499,6 +500,7 @@
                 }
                 const paused = await setPlaying(false);
                 if (!paused.ok) return paused;
+                if (destroyed) return fail('destroyed');
                 const el = bind();
                 if (el) el.currentTime = 0;
                 return { ok: true };

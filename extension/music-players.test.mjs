@@ -364,6 +364,21 @@ describe('Spotify adapter', () => {
         expect(await adapter.play()).toEqual({ ok: false, reason: 'destroyed' });
     });
 
+    it('neither routes nor rewinds once destroyed during a pause', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        await adapter.play();
+        s.el.currentTime = 42;
+        // Destroyed after the pause before routing succeeded, before load() resumes.
+        const click = s.playPause.click;
+        s.playPause.click = () => { click.call(s.playPause); Promise.resolve().then(() => {}).then(() => adapter.destroy()); };
+        expect(await adapter.load('other')).toEqual({ ok: false, reason: 'destroyed' });
+        expect(s.env.win.location.pathname).toBe('/track/abc');
+        expect(s.el.currentTime).toBe(42);
+    });
+
     it('does not claim a track it did not load', async () => {
         const m = loadModule();
         const s = makeSpotify();
