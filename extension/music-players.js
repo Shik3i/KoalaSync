@@ -78,6 +78,9 @@
     function createMediaTracker(env, onPlay = () => {}) {
         const proto = env.win.HTMLMediaElement && env.win.HTMLMediaElement.prototype;
         const played = [];
+        // The newest element with media keys stays known even after five
+        // other elements were played since.
+        let lastKeyed = null;
         let originalPlay = null;
         if (proto && typeof proto.play === 'function' && !proto.play.__koalaMusicWrapped) {
             originalPlay = proto.play;
@@ -87,6 +90,7 @@
                 if (index !== -1) played.splice(index, 1);
                 played.push(this);
                 if (played.length > 5) played.shift();
+                if (this.mediaKeys) lastKeyed = this;
                 // Let the adapter attach its listeners before playback starts.
                 try { onPlay(this); } catch (_e) { /* never block the page's play() */ }
                 return originalPlay.apply(this, args);
@@ -98,6 +102,7 @@
             current() {
                 // Most recently played first: Spotify may use a new element per track.
                 const candidates = played.slice().reverse();
+                if (lastKeyed && !candidates.includes(lastKeyed)) candidates.push(lastKeyed);
                 for (const el of env.doc.querySelectorAll('video, audio')) {
                     if (!candidates.includes(el)) candidates.push(el);
                 }
@@ -377,11 +382,13 @@
                 el.removeEventListener('seeked', onState);
                 el.removeEventListener('ended', onEnded);
             });
-            // Drop the oldest elements, never the current player.
+            // Drop the oldest elements, never the current player or the newest
+            // element with media keys, however many others were played since.
             const keep = media.current();
+            const keyed = Array.from(bound.keys()).filter(item => item.mediaKeys).pop();
             for (const [old, remove] of bound) {
                 if (bound.size <= 6) break;
-                if (old === keep || old === el) continue;
+                if (old === keep || old === el || old === keyed) continue;
                 remove();
                 bound.delete(old);
             }

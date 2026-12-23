@@ -432,6 +432,27 @@ describe('Spotify adapter', () => {
         expect(events).toContain('ended');
     });
 
+    it('keeps the player listeners after many failed plays on other elements', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        const events = [];
+        adapter.onEvent(e => events.push(e.type));
+        await adapter.play();
+        const play = s.env.win.HTMLMediaElement.prototype.play;
+        for (let i = 0; i < 8; i++) {
+            const aux = new s.env.win.HTMLMediaElement(7);
+            aux.dispatch = () => {};
+            await play.call(aux).then(() => Promise.reject(new Error('not supported'))).catch(() => {});
+        }
+        expect(adapter.getState().durationMs).toBe(369674);
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        expect(events).toContain('ended');
+    });
+
     it('does not report a same-titled next recording as the loaded track', async () => {
         const m = loadModule();
         const s = makeSpotify();
