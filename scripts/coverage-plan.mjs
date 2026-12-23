@@ -41,6 +41,11 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
         'extension/theme-init.js',
         'shared/constants.js'
     ]),
+    // Classic page scripts injected into the MAIN world; their unit tests load
+    // them into a vm sandbox, which V8 coverage does not attribute to the file.
+    'page-script unit tests (vm sandbox)': Object.freeze([
+        'extension/music-players.js'
+    ]),
     'relay integration': Object.freeze([
         'server/index.js'
     ]),
