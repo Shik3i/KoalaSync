@@ -62,7 +62,10 @@ artist), and the listener's own tab searches its web player:
 - **Apple Music:** the page's MusicKit catalog search (`mk.api.music`).
 - **Spotify:** the tab routes to `open.spotify.com/search/<query>/tracks` and
   reads the result rows (title, artists, duration, track link). This changes
-  the page shown in the Spotify tab for a moment; it does not touch playback.
+  the page shown in the Spotify tab for a moment and does not touch playback;
+  the route replaces the current history entry, so matching does not pile up
+  Back entries, but while a whole list is matched the tab keeps cycling through
+  search pages.
 
 `scoreCandidates` returns `found` (same core title, matching artist, duration
 within 2 s), `uncertain` (close title, matching artist, duration within 10 s)
@@ -81,7 +84,7 @@ library playlist, up to 500 tracks).
 ## Web player findings (December 2026)
 
 Checked by hand in desktop Chrome on macOS, signed in to both services, muted,
-with "Get Lucky" by Daft Punk:
+with "Get Lucky" by Daft Punk. Firefox and Edge have not been exercised yet:
 
 | | Apple Music | Spotify |
 |---|---|---|
@@ -104,7 +107,7 @@ Consequences for the plan:
   element is a detached DRM `<video>` (a short looping canvas video sits in the
   DOM). The adapter remembers elements the page calls `play()` on, and knows the
   loaded track by comparing the Media Session title with the track page title.
-- Routing Spotify in place (`history.pushState` plus `popstate`) to
+- Routing Spotify in place (`history.replaceState` plus `popstate`) to
   `/track/<id>` shows the track page and starts the track within about a second,
   without reloading the page. Right after routing, the previous page's heading
   is still shown, so the adapter waits for it to change.
@@ -147,7 +150,7 @@ Consequences for the plan:
 5. **Staying in sync (done).** The DJ's player (the host's in equal rooms) is the
    clock. If that player skips the current track, the first participating peer
    is the clock for that track. The clock reports position with timestamps;
-   others seek when they drift more than ~250 ms. On a track change everyone
+   others seek when they drift more than ~350 ms. On a track change everyone
    waits until all participating peers (those not skipping the track) have
    loaded it and then starts together, as Episode Sync does today.
 6. **Popup UI (done).** Queue with per-track matching state, the DJ's suggestion inbox,
