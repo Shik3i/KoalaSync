@@ -1,7 +1,9 @@
 # Music Sync (planned)
 
 > Status: work package 1 (relay queue) is implemented; see `music_queue` in
-> [PROTOCOL.md](PROTOCOL.md). Everything else is planned.
+> [PROTOCOL.md](PROTOCOL.md). Work package 2 (player adapters) is implemented
+> in `extension/music-players.js` but not wired into the extension yet.
+> Everything else is planned.
 
 Music Sync is a planned mode of the KoalaSync extension that lets a room listen
 to one shared queue across different music services. The first target is
@@ -73,6 +75,20 @@ Consequences for the plan:
   comes from the media element.
 - The Spotify adapter must stop Spotify's own autoplay after `ended` unless
   autoplay is the empty-queue source.
+- Spotify's player bar links the album, not the track, and its real media
+  element is a detached DRM `<video>` (a short looping canvas video sits in the
+  DOM). The adapter remembers elements the page calls `play()` on, and knows the
+  loaded track by comparing the Media Session title with the track page title.
+- Routing Spotify in place (`history.pushState` plus `popstate`) to
+  `/track/<id>` shows the track page and starts the track within about a second,
+  without reloading the page. Right after routing, the previous page's heading
+  is still shown, so the adapter waits for it to change.
+- Spotify's autoplay can start the next track before the Media Session title
+  changes, so after `ended` the adapter holds any playback the site starts on its
+  own until the next command.
+- Apple Music's `setQueue({ startPlaying: false })` leaves `nowPlayingItem`
+  empty until the first play, and clears it again at the end, so the adapter
+  reads the loaded track from the queue.
 - Embedded browsers without Widevine/FairPlay (such as Electron shells) only get
   previews on Apple Music and nothing on Spotify; Music Sync needs a regular
   desktop browser.
@@ -88,9 +104,14 @@ Consequences for the plan:
    suggest, approve). Joining peers receive the queue in chunks of 25 tracks, so
    a long queue never arrives as one large message. Permissions follow the room mode. Cap the queue length.
    Server tests.
-2. **Player adapters.** Spotify and Apple Music adapters for play, pause, seek,
+2. **Player adapters (done).** Spotify and Apple Music adapters for play, pause, seek,
    position and end-of-track, using the sites' own controls. Keep the sites'
    own shuffle and autoplay off unless they are the empty-queue source.
+   `extension/music-players.js` runs in the page (MAIN world) and answers
+   commands over `window.postMessage`, one at a time. Checked in Chrome:
+   loading a track takes about 1 s on Spotify (about 2 s while another track
+   plays, which is paused first) and about 0.3 s on Apple Music, and the end of
+   a track is reported once on both.
 3. **Track matching.** Per-peer search and scoring, the three states, the
    immediate prompt for the person who added the track, and re-checks when a
    peer joins.
