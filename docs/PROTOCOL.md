@@ -289,6 +289,35 @@ A rejected operation is answered only to the sender:
 `invalid_tracks`, `too_many_tracks`, `too_many_ids`, `queue_full`, `not_controller`,
 `unknown_ids`, `invalid_index` or `no_change`.
 
+### `music_playback` (client -> relay -> client)
+
+Same capability and membership rules as `music_queue`, and the same event
+budget. The relay checks the shape, stamps `senderId` and sends the message to
+every music-capable peer, the sender included. Kinds:
+
+- `{ kind: "state", trackId, phase, positionMs, settings? }`: only from peers
+  that may control the queue. `trackId` is a queue ID or `null` (only with
+  `phase: "stopped"`); `phase` is `loading`, `playing`, `paused` or `stopped`.
+  `settings` is `{ shuffle, autoDj, whenEmpty: "stop" | "autoplay" }` and is
+  merged into the stored settings. The relay keeps the latest state with a
+  `revision` and `updatedAt`.
+- `{ kind: "tick", trackId, positionMs, playing }`: the clock's position.
+- `{ kind: "presence", source }`: which service a peer listens on (`null` when
+  they stopped listening).
+- `{ kind: "matches", items: [[trackId, "found" | "unsure" | "missing"]] }`: up
+  to 50 match results per message.
+- `{ kind: "ready", trackId, status: "ready" | "skip" }`: answer to a `loading`
+  state.
+- `{ kind: "ended", trackId }`: the clock's player finished the track.
+
+Only `state` is stored. Joining music-capable peers get the queue snapshot and
+then the stored state, with `positionMs` moved forward by the time since it was
+set while playing. A rejected message is answered only to the sender as
+`{ kind: "rejected", reason }`, with `reason` one of `invalid_message`,
+`invalid_track`, `invalid_phase`, `invalid_position`, `invalid_tick`,
+`invalid_source`, `invalid_matches`, `too_many_matches`, `invalid_ready` or
+`not_controller`.
+
 ## Room Leave
 
 ### `leave_room` (client -> server)

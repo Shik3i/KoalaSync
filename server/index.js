@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import { EVENTS, ERROR_CODES, OFFICIAL_SERVER_TOKEN, PROTOCOL_VERSION, CONTROL_MODES, CAPABILITIES, FORCE_SYNC_TARGET_DELAY_WARNING, MAX_MEDIA_TIME, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT } from '../shared/constants.js';
 import { createChatEnvelope } from './chat.js';
 import { applyMusicQueueOp, musicQueueSnapshotParts } from './music-queue.js';
+import { applyMusicPlaybackMessage, musicPlaybackSnapshot } from './music-playback.js';
 import {
     commitForceSyncMediaState,
     snapshotMediaState,
@@ -246,6 +247,12 @@ function emitMusicQueueSnapshot(socket, room, requestId = undefined) {
     for (const part of musicQueueSnapshotParts(room.musicQueue)) {
         socket.emit(EVENTS.MUSIC_QUEUE, requestId === undefined ? part : { ...part, requestId });
     }
+}
+
+function emitMusicJoinState(socket, room) {
+    if (!clientSupportsMusic(socket)) return;
+    if (room.musicQueue) emitMusicQueueSnapshot(socket, room);
+    if (room.musicPlayback) socket.emit(EVENTS.MUSIC_PLAYBACK, musicPlaybackSnapshot(room.musicPlayback, Date.now()));
 }
 
 function clientSupportsEpisodeSyncV2(socket) {
@@ -605,9 +612,7 @@ io.on('connection', (socket) => {
                             : null,
                         capabilities: SERVER_CAPABILITIES
                     });
-                    if (existingRoom.musicQueue && clientSupportsMusic(socket)) {
-                        emitMusicQueueSnapshot(socket, existingRoom);
-                    }
+                    emitMusicJoinState(socket, existingRoom);
                 }
                 return;
             }
@@ -789,9 +794,7 @@ io.on('connection', (socket) => {
                     : null,
                 capabilities: SERVER_CAPABILITIES
             });
-            if (room.musicQueue && clientSupportsMusic(socket)) {
-                emitMusicQueueSnapshot(socket, room);
-            }
+            emitMusicJoinState(socket, room);
             log('ROOM', `Peer ${peerId} joined: ${roomId.substring(0, 3)}***`);
             } finally {
                 peerJoinLocks.delete(peerId);
@@ -1542,6 +1545,37 @@ io.on('connection', (socket) => {
             }
         } catch (err) {
             log('ERROR', `MUSIC_QUEUE handler error: ${err.message}`);
+        }
+    });
+
+    socket.on(EVENTS.MUSIC_PLAYBACK, (data) => {
+        try {
+            if (!checkEventRate(socket.id)) {
+                log('SECURITY', `Event rate limit exceeded for socket (MUSIC_PLAYBACK): ${socket.id}`);
+                socket.disconnect(true);
+                return;
+            }
+            if (!data || typeof data !== 'object' || !clientSupportsMusic(socket)) return;
+            const mapping = socketToRoom.get(socket.id);
+            const room = mapping ? rooms.get(mapping.roomId) : null;
+            if (!mapping || !room || !room.peers.has(socket.id)) return;
+            const now = Date.now();
+            room.lastActivity = now;
+            const senderPeer = room.peerData.get(socket.id);
+            if (senderPeer) senderPeer.lastSeen = now;
+            const result = applyMusicPlaybackMessage(room, data, mapping.peerId, now);
+            if (!result.ok) {
+                socket.emit(EVENTS.MUSIC_PLAYBACK, { kind: 'rejected', reason: result.reason });
+                return;
+            }
+            const message = { ...result.broadcast, senderId: mapping.peerId };
+            for (const socketId of room.peers) {
+                const recipient = io.sockets.sockets.get(socketId);
+                if (!clientSupportsMusic(recipient)) continue;
+                recipient.emit(EVENTS.MUSIC_PLAYBACK, message);
+            }
+        } catch (err) {
+            log('ERROR', `MUSIC_PLAYBACK handler error: ${err.message}`);
         }
     });
 

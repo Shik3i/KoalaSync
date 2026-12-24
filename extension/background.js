@@ -31,6 +31,7 @@ import {
     resolveMediaContentTarget
 } from './media-frame-target.js';
 import './page-api-seek-overrides.js';
+import { createMusicController } from './music-background.js';
 
 // --- Uninstall URL Initialization ---
 let uninstallURLInitPromise = null;
@@ -423,8 +424,32 @@ function serverSupportsChat() {
 const CLIENT_CAPABILITIES = Object.freeze([
     CAPABILITIES.CHAT_V1,
     CAPABILITIES.MEDIA_STATE_V1,
-    CAPABILITIES.EPISODE_SYNC_V2
+    CAPABILITIES.EPISODE_SYNC_V2,
+    CAPABILITIES.MUSIC_V1
 ]);
+
+// Music Sync (music-v1): shared queue and synced playback in the Apple Music
+// or Spotify web player. See music-background.js and docs/MUSIC_SYNC.md.
+const music = createMusicController({
+    chrome,
+    emitLive: (event, data) => emitLive(event, data),
+    addLog: (text, level) => addLog(text, level),
+    message: (key, params) => getMessage(key, params),
+    roomInfo() {
+        if (!currentRoom) return null;
+        return {
+            roomId: currentRoom.roomId,
+            selfId: peerId,
+            hostId: hostPeerId,
+            controlMode,
+            controllers,
+            peers: (Array.isArray(currentRoom.peers) ? currentRoom.peers : []).map(peer => (
+                typeof peer === 'object' ? { peerId: peer.peerId, username: peer.username || null } : { peerId: peer, username: null }
+            )),
+            rttMs: currentPingMs || 0
+        };
+    }
+});
 
 function persistCanonicalMediaRecovery() {
     if (!storageInitialized) return;
@@ -1523,6 +1548,7 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
     else clearEpisodeSyncV2State({ reason: 'room_exit' });
     clearEpisodeLobbyState();
     currentRoom = null;
+    music.onRoomExit();
     clearCanonicalMediaRecovery();
     clearChatActivity();
     controlMode = CONTROL_MODES.EVERYONE;
@@ -2472,6 +2498,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
         addLog(`Ignored ${event} from non-controller ${data.senderId} (host-only)`, 'warn');
         return;
     }
+    if (music.handleServerEvent(event, data)) return;
     switch (event) {
         case EVENTS.ROOM_DATA: {
             if (typeof data.roomId !== 'string' || !data.roomId) {
@@ -2634,6 +2661,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
 
             await handleCanonicalRoomData(data, queuePolicy.hasPendingLocalIntent);
             await flushEventQueue(replaySettings);
+            music.onRoomData();
             break;
         }
         case EVENTS.CONTROL_MODE:
@@ -2653,6 +2681,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
             }
             addLog(`Control mode: ${controlMode}${amHost() ? ' (you are owner)' : (amController() ? ' (you are controller)' : '')}`, 'info');
             broadcastControlMode();
+            music.onPeersChanged();
             break;
         case EVENTS.ROOM_LIST:
             chrome.runtime.sendMessage({ type: 'ROOM_LIST', rooms: data.rooms }).catch(() => {});
@@ -2888,6 +2917,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                         _persistLastSeq();
 
                         currentRoom.peers.push(createPeerData(data));
+                        music.onPeerJoined();
                         if (storageInitialized) chrome.storage.session.set({ currentRoom });
                         chrome.runtime.sendMessage({ type: 'PEER_UPDATE', peers: peersWithUrls() }).catch(() => {});
                         sendChatActivity('joined', data.peerId, Date.now());
@@ -2910,6 +2940,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                     sendChatActivity('left', data.peerId, Date.now());
                     showNotification(departedDisplayName, 'left');
                     currentRoom.peers = currentRoom.peers.filter(p => (p.peerId || p) !== data.peerId);
+                    music.onPeersChanged();
                     peerUrls.delete(data.peerId);
                     updatePeerLinks();
                     if (storageInitialized) chrome.storage.session.set({ currentRoom });
@@ -4853,6 +4884,7 @@ if (chrome.permissions?.onAdded?.addListener) {
 
 if (chrome.tabs?.onRemoved?.addListener) {
     chrome.tabs.onRemoved.addListener((removedTabId) => {
+        music.onTabRemoved(removedTabId);
         ensureState().then(async () => {
             const tabId = normalizeTabId(removedTabId);
             if (tabId === null) return;
@@ -5056,6 +5088,7 @@ function leaveOldRoomIfSwitching(newRoomId) {
         cancelEpisodeSyncV2('room_switch');
         forceDisconnect();
         currentRoom = null;
+        music.onRoomExit();
         clearCanonicalMediaRecovery();
         clearChatActivity();
         controlMode = CONTROL_MODES.EVERYONE;
@@ -5157,6 +5190,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 async function handleAsyncMessage(message, sender, sendResponse) {
     if (!message) return;
     await ensureState();
+    if (music.handleMessage(message, sender, sendResponse)) return;
 
     const senderTabId = normalizeTabId(sender?.tab?.id);
     if (senderTabId !== null) rememberFrameId(senderTabId, sender?.frameId);
@@ -6326,7 +6360,8 @@ getSettings().then(settings => {
     if (connectIntent) connect();
 }).catch(() => connectIntent = false);
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    music.onTabUpdated(tabId, changeInfo, tab);
     ensureState().then(async () => {
         if (changeInfo.status === 'complete') await peerNavigator.complete(tabId);
         if (tabId !== normalizeTabId(currentTabId)) return;

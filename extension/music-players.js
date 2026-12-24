@@ -8,7 +8,11 @@
 //   getState()      -> { source, sourceId, positionMs, durationMs, playing, at }
 //   onEvent(cb)     -> unsubscribe; cb({ type: 'state' | 'ended', ...state })
 //   setAutoAdvance(allowed)  let the site start its own next track or not
+//   search(query)   -> { ok, tracks: [{ sourceId, title, artist, durationMs }] }
+//   nowPlaying()    -> { ok, track: { sourceId|null, title, artist, durationMs } }
 //   destroy()
+//
+// Apple Music also answers catalog(kind, id) for songs, albums and playlists.
 //
 // Apple Music is driven through the MusicKit instance the page ships with.
 // Spotify is driven through its media element and its own player buttons.
@@ -52,6 +56,26 @@
             if (env.now() - start >= timeoutMs) return null;
             await env.sleep(stepMs);
         }
+    }
+
+    function cleanText(value) {
+        return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+    }
+
+    function parseClock(text) {
+        const match = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(cleanText(text));
+        if (!match) return 0;
+        return ((Number(match[1] || 0) * 60 + Number(match[2])) * 60 + Number(match[3])) * 1000;
+    }
+
+    function trackOf(sourceId, title, artist, durationMs) {
+        const entry = {
+            sourceId: sourceId == null ? null : String(sourceId),
+            title: cleanText(title),
+            artist: cleanText(artist),
+            durationMs: Math.round(Number(durationMs) || 0)
+        };
+        return entry.title ? entry : null;
     }
 
     function createEmitter() {
@@ -188,6 +212,15 @@
             };
         }
 
+        // Catalog songs carry their ID directly; library songs point at it.
+        function appleSong(song) {
+            if (!song || (song.type && !/songs$/.test(song.type))) return null;
+            const attributes = song.attributes || {};
+            const catalogId = attributes.playParams?.catalogId || song.id;
+            if (!SOURCE_ID_RE.test(String(catalogId || ''))) return null;
+            return trackOf(catalogId, attributes.name, attributes.artistName, attributes.durationInMillis);
+        }
+
         function quietQueue(kit) {
             // One-track queue, no shuffle or repeat: the room queue decides what's next.
             try { kit.shuffleMode = 0; } catch (_e) { /* read-only in some builds */ }
@@ -254,6 +287,60 @@
             },
             getState,
             onEvent: cb => emitter.on(cb),
+            async search(query) {
+                const kit = instance();
+                const text = cleanText(query).slice(0, 200);
+                if (!text) return fail('invalid_query');
+                if (!kit || !kit.api || typeof kit.api.music !== 'function') return fail('player_unavailable');
+                try {
+                    const response = await kit.api.music('/v1/catalog/{{storefrontId}}/search', {
+                        term: text, types: 'songs', limit: 10
+                    });
+                    const songs = response?.data?.results?.songs?.data || [];
+                    return { ok: true, tracks: songs.map(appleSong).filter(Boolean) };
+                } catch (err) {
+                    return fail(`search_failed:${err && err.message ? err.message : 'unknown'}`);
+                }
+            },
+            nowPlaying() {
+                const kit = instance();
+                const item = currentItem(kit);
+                if (!item) return fail('nothing_playing');
+                const attributes = item.attributes || {};
+                const track = trackOf(
+                    attributes.playParams?.catalogId || item.id,
+                    attributes.name || item.title,
+                    attributes.artistName || item.artistName,
+                    attributes.durationInMillis || item.playbackDuration
+                );
+                return track ? { ok: true, track } : fail('nothing_playing');
+            },
+            async catalog(kind, id) {
+                const kit = instance();
+                if (!['song', 'album', 'playlist', 'library-playlist'].includes(kind)) return fail('invalid_kind');
+                if (!SOURCE_ID_RE.test(String(id || ''))) return fail('invalid_source_id');
+                if (!kit || !kit.api || typeof kit.api.music !== 'function') return fail('player_unavailable');
+                try {
+                    if (kind === 'song') {
+                        const response = await kit.api.music(`/v1/catalog/{{storefrontId}}/songs/${id}`);
+                        const track = appleSong(response?.data?.data?.[0]);
+                        return track ? { ok: true, tracks: [track] } : fail('not_found');
+                    }
+                    const base = kind === 'library-playlist'
+                        ? `/v1/me/library/playlists/${id}/tracks`
+                        : `/v1/catalog/{{storefrontId}}/${kind}s/${id}/tracks`;
+                    const tracks = [];
+                    for (let offset = 0; offset < 500; offset += 100) {
+                        const response = await kit.api.music(base, { limit: 100, offset });
+                        const items = response?.data?.data || [];
+                        tracks.push(...items.map(appleSong).filter(Boolean));
+                        if (items.length < 100 || !response?.data?.next) break;
+                    }
+                    return { ok: true, tracks };
+                } catch (err) {
+                    return fail(`catalog_failed:${err && err.message ? err.message : 'unknown'}`);
+                }
+            },
             setAutoAdvance(allowed) {
                 // The room relies on this, so report whether MusicKit took it.
                 const kit = instance();
@@ -277,7 +364,8 @@
         shuffle: '[data-testid="control-button-shuffle"]',
         repeat: '[data-testid="control-button-repeat"]',
         pageTitle: '[data-testid="entityTitle"]',
-        trackPagePlay: '[data-testid="action-bar-row"] [data-testid="play-button"]'
+        trackPagePlay: '[data-testid="action-bar-row"] [data-testid="play-button"]',
+        trackRow: '[data-testid="tracklist-row"]'
     };
 
     function spotifyTrackId(href) {
@@ -443,9 +531,70 @@
             env.win.dispatchEvent(new env.win.PopStateEvent('popstate', { state: {} }));
         }
 
+        function readSearchRows() {
+            const rows = Array.from(env.doc.querySelectorAll(SPOTIFY.trackRow));
+            const tracks = [];
+            for (const row of rows.slice(0, 10)) {
+                const link = row.querySelector('a[href*="/track/"]');
+                const sourceId = link ? spotifyTrackId(link.getAttribute('href')) : null;
+                if (!sourceId) continue;
+                const artists = Array.from(row.querySelectorAll('a[href*="/artist/"]')).map(a => cleanText(a.textContent));
+                let durationMs = 0;
+                for (const node of row.querySelectorAll('div, span')) {
+                    if (node.childElementCount === 0 && parseClock(node.textContent)) {
+                        durationMs = parseClock(node.textContent);
+                    }
+                }
+                const track = trackOf(sourceId, link.textContent, artists.filter(Boolean).join(', '), durationMs);
+                if (track) tracks.push(track);
+            }
+            return tracks;
+        }
+
         return {
             source: 'spotify',
             isReady: () => Boolean(env.doc.querySelector(SPOTIFY.playPause)),
+            async search(query) {
+                if (destroyed) return fail('destroyed');
+                const text = cleanText(query).slice(0, 200);
+                if (!text) return fail('invalid_query');
+                // Spotify has no search call a page can use, so read its own
+                // search results page. Routing there keeps playback going.
+                const firstHref = () => {
+                    const link = env.doc.querySelector(`${SPOTIFY.trackRow} a[href*="/track/"]`);
+                    return link ? link.getAttribute('href') : null;
+                };
+                const before = firstHref();
+                const path = `/search/${encodeURIComponent(text)}/tracks`;
+                const routedAt = env.now();
+                env.win.history.pushState({}, '', path);
+                env.win.dispatchEvent(new env.win.PopStateEvent('popstate', { state: {} }));
+                const ready = await waitFor(env, () => {
+                    const href = firstHref();
+                    if (!href) return null;
+                    // The old rows can linger for a moment after routing.
+                    return href !== before || env.now() - routedAt >= 1500 ? href : null;
+                }, 8000);
+                if (destroyed) return fail('destroyed');
+                if (!ready) return { ok: true, tracks: [] };
+                return { ok: true, tracks: readSearchRows() };
+            },
+            nowPlaying() {
+                const metadata = env.win.navigator && env.win.navigator.mediaSession
+                    && env.win.navigator.mediaSession.metadata;
+                if (!metadata || !metadata.title) return fail('nothing_playing');
+                const el = bind();
+                const durationMs = el && Number.isFinite(el.duration) ? el.duration * 1000 : 0;
+                let sourceId = nowPlayingId();
+                if (!sourceId) {
+                    // On the track's own page the heading names it.
+                    const pageId = spotifyTrackId(env.win.location.pathname);
+                    const heading = env.doc.querySelector(SPOTIFY.pageTitle);
+                    if (pageId && heading && cleanText(heading.textContent) === cleanText(metadata.title)) sourceId = pageId;
+                }
+                const track = trackOf(sourceId, metadata.title, metadata.artist, durationMs);
+                return track ? { ok: true, track } : fail('nothing_playing');
+            },
             async load(sourceId) {
                 if (destroyed) return fail('destroyed');
                 if (!/^[A-Za-z0-9]{1,64}$/.test(String(sourceId || ''))) return fail('invalid_source_id');
@@ -546,7 +695,7 @@
     // Commands: { [BRIDGE_TAG]: 'command', id, command, args }
     // Replies:  { [BRIDGE_TAG]: 'reply', id, result }
     // Events:   { [BRIDGE_TAG]: 'event', event }
-    const COMMANDS = new Set(['load', 'play', 'pause', 'seek', 'getState', 'setAutoAdvance']);
+    const COMMANDS = new Set(['load', 'play', 'pause', 'seek', 'getState', 'setAutoAdvance', 'search', 'nowPlaying', 'catalog']);
 
     function installMusicPlayerBridge(win, env = defaultEnv(win)) {
         if (win.__koalaMusicPlayerBridge) return win.__koalaMusicPlayerBridge;
@@ -564,7 +713,9 @@
             let result;
             try {
                 const args = Array.isArray(data.args) ? data.args : [];
-                result = await adapter[data.command](...args);
+                result = typeof adapter[data.command] === 'function'
+                    ? await adapter[data.command](...args)
+                    : fail('unsupported');
             } catch (err) {
                 result = fail(`error:${err && err.message ? err.message : 'unknown'}`);
             }

@@ -1510,6 +1510,38 @@ try {
     assert.equal(syncReply.revision, 3);
     assert.equal(syncReply.requestId, 'sync-1', 'sync snapshot parts echo the requestId');
 
+    // Playback state: the DJ drives it, a guest in a DJ room cannot pause,
+    // peer statuses relay to everyone with the sender stamped.
+    s(dj, 'music_playback', { kind: 'state', trackId: 't1', phase: 'playing', positionMs: 0 });
+    const djState = await w(dj, 'music_playback');
+    const guestState = await w(guest, 'music_playback');
+    assert.equal(djState.kind, 'state');
+    assert.equal(guestState.trackId, 't1');
+    assert.equal(guestState.senderId, 'dj');
+    s(guest, 'music_playback', { kind: 'state', trackId: 't1', phase: 'paused', positionMs: 0 });
+    assert.deepEqual(await w(guest, 'music_playback'), { kind: 'rejected', reason: 'not_controller' });
+    s(guest, 'music_playback', { kind: 'ready', trackId: 't1', status: 'ready' });
+    assert.deepEqual(await w(dj, 'music_playback'), { kind: 'ready', trackId: 't1', status: 'ready', senderId: 'guest' });
+    await w(guest, 'music_playback');
+    let oldGotPlayback = false;
+    try { await w(oldClient, 'music_playback', 300); oldGotPlayback = true; } catch { /* expected */ }
+    assert.equal(oldGotPlayback, false, 'clients without music-v1 never receive playback events');
+    const playbackLate = await c();
+    await j(playbackLate, musicRid, 'late2', null, musicCaps);
+    // w() drops other events it scans past, so read both from the buffer in order.
+    const lateEvents = [];
+    const musicCount = () => lateEvents.filter(([event]) => event.startsWith('music_')).length;
+    for (const start = Date.now(); musicCount() < 2 && Date.now() - start < 3000;) {
+        const raw = playbackLate._m.shift();
+        if (!raw) { await new Promise(r => setTimeout(r, 50)); continue; }
+        if (raw.startsWith('42')) lateEvents.push(JSON.parse(raw.substring(2)));
+    }
+    const lateMusic = lateEvents.filter(([event]) => event.startsWith('music_'));
+    assert.deepEqual(lateMusic.map(([event]) => event), ['music_queue', 'music_playback'], 'queue snapshot, then playback state');
+    const lateState = lateMusic[1][1];
+    assert.equal(lateState.trackId, 't1', 'a late joiner gets the playback state after the queue');
+    assert.equal(lateState.phase, 'playing');
+
     // Sole-peer session replacement (same peerId, e.g. reconnect / second tab)
     // must keep the room and its queue live, not detach it from the relay.
     const soloRid = 'music-solo-' + Date.now();
