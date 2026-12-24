@@ -1,6 +1,7 @@
 export const VITEST_COVERAGE_INCLUDE = Object.freeze([
     'server/chat.js',
     'server/media-state.js',
+    'server/music-playback.js',
     'server/music-queue.js',
     'server/ops.js',
     'server/rate-limiter.js',
@@ -17,6 +18,9 @@ export const VITEST_COVERAGE_INCLUDE = Object.freeze([
     'extension/episode-utils.js',
     'extension/host-access.js',
     'extension/media-frame-target.js',
+    'extension/music-links.js',
+    'extension/music-match.js',
+    'extension/music-sync.js',
     'extension/offline-media-intent.js',
     'extension/title-privacy.js',
     'extension/peer-links.js',
@@ -35,16 +39,19 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
         'extension/content.js',
         'extension/i18n.js',
         'extension/media-frame-monitor.js',
+        'extension/music-background.js',
         'extension/modules/tab-manager.js',
         'extension/page-api-seek-overrides.js',
         'extension/popup.js',
+        'extension/popup-music.js',
         'extension/theme-init.js',
         'shared/constants.js'
     ]),
     // Classic page scripts injected into the MAIN world; their unit tests load
     // them into a vm sandbox, which V8 coverage does not attribute to the file.
     'page-script unit tests (vm sandbox)': Object.freeze([
-        'extension/music-players.js'
+        'extension/music-players.js',
+        'extension/music-tab.js'
     ]),
     'relay integration': Object.freeze([
         'server/index.js'

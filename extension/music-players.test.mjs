@@ -254,6 +254,7 @@ function makeSpotify({ autoplayOnRoute = true } = {}) {
     const el = new env.win.HTMLMediaElement(369.674);
     el.mediaKeys = {};
     const canvas = new env.win.HTMLMediaElement(7.4);
+    canvas.loop = true;
     media.push(canvas);
     env.win.navigator = { mediaSession: { get metadata() {
         return state.nowPlaying ? { title: titles[state.nowPlaying] || state.nowPlaying } : null;
@@ -727,5 +728,88 @@ describe('installMusicPlayerBridge', () => {
         const m = loadModule();
         const env = makeEnv({ hostname: 'www.youtube.com' });
         expect(m.installMusicPlayerBridge(env.win, env)).toBe(null);
+    });
+});
+
+describe('track lookup helpers', () => {
+    function textNode(text) {
+        return { childElementCount: 0, textContent: text };
+    }
+
+    function spotifyRow(id, title, artists, clock) {
+        const link = { textContent: title, getAttribute: () => `/intl-de/track/${id}` };
+        const artistLinks = artists.map(name => ({ textContent: name }));
+        return {
+            querySelector: sel => (sel.includes('/track/') ? link : null),
+            querySelectorAll: sel => (sel.includes('/artist/') ? artistLinks : [textNode(title), textNode(clock)])
+        };
+    }
+
+    it('reads Spotify search rows after routing to the search page', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'open.spotify.com' });
+        let rows = [];
+        env.win.addEventListener('popstate', () => {
+            rows = [spotifyRow('id1', 'Midnight City', ['M83'], '4:03'), spotifyRow('id2', 'Kids', ['MGMT', 'X'], '5:02')];
+        });
+        env.doc.querySelector = sel => (sel.includes('tracklist-row') && rows.length
+            ? { getAttribute: () => `/track/${rows[0] ? 'id1' : ''}` }
+            : null);
+        env.doc.querySelectorAll = sel => (sel.includes('tracklist-row') ? rows : []);
+        const adapter = m.createSpotifyAdapter(env);
+        const result = await adapter.search('  Midnight   City M83 ');
+        expect(env.win.location.pathname).toBe('/search/Midnight%20City%20M83/tracks');
+        expect(result.ok).toBe(true);
+        expect(result.tracks).toEqual([
+            { sourceId: 'id1', title: 'Midnight City', artist: 'M83', durationMs: 243000 },
+            { sourceId: 'id2', title: 'Kids', artist: 'MGMT, X', durationMs: 302000 }
+        ]);
+        expect(await adapter.search('   ')).toEqual({ ok: false, reason: 'invalid_query' });
+    });
+
+    it('names the Spotify track playing now, with the bar duration before the DRM element is known', () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        s.state.nowPlaying = 'abc';
+        s.env.win.location.pathname = '/track/abc';
+        s.env.win.document.querySelector = sel => (sel === '[data-testid="playback-duration"]'
+            ? { textContent: '6:10' }
+            : sel === '[data-testid="entityTitle"]' ? { textContent: 'Get Lucky' } : null);
+        const adapter = m.createSpotifyAdapter(s.env);
+        expect(adapter.nowPlaying()).toEqual({
+            ok: true,
+            track: { sourceId: 'abc', title: 'Get Lucky', artist: '', durationMs: 370000 }
+        });
+        s.state.nowPlaying = null;
+        expect(adapter.nowPlaying()).toEqual({ ok: false, reason: 'nothing_playing' });
+    });
+
+    it('searches and reads the Apple Music catalog through MusicKit', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        const song = (id, name) => ({ id, type: 'songs', attributes: { name, artistName: 'M83', durationInMillis: 243000 } });
+        const requests = [];
+        kit.api = {
+            music: async (path, params) => {
+                requests.push([path, params]);
+                if (path.endsWith('/search')) return { data: { results: { songs: { data: [song('1', 'Midnight City'), { id: 'x', type: 'music-videos' }] } } } };
+                if (path.includes('/songs/')) return { data: { data: [song('2', 'Wait')] } };
+                return { data: { data: [song('3', 'Outro')], next: null } };
+            }
+        };
+        kit.queue = { items: [{ id: '9', attributes: { name: 'Reunion', artistName: 'M83', durationInMillis: 1000, playParams: { catalogId: '9' } } }], position: 0 };
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+
+        expect(await adapter.search('Midnight City')).toEqual({
+            ok: true, tracks: [{ sourceId: '1', title: 'Midnight City', artist: 'M83', durationMs: 243000 }]
+        });
+        expect(requests[0]).toEqual(['/v1/catalog/{{storefrontId}}/search', { term: 'Midnight City', types: 'songs', limit: 10 }]);
+        expect((await adapter.catalog('song', '2')).tracks[0].title).toBe('Wait');
+        expect((await adapter.catalog('playlist', 'pl.abc')).tracks).toHaveLength(1);
+        expect(requests.at(-1)[0]).toBe('/v1/catalog/{{storefrontId}}/playlists/pl.abc/tracks');
+        expect(await adapter.catalog('artist', '1')).toEqual({ ok: false, reason: 'invalid_kind' });
+        expect(adapter.nowPlaying()).toEqual({ ok: true, track: { sourceId: '9', title: 'Reunion', artist: 'M83', durationMs: 1000 } });
     });
 });

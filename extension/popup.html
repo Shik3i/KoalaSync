@@ -636,6 +636,33 @@
             transition: transform 0.15s ease-out !important;
         }
 
+        /* Music tab */
+        .music-empty { text-align: center; padding: 24px 10px; color: var(--text-muted); font-size: 12px; }
+        .music-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; min-width: 0; }
+        .music-row select, .music-row input { flex: 1; min-width: 0; margin: 0; }
+        .music-row > button { flex: 1; margin: 0; }
+        .music-row > button.music-small { flex: 0 0 auto; width: auto; padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+        .music-hint { font-size: 10px; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; }
+        .music-now-title { font-weight: 700; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .music-transport { margin: 8px 0 0; }
+        .music-settings { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; }
+        .music-check { display: flex; gap: 4px; align-items: center; margin: 0; font-size: 11px; }
+        .music-check input[type="checkbox"] { width: 14px; height: 14px; min-width: 14px; margin: 0; padding: 0; flex: 0 0 auto; }
+        .music-check span { white-space: nowrap; }
+        .music-check select { font-size: 11px; padding: 2px 4px; width: auto; margin: 0; }
+        .music-list { max-height: 220px; overflow-y: auto !important; padding: 4px; }
+        .music-list:empty::after { content: '—'; display: block; text-align: center; color: var(--text-muted); font-size: 11px; padding: 6px; }
+        .music-item { display: flex; gap: 4px; align-items: center; padding: 4px; border-radius: 6px; font-size: 11px; min-width: 0; }
+        .music-item.current { background: color-mix(in oklch, var(--warning), transparent 85%); }
+        .music-item-text { flex: 1; min-width: 0; }
+        .music-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .music-item-note { font-size: 10px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .music-item-note.warn { color: var(--warning); }
+        .music-item button { flex: 0 0 auto; width: auto; margin: 0; padding: 2px 6px; font-size: 11px; background: transparent; border: 1px solid var(--border-strong); border-radius: 4px; color: inherit; cursor: pointer; }
+        .music-alert { border-left: 4px solid var(--warning); font-size: 11px; }
+        .music-alert .music-row { margin: 6px 0 0; }
+        .music-queue-head label { flex: 1; margin: 0; }
+
         /* Info Cards */
         .info-card {
             background: var(--card);
@@ -1626,6 +1653,7 @@
     <div class="tabs" role="tablist" aria-label="KoalaSync sections">
         <button id="tab-room-button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-room" data-tab="tab-room" data-i18n="TAB_ROOM" data-i18n-title="TAB_ROOM_TOOLTIP" title="Room settings and connection">Room</button>
         <button id="tab-sync-button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-sync" tabindex="-1" data-tab="tab-sync" data-i18n="TAB_SYNC" data-i18n-title="TAB_SYNC_TOOLTIP" title="Video sync controls and remote actions">Sync</button>
+        <button id="tab-music-button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-music" tabindex="-1" data-tab="tab-music" data-i18n="TAB_MUSIC" data-i18n-title="TAB_MUSIC_TOOLTIP" title="Listen to music together">Music</button>
         <button id="tab-settings-button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-settings" tabindex="-1" data-tab="tab-settings" data-i18n="TAB_SETTINGS" data-i18n-title="TAB_SETTINGS_TOOLTIP" title="Extension preferences">Settings</button>
         <button id="tab-dev-button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-dev" tabindex="-1" data-tab="tab-dev" data-i18n="TAB_STATUS" data-i18n-title="TAB_STATUS_TOOLTIP" title="Advanced Diagnostics & Logs">Status</button>
         <button id="devToolsTabBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-devtools" tabindex="-1" data-tab="tab-devtools" style="display:none;">Dev</button>
@@ -1786,6 +1814,61 @@
         </div>
     </div>
     
+    <!-- Music Tab (Music Sync, see docs/MUSIC_SYNC.md) -->
+    <div id="tab-music" class="tab-content" role="tabpanel" aria-labelledby="tab-music-button" aria-hidden="true">
+        <div id="musicInactive" class="music-empty" data-i18n="MUSIC_JOIN_ROOM_FIRST">Join a room first to listen to music together.</div>
+        <div id="musicActive" style="display:none;">
+            <div class="form-group">
+                <label for="musicTabSelect" data-i18n="MUSIC_LABEL_PLAYER">Your music player</label>
+                <div class="music-row">
+                    <select id="musicTabSelect"></select>
+                    <button id="musicConnectBtn" class="secondary music-small" data-i18n="MUSIC_BTN_CONNECT">Use</button>
+                </div>
+                <div id="musicTabHint" class="music-hint"></div>
+            </div>
+            <div id="musicNowCard" class="info-card music-now">
+                <div id="musicNowTitle" class="music-now-title"></div>
+                <div id="musicNowMeta" class="music-hint"></div>
+                <div class="music-row music-transport">
+                    <button id="musicPlayBtn" class="primary" data-i18n="BTN_PLAY">Play</button>
+                    <button id="musicPauseBtn" class="primary" data-i18n="BTN_PAUSE">Pause</button>
+                    <button id="musicNextBtn" class="secondary" data-i18n="MUSIC_BTN_NEXT">Next</button>
+                </div>
+            </div>
+            <div id="musicSettings" class="music-settings">
+                <label class="music-check"><input type="checkbox" id="musicShuffle"> <span data-i18n="MUSIC_SHUFFLE">Shuffle</span></label>
+                <label class="music-check"><input type="checkbox" id="musicAutoDj"> <span data-i18n="MUSIC_AUTO_DJ">Auto-DJ</span></label>
+                <label class="music-check"><span data-i18n="MUSIC_WHEN_EMPTY">When the queue is empty:</span>
+                    <select id="musicWhenEmpty">
+                        <option value="stop" data-i18n="MUSIC_WHEN_EMPTY_STOP">stop</option>
+                        <option value="autoplay" data-i18n="MUSIC_WHEN_EMPTY_AUTOPLAY">DJ's autoplay</option>
+                    </select>
+                </label>
+            </div>
+            <div id="musicAlerts"></div>
+            <div class="form-group">
+                <label data-i18n="MUSIC_LABEL_ADD">Add music</label>
+                <div class="music-row">
+                    <button id="musicAddCurrentBtn" class="secondary music-small" data-i18n="MUSIC_BTN_ADD_CURRENT">Current song</button>
+                    <button id="musicAddPageBtn" class="secondary music-small" data-i18n="MUSIC_BTN_ADD_PAGE">Open album or playlist</button>
+                </div>
+                <div class="music-row">
+                    <input id="musicLinkInput" type="url" data-i18n-placeholder="MUSIC_LINK_PLACEHOLDER" placeholder="Spotify or Apple Music link">
+                    <button id="musicAddLinkBtn" class="secondary music-small" data-i18n="MUSIC_BTN_ADD">Add</button>
+                </div>
+            </div>
+            <div id="musicSuggestionsWrap" style="display:none;">
+                <label data-i18n="MUSIC_LABEL_SUGGESTIONS">Suggestions</label>
+                <div id="musicSuggestions" class="info-card music-list"></div>
+            </div>
+            <div class="music-row music-queue-head">
+                <label data-i18n="MUSIC_LABEL_QUEUE">Queue</label>
+                <button id="musicClearBtn" class="secondary music-small" data-i18n="MUSIC_BTN_CLEAR">Clear</button>
+            </div>
+            <div id="musicQueue" class="info-card music-list"></div>
+        </div>
+    </div>
+
     <!-- Settings Tab -->
     <div id="tab-settings" class="tab-content" role="tabpanel" aria-labelledby="tab-settings-button" aria-hidden="true">
         <details class="form-group" name="settings-accordion" open>
@@ -2090,6 +2173,7 @@
     </main>
 
     <script src="popup.js" type="module"></script>
+    <script src="popup-music.js" type="module"></script>
 
     <!-- Onboarding Overlay -->
     <div id="onboarding-overlay" style="display:none; position:fixed; inset:0; background:transparent; z-index:1000; pointer-events:auto;">

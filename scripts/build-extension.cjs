@@ -195,7 +195,7 @@ function copyExtensionFiles(targetDir, browserName) {
 
         fs.writeFileSync(destPath, content);
         console.log(`✓ Injected uninstall URL constants for ${browserName} into background.js`);
-      } else if (item === 'canonical-media-state.js' || item === 'offline-media-intent.js') {
+      } else if (item === 'canonical-media-state.js' || item === 'offline-media-intent.js' || item === 'music-background.js') {
         let content = fs.readFileSync(srcPath, 'utf8');
         const sourceImport = "from '../shared/constants.js'";
         if (!content.includes(sourceImport)) {

@@ -1,11 +1,11 @@
-# Music Sync (planned)
+# Music Sync
 
-> Status: work package 1 (relay queue) is implemented; see `music_queue` in
-> [PROTOCOL.md](PROTOCOL.md). Work package 2 (player adapters) is implemented
-> in `extension/music-players.js` but not wired into the extension yet.
-> Everything else is planned.
+> Status: work packages 0 to 7 are implemented. The relay side is `music_queue`
+> and `music_playback` in [PROTOCOL.md](PROTOCOL.md); the extension side is the
+> popup's **Music** tab. Still open from package 8: a packed two-peer E2E test
+> and an entry in `TESTED_SERVICES.md` after a real session on both services.
 
-Music Sync is a planned mode of the KoalaSync extension that lets a room listen
+Music Sync is a mode of the KoalaSync extension that lets a room listen
 to one shared queue across different music services. The first target is
 **Apple Music** (`music.apple.com`) and **Spotify** (`open.spotify.com`) web
 players on desktop browsers. Every listener plays music through their own
@@ -52,6 +52,31 @@ When a peer with a new service joins, their extension checks the existing
 queue. Known limits: live and remastered versions can be mismatched, and the
 services can change their search pages. A link service such as song.link could
 later be used as a second opinion for `uncertain` results.
+
+### How matching is implemented
+
+Matching needs no API key and no link service. `extension/music-match.js` turns
+a track into a search query (core title without feat./remaster notes, first
+artist), and the listener's own tab searches its web player:
+
+- **Apple Music:** the page's MusicKit catalog search (`mk.api.music`).
+- **Spotify:** the tab routes to `open.spotify.com/search/<query>/tracks` and
+  reads the result rows (title, artists, duration, track link). This changes
+  the page shown in the Spotify tab for a moment; it does not touch playback.
+
+`scoreCandidates` returns `found` (same core title, matching artist, duration
+within 2 s), `uncertain` (close title, matching artist, duration within 10 s)
+or `missing`. A track from the listener's own service counts as `found`.
+Results are sent to the room as `music_playback` `matches` reports, so every
+popup can show who is missing which track, and the person who added it gets a
+notification and a Remove/Keep prompt right away.
+
+Whole lists come in without scrolling the player: Spotify links and the open
+Spotify page are read from the public embed page
+(`open.spotify.com/embed/{track|album|playlist}/<id>`), whose `__NEXT_DATA__`
+JSON lists the tracks with title, artists and duration. Apple Music links and
+pages are read through the tab's MusicKit catalog (song, album, playlist and
+library playlist, up to 500 tracks).
 
 ## Web player findings (December 2026)
 
@@ -112,28 +137,50 @@ Consequences for the plan:
    loading a track takes about 1 s on Spotify (about 2 s while another track
    plays, which is paused first) and about 0.3 s on Apple Music, and the end of
    a track is reported once on both.
-3. **Track matching.** Per-peer search and scoring, the three states, the
+3. **Track matching (done).** Per-peer search and scoring, the three states, the
    immediate prompt for the person who added the track, and re-checks when a
    peer joins.
-4. **Adding tracks.** "Add current track" on a track page, paste a link, and add
-   a whole playlist by reading the playlist page (including scrolling through
-   lazily loaded rows). Batches of 8 go out at most 2 per second, so they stay
+4. **Adding tracks (done).** "Add current track", paste a link, and add the
+   album or playlist open in the music tab (read from the Spotify embed page or
+   the Apple Music catalog, see "How matching is implemented"). Batches of 8 go out at most 2 per second, so they stay
    inside the relay's event budget.
-5. **Staying in sync.** The DJ's player (the host's in equal rooms) is the
+5. **Staying in sync (done).** The DJ's player (the host's in equal rooms) is the
    clock. If that player skips the current track, the first participating peer
    is the clock for that track. The clock reports position with timestamps;
    others seek when they drift more than ~250 ms. On a track change everyone
    waits until all participating peers (those not skipping the track) have
    loaded it and then starts together, as Episode Sync does today.
-6. **Popup UI.** Queue with per-track matching state, the DJ's suggestion inbox,
+6. **Popup UI (done).** Queue with per-track matching state, the DJ's suggestion inbox,
    missing-track prompts, and room settings (order, shuffle, Auto-DJ,
    empty-queue behaviour).
-7. **Auto-DJ and empty queue.** Auto-DJ picks from the tracks added to the room.
+7. **Auto-DJ and empty queue (done).** Auto-DJ picks from the tracks added to the room.
    When the queue runs out, music stops, or, as a room setting, the DJ's web
    player autoplay recommendations continue and the other peers match them.
-8. **Docs and tests.** Update `PROTOCOL.md`, `TESTED_SERVICES.md` and the
-   roadmap, and add a two-peer E2E test against the local relay (already a
-   backlog item).
+8. **Docs and tests (partly done).** `PROTOCOL.md` and the roadmap are
+   updated; relay, matching and sync logic have unit and WebSocket tests,
+   including a simulated room with several players. Open: `TESTED_SERVICES.md`
+   after a real session, and a packed two-peer E2E test against the local relay
+   (already a backlog item).
+
+### How a session runs
+
+`extension/music-sync.js` holds the logic and is driven by
+`extension/music-background.js` in the service worker:
+
+1. Each listener picks a `music.apple.com` or `open.spotify.com` tab in the
+   Music tab. The background injects the player bridge
+   (`music-players.js`, page world) and a small relay (`music-tab.js`).
+2. The **leader** (the host) starts a track with `state` `loading`. Every
+   listener loads it in their own player, paused, and answers `ready` (or
+   `skip` when it is missing for them). When all are ready, or after 10 s, the
+   leader sends `state` `playing` at 0 s and everyone starts.
+3. The **clock** (the host if they play the track, else the first listener
+   that does) sends `tick` every 4 s. Others seek when they are more than 350 ms
+   off, at most every 6 s. At the end of a track the clock reports `ended` and
+   the leader picks the next one: in order, shuffle, Auto-DJ (never one of the
+   last 3), or at the end of the queue stop or follow the DJ's autoplay.
+4. A guest's pause or play in their own web player is undone in DJ rooms and
+   becomes a room command in equal rooms.
 
 ## Later
 

@@ -63,6 +63,7 @@ export const EVENTS = {
 
     // Music Sync (capability music-v1)
     MUSIC_QUEUE: "music_queue", // Client -> Server: queue op; Server -> Client: change, snapshot part or rejection
+    MUSIC_PLAYBACK: "music_playback", // Client -> Server: room playback state, clock tick or peer status; Server -> Client: relayed with senderId
 
     // Ping / Latency
     PING: "ping",  // { t: timestamp, target?: peerId } — empty target = server echo
@@ -108,6 +109,8 @@ export const MUSIC_QUEUE_MAX_SUGGESTIONS = 100;
 export const MUSIC_QUEUE_MAX_TRACKS_PER_ADD = 8;
 export const MUSIC_QUEUE_SNAPSHOT_CHUNK = 25;
 export const MUSIC_QUEUE_MAX_IDS_PER_OP = 50;
+export const MUSIC_PLAYBACK_MAX_MATCHES = 50; // track statuses per peer 'matches' message
+export const MUSIC_WHEN_EMPTY = ['stop', 'autoplay'];
 
 // Relay and extension media-time validation must use the same upper bound.
 export const MAX_MEDIA_TIME = 86400;
