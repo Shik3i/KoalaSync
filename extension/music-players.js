@@ -130,7 +130,10 @@
                 for (const el of env.doc.querySelectorAll('video, audio')) {
                     if (!candidates.includes(el)) candidates.push(el);
                 }
-                const usable = candidates.filter(el => Number.isFinite(el.duration) && el.duration > 0);
+                // Looping clips without DRM are decoration (Spotify's Canvas
+                // videos), never the track itself.
+                const usable = candidates.filter(el => Number.isFinite(el.duration) && el.duration > 0
+                    && !(el.loop && !el.mediaKeys));
                 return usable.find(el => el.mediaKeys && !el.paused)
                     || usable.find(el => el.mediaKeys)
                     || usable.sort((a, b) => b.duration - a.duration)[0]
@@ -365,7 +368,8 @@
         repeat: '[data-testid="control-button-repeat"]',
         pageTitle: '[data-testid="entityTitle"]',
         trackPagePlay: '[data-testid="action-bar-row"] [data-testid="play-button"]',
-        trackRow: '[data-testid="tracklist-row"]'
+        trackRow: '[data-testid="tracklist-row"]',
+        duration: '[data-testid="playback-duration"]'
     };
 
     function spotifyTrackId(href) {
@@ -584,7 +588,12 @@
                     && env.win.navigator.mediaSession.metadata;
                 if (!metadata || !metadata.title) return fail('nothing_playing');
                 const el = bind();
-                const durationMs = el && Number.isFinite(el.duration) ? el.duration * 1000 : 0;
+                // Before the DRM element has played once it is not known yet;
+                // the player bar's duration label is right in that case.
+                const durationMs = el && el.mediaKeys && Number.isFinite(el.duration)
+                    ? el.duration * 1000
+                    : parseClock(env.doc.querySelector(SPOTIFY.duration)?.textContent)
+                        || (el && Number.isFinite(el.duration) ? el.duration * 1000 : 0);
                 let sourceId = nowPlayingId();
                 if (!sourceId) {
                     // On the track's own page the heading names it.
