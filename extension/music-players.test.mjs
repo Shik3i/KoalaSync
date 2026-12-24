@@ -167,6 +167,33 @@ describe('Apple Music adapter', () => {
         expect(adapter.getState().sourceId).toBe('1');
     });
 
+    it('reports the old track once when an ended listener loads the next one', async () => {
+        const m = loadModule();
+        const env = makeEnv({ hostname: 'music.apple.com' });
+        const kit = makeMusicKit();
+        env.win.MusicKit = { getInstance: () => kit };
+        const adapter = m.createAppleMusicAdapter(env);
+        await adapter.load('1');
+        await adapter.play();
+        const events = [];
+        const loads = [];
+        adapter.onEvent(e => {
+            events.push([e.type, e.sourceId]);
+            if (e.type === 'ended') loads.push(adapter.load('2'));
+        });
+        const item = kit.nowPlayingItem;
+        kit.nowPlayingItem = null;
+        kit.dispatch('playbackStateDidChange', { state: 5, nowPlayingItem: item });
+        kit.dispatch('playbackStateDidChange', { state: 10 });
+        await Promise.all(loads);
+        expect(events.filter(e => e[0] === 'ended')).toEqual([['ended', '1']]);
+        // Loading and playing the same track again is a new cycle.
+        await adapter.play();
+        kit.nowPlayingItem = null;
+        kit.dispatch('playbackStateDidChange', { state: 5, nowPlayingItem: { id: '2' } });
+        expect(events.filter(e => e[0] === 'ended')).toEqual([['ended', '1'], ['ended', '2']]);
+    });
+
     it('fails the load when the position cannot be reset to 0', async () => {
         const m = loadModule();
         const env = makeEnv({ hostname: 'music.apple.com' });
@@ -437,6 +464,82 @@ describe('Spotify adapter', () => {
         // Our own command releases the hold.
         expect(await adapter.play()).toEqual({ ok: true });
         expect(s.el.paused).toBe(false);
+    });
+
+    it('keeps the autoplay hold through a pause and arms it when auto-advance is turned off late', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        await adapter.play();
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        expect(await adapter.pause()).toEqual({ ok: true });
+        s.el.ended = false;
+        s.el.play();
+        expect(s.el.paused).toBe(true);
+
+        const late = makeSpotify();
+        const second = m.createSpotifyAdapter(late.env);
+        await second.load('abc');
+        second.setAutoAdvance(true);
+        await second.play();
+        late.el.ended = true;
+        late.el.paused = true;
+        late.el.dispatch('ended');
+        second.setAutoAdvance(false);
+        late.el.ended = false;
+        late.el.play();
+        expect(late.el.paused).toBe(true);
+    });
+
+    it('does not wait on a native play that never settles, and cancels it', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        s.playPause.click = () => {};
+        const nativePlay = s.el.play;
+        s.el.play = () => new Promise(() => {});
+        expect(await adapter.play()).toEqual({ ok: false, reason: 'play_timeout' });
+        expect(s.el.paused).toBe(true);
+        s.el.play = nativePlay;
+    });
+
+    it('reloads a same-titled track that is playing on another element', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        const popstates = [];
+        s.env.win.addEventListener('popstate', e => popstates.push(e));
+        // The user starts another recording of "Get Lucky" by hand.
+        const other = new s.env.win.HTMLMediaElement(250);
+        other.mediaKeys = {};
+        s.ctl.el = other;
+        s.env.win.location.pathname = '/album/x';
+        other.play();
+        const routed = adapter.load('abc');
+        expect(await routed).toEqual({ ok: true });
+        expect(popstates).toHaveLength(1);
+    });
+
+    it('keeps the identity of a track loaded from an ended listener', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        await adapter.play();
+        let reload = null;
+        adapter.setAutoAdvance(true);
+        adapter.onEvent(e => { if (e.type === 'ended' && !reload) reload = adapter.load('abc'); });
+        s.el.ended = true;
+        s.el.paused = true;
+        s.el.dispatch('ended');
+        s.el.ended = false;
+        expect(await reload).toEqual({ ok: true });
+        expect(adapter.getState().sourceId).toBe('abc');
     });
 
     it('keeps the player listeners when the canvas video fails to play', async () => {
