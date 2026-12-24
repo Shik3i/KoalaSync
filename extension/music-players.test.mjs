@@ -43,7 +43,10 @@ function makeEnv({ hostname, selectors = {}, media = [] }) {
     win.location = { hostname, pathname: '/', origin: `https://${hostname}` };
     // A fresh class per page, as each page has its own prototype to wrap.
     win.HTMLMediaElement = class PageMedia extends FakeMedia {};
-    win.history = { pushState: (_s, _t, url) => { win.location.pathname = url; } };
+    win.history = {
+        pushState: (_s, _t, url) => { win.location.pathname = url; },
+        replaceState: (_s, _t, url) => { win.location.pathname = url; }
+    };
     win.PopStateEvent = class { constructor(type) { this.type = type; } };
     win.dispatchEvent = event => win.dispatch(event.type, event);
     win.postMessage = message => { win.posted.push(message); };

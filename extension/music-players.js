@@ -575,7 +575,8 @@
             const path = `/track/${sourceId}`;
             if (env.win.location.pathname === path) return;
             // Spotify is a single-page app: route in place so this script survives.
-            env.win.history.pushState({}, '', path);
+            // replaceState keeps the user's Back history free of handled tracks.
+            env.win.history.replaceState({}, '', path);
             env.win.dispatchEvent(new env.win.PopStateEvent('popstate', { state: {} }));
         }
 
@@ -615,7 +616,8 @@
                 const before = firstHref();
                 const path = `/search/${encodeURIComponent(text)}/tracks`;
                 const routedAt = env.now();
-                env.win.history.pushState({}, '', path);
+                // replaceState: matching a playlist must not pile up Back entries.
+                env.win.history.replaceState({}, '', path);
                 env.win.dispatchEvent(new env.win.PopStateEvent('popstate', { state: {} }));
                 const ready = await waitFor(env, () => {
                     const href = firstHref();
