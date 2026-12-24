@@ -231,6 +231,64 @@ Messages are limited to 10 per socket per 10 seconds in addition to the global e
 budget. There are no typing, read-receipt, history, or chat-specific peer-management
 events.
 
+## Music Sync queue (`music-v1`)
+
+Relays advertise `"music-v1"`. Clients announce it in `join_room.clientCapabilities`;
+the relay accepts and sends `music_queue` only for sockets that did. The queue
+belongs to the room, lives in relay memory only and disappears with the room.
+Background and plan: [MUSIC_SYNC.md](MUSIC_SYNC.md).
+
+### `music_queue` (client -> relay)
+
+Every operation may carry an optional `requestId` (string, max 32), which the relay
+echoes only to the sender.
+
+| `op` | Fields | Who |
+|---|---|---|
+| `add` | `tracks`: 1-8 tracks | Anyone. In `host-only` rooms a non-controller's add becomes a suggestion. |
+| `approve` | `ids` (max 50) | Controllers. Moves suggestions to the end of the queue. |
+| `remove` | `ids` (max 50) | Controllers; anyone may remove their own suggestions. |
+| `move` | `id`, `toIndex` | Controllers (everyone in `everyone` rooms). |
+| `clear` | none | Controllers. |
+| `sync` | none | Anyone. The relay answers with a snapshot. |
+
+A track is `{ source: "spotify" | "apple", sourceId, title, artist, durationMs }`.
+`sourceId` matches `[A-Za-z0-9._:-]{1,64}`, `title` and `artist` are trimmed and
+clamped to 100 characters, and `durationMs` is a positive integer. The relay drops
+any other field and rejects the whole `add` if one track is invalid. Because
+incoming messages are capped at 4 KB, clients add playlists in batches that stay
+under that size. Each `music_queue` message counts toward the per-socket event
+budget (50 events per 10 s, shared with heartbeats and playback events), and a
+socket over that budget is disconnected. Clients therefore pace batches, at most
+2 per second, so a full 500-track playlist takes about 32 s. The queue holds at
+most 500 tracks and 100 suggestions.
+
+### `music_queue` (relay -> client)
+
+Applied changes go to every music-capable peer, including the sender, with a
+relay-owned `revision` that grows by one per change and the stamped `senderId`:
+
+- `{ kind: "added" | "suggested", revision, tracks: [{ id, ...track, addedBy }] }`
+- `{ kind: "approved" | "removed", revision, ids }`
+- `{ kind: "moved", revision, id, toIndex }`
+- `{ kind: "cleared", revision }`
+
+Track IDs (`t1`, `t2`, ...) are assigned by the relay. A client that sees a revision
+gap sends `{ op: "sync" }`.
+
+Snapshots arrive after `room_data` when a music-capable peer joins a room that has
+a queue, and in answer to `sync`, whose `requestId` every part echoes. They come
+in parts of up to 25 entries:
+
+```json
+{ "kind": "snapshot", "revision": 3, "part": 0, "parts": 1, "tracks": [], "suggestions": [] }
+```
+
+A rejected operation is answered only to the sender:
+`{ kind: "rejected", reason, requestId }` with `reason` one of `invalid_op`,
+`invalid_tracks`, `too_many_tracks`, `too_many_ids`, `queue_full`, `not_controller`,
+`unknown_ids`, `invalid_index` or `no_change`.
+
 ## Room Leave
 
 ### `leave_room` (client -> server)
@@ -532,6 +590,7 @@ If sender and target are still in the same room, the relay emits:
 - `chat-v1`
 - `media-state-v1`
 - `episode-sync-v2`
+- `music-v1`
 
 Clients should treat a missing or unknown capabilities list as unsupported.
 

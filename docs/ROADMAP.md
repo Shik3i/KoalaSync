@@ -22,13 +22,7 @@
 
 | Feature | Priority | Area |
 |---|---|---|
-| *(none yet)* | | |
-
----
-
-## 📋 Planned
-
-*Prioritized for upcoming phases.*
+| Music Sync across Apple Music and Spotify | P2 | New Mode / Music |
 
 ### Music Sync across Apple Music and Spotify
 
@@ -36,7 +30,13 @@
 - **Category:** New Mode / Music
 - **Background:** Friends on different music services (Apple Music on macOS, Spotify on Windows) want to listen to one shared queue together. No existing product syncs playback across services.
 - **Plan:** A music mode of the extension that drives the `music.apple.com` and `open.spotify.com` web players, with a shared room queue on the relay (capability `music-v1`), per-peer track matching by title, artist and duration, and equal or DJ rooms derived from Host Control. Full plan and work packages: [MUSIC_SYNC.md](MUSIC_SYNC.md).
-- **Status:** Planned. Starts with a feasibility spike on both web players.
+- **Status:** In progress. Feasibility checked on both web players; relay queue (`music-v1`) implemented.
+
+---
+
+## 📋 Planned
+
+*Prioritized for upcoming phases.*
 
 ### Invite link with target URL for auto-redirect
 

@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { EVENTS, ERROR_CODES, OFFICIAL_SERVER_TOKEN, PROTOCOL_VERSION, CONTROL_MODES, CAPABILITIES, FORCE_SYNC_TARGET_DELAY_WARNING, MAX_MEDIA_TIME, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT } from '../shared/constants.js';
 import { createChatEnvelope } from './chat.js';
+import { applyMusicQueueOp, musicQueueSnapshotParts } from './music-queue.js';
 import {
     commitForceSyncMediaState,
     snapshotMediaState,
@@ -210,7 +211,8 @@ const SERVER_CAPABILITIES = [
     CAPABILITIES.CHAT,
     CAPABILITIES.CHAT_V1,
     CAPABILITIES.MEDIA_STATE_V1,
-    CAPABILITIES.EPISODE_SYNC_V2
+    CAPABILITIES.EPISODE_SYNC_V2,
+    CAPABILITIES.MUSIC_V1
 ];
 
 function normalizeClientCapabilities(value) {
@@ -220,7 +222,8 @@ function normalizeClientCapabilities(value) {
         .map(capability => capability.substring(0, 32))
         .filter(capability => capability === CAPABILITIES.CHAT_V1
             || capability === CAPABILITIES.MEDIA_STATE_V1
-            || capability === CAPABILITIES.EPISODE_SYNC_V2)
+            || capability === CAPABILITIES.EPISODE_SYNC_V2
+            || capability === CAPABILITIES.MUSIC_V1)
     )];
 }
 
@@ -232,6 +235,17 @@ function clientSupportsChat(socket) {
 function clientSupportsMediaState(socket) {
     return Array.isArray(socket?.data?.clientCapabilities)
         && socket.data.clientCapabilities.includes(CAPABILITIES.MEDIA_STATE_V1);
+}
+
+function clientSupportsMusic(socket) {
+    return Array.isArray(socket?.data?.clientCapabilities)
+        && socket.data.clientCapabilities.includes(CAPABILITIES.MUSIC_V1);
+}
+
+function emitMusicQueueSnapshot(socket, room, requestId = undefined) {
+    for (const part of musicQueueSnapshotParts(room.musicQueue)) {
+        socket.emit(EVENTS.MUSIC_QUEUE, requestId === undefined ? part : { ...part, requestId });
+    }
 }
 
 function clientSupportsEpisodeSyncV2(socket) {
@@ -384,8 +398,10 @@ function log(type, message, details = '') {
  * @param {string}  reason     - Log label ('disconnect', 'leave', 'reaper', 'dedupe', 'room-switch').
  * @param {object}  options
  * @param {boolean} options.notifyRemainingPeers - Whether to emit room-state updates after removal.
+ * @param {boolean} options.keepEmptyRoom - Keep the room registered even if it is now empty
+ *        (dedupe: the replacement socket is attached right after, in the same tick).
  */
-function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = true } = {}) {
+function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = true, keepEmptyRoom = false } = {}) {
     const room = rooms.get(roomId);
     if (!room) return;
 
@@ -476,7 +492,7 @@ function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = t
     }
 
     // 4. Delete empty room
-    if (room.peers.size === 0) {
+    if (room.peers.size === 0 && !keepEmptyRoom) {
         clearEpisodeSyncV2Timer(room.episodeSyncV2);
         rooms.delete(roomId);
         log('ROOM', `Deleted empty room after ${reason}: ${roomId.substring(0, 3)}***`);
@@ -589,6 +605,9 @@ io.on('connection', (socket) => {
                             : null,
                         capabilities: SERVER_CAPABILITIES
                     });
+                    if (existingRoom.musicQueue && clientSupportsMusic(socket)) {
+                        emitMusicQueueSnapshot(socket, existingRoom);
+                    }
                 }
                 return;
             }
@@ -724,6 +743,12 @@ io.on('connection', (socket) => {
                     const currentMapping = room.peerData.get(sid);
                     if (!currentMapping || currentMapping.peerId !== peerId) continue;
                     
+                    // Remove first, keeping the room registered: the replacement
+                    // is attached synchronously below. disconnect(true) fires the
+                    // old socket's 'disconnect' handler synchronously, which would
+                    // otherwise delete a sole-peer room (and its music queue) and
+                    // leave the replacement attached to a detached room object.
+                    removePeerFromRoom(sid, roomId, 'dedupe', { keepEmptyRoom: true });
                     const oldSocket = io.sockets.sockets.get(sid);
                     if (oldSocket) {
                         oldSocket.emit(EVENTS.ERROR, { message: 'Deduplication: Another session with this ID joined. Disconnecting...' });
@@ -731,7 +756,6 @@ io.on('connection', (socket) => {
                         oldSocket.disconnect(true);
                         log('DEDUPE', `Kicked old session for peer ${peerId}`);
                     }
-                    removePeerFromRoom(sid, roomId, 'dedupe');
                 }
             }
 
@@ -765,6 +789,9 @@ io.on('connection', (socket) => {
                     : null,
                 capabilities: SERVER_CAPABILITIES
             });
+            if (room.musicQueue && clientSupportsMusic(socket)) {
+                emitMusicQueueSnapshot(socket, room);
+            }
             log('ROOM', `Peer ${peerId} joined: ${roomId.substring(0, 3)}***`);
             } finally {
                 peerJoinLocks.delete(peerId);
@@ -1475,6 +1502,46 @@ io.on('connection', (socket) => {
             }
         } catch (err) {
             log('ERROR', `CHAT_MESSAGE handler error: ${err.message}`);
+        }
+    });
+
+    socket.on(EVENTS.MUSIC_QUEUE, (data) => {
+        try {
+            if (!checkEventRate(socket.id)) {
+                log('SECURITY', `Event rate limit exceeded for socket (MUSIC_QUEUE): ${socket.id}`);
+                socket.disconnect(true);
+                return;
+            }
+            if (!data || typeof data !== 'object' || !clientSupportsMusic(socket)) return;
+            const mapping = socketToRoom.get(socket.id);
+            const room = mapping ? rooms.get(mapping.roomId) : null;
+            // Bind to live membership of this exact room instance, not just its name.
+            if (!mapping || !room || !room.peers.has(socket.id)) return;
+            const now = Date.now();
+            room.lastActivity = now;
+            // Queue traffic counts as presence, like heartbeats do.
+            const senderPeer = room.peerData.get(socket.id);
+            if (senderPeer) senderPeer.lastSeen = now;
+            const requestId = typeof data.requestId === 'string' ? data.requestId.substring(0, 32) : undefined;
+
+            if (data.op === 'sync') {
+                emitMusicQueueSnapshot(socket, room, requestId);
+                return;
+            }
+
+            const result = applyMusicQueueOp(room, data, mapping.peerId);
+            if (!result.ok) {
+                socket.emit(EVENTS.MUSIC_QUEUE, { kind: 'rejected', reason: result.reason, requestId });
+                return;
+            }
+            const change = { ...result.change, senderId: mapping.peerId };
+            for (const socketId of room.peers) {
+                const recipient = io.sockets.sockets.get(socketId);
+                if (!clientSupportsMusic(recipient)) continue;
+                recipient.emit(EVENTS.MUSIC_QUEUE, socketId === socket.id ? { ...change, requestId } : change);
+            }
+        } catch (err) {
+            log('ERROR', `MUSIC_QUEUE handler error: ${err.message}`);
         }
     });
 
