@@ -149,7 +149,7 @@
         const emitter = createEmitter();
         const media = createMediaTracker(env);
         let mk = null;
-        let endedFor;
+        let endedCycle = false;
         let destroyed = false;
         let detach = () => {};
         // What the room asked for; load() re-applies it after quieting the queue.
@@ -180,12 +180,17 @@
                     // 'ended' (5) and then 'completed' (10) both arrive; report once.
                     const item = event && event.nowPlayingItem;
                     const sourceId = item && item.id != null ? String(item.id) : snapshot.sourceId;
-                    if (endedFor !== sourceId) {
-                        endedFor = sourceId;
+                    // One report per playback cycle: the second terminal state
+                    // may already see the next queue if a listener loaded it.
+                    if (!endedCycle) {
+                        endedCycle = true;
                         emitter.emit({ type: 'ended', ...snapshot, sourceId, playing: false });
                     }
                     return;
                 }
+                // A new cycle starts only when something plays; a load started
+                // from an 'ended' listener must not re-arm the old one.
+                if (state === MK_PLAYING) endedCycle = false;
                 emitter.emit({ type: 'state', ...snapshot });
             };
             if (typeof mk.addEventListener === 'function') {
@@ -242,7 +247,6 @@
                 const kit = instance();
                 if (!kit || typeof kit.setQueue !== 'function') return fail('player_unavailable');
                 try {
-                    endedFor = undefined;
                     quietQueue(kit);
                     await kit.setQueue({ song: String(sourceId), startPlaying: false });
                     if (destroyed) return fail('destroyed');
@@ -411,6 +415,12 @@
             return loaded && playingTitle() === loaded.title ? loaded.id : null;
         }
 
+        /** Like nowPlayingId, but also needs the very element that was loaded. */
+        function verifiedLoadedId() {
+            const id = nowPlayingId();
+            return id && loaded.el && loaded.el === media.current() ? id : null;
+        }
+
         function getState() {
             const el = bind();
             return {
@@ -455,13 +465,14 @@
                 if (!isPlayer(el)) return;
                 const snapshot = getState();
                 if (!allowAutoAdvance) holdAfterEnd = true;
+                // The title alone cannot tell the next recording from this one,
+                // so the loaded identity ends with its track. Clear it before
+                // listeners run, so a load they start keeps its own identity.
+                loaded = null;
                 if (endedFor !== snapshot.sourceId) {
                     endedFor = snapshot.sourceId;
                     emitter.emit({ type: 'ended', ...snapshot, playing: false });
                 }
-                // The title alone cannot tell the next recording from this one,
-                // so the loaded identity ends with its track.
-                loaded = null;
             };
             el.addEventListener('play', onState);
             el.addEventListener('playing', onState);
@@ -501,7 +512,8 @@
 
         async function setPlaying(wanted) {
             if (destroyed) return fail('destroyed');
-            holdAfterEnd = false;
+            // Only an explicit play releases the hold after a track ended.
+            if (wanted) holdAfterEnd = false;
             const reached = () => {
                 const current = bind();
                 return current && !current.paused === wanted;
@@ -516,13 +528,26 @@
                 if (button && attempt < 2) {
                     button.click();
                 } else if (el) {
-                    if (wanted) await el.play(); else el.pause();
+                    // Never await the native promise: it can stay pending while
+                    // the element buffers, and the bridge runs one command at a
+                    // time. The wait below bounds it instead.
+                    if (wanted) {
+                        const pending = el.play();
+                        if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+                    } else {
+                        el.pause();
+                    }
                 } else {
                     return fail('player_unavailable');
                 }
                 if (await waitFor(env, () => destroyed || reached(), 1200)) {
                     return destroyed ? fail('destroyed') : { ok: true };
                 }
+            }
+            // Cancel a play that is still pending, so it cannot start later.
+            if (wanted) {
+                const el = bind();
+                if (el && typeof el.pause === 'function') el.pause();
             }
             return fail(wanted ? 'play_timeout' : 'pause_timeout');
         }
@@ -610,7 +635,9 @@
                 quietPlayer();
                 holdAfterEnd = false;
                 endedFor = null;
-                if (nowPlayingId() !== sourceId) {
+                // Spotify starts a new DRM element per track, so the element ties
+                // a cache hit to the recording; a matching title alone does not.
+                if (verifiedLoadedId() !== sourceId) {
                     loaded = null;
                     const headingText = () => {
                         const heading = env.doc.querySelector(SPOTIFY.pageTitle);
@@ -655,7 +682,7 @@
                         if (destroyed) return fail('destroyed');
                     }
                     if (!started) return fail('load_timeout');
-                    loaded = { id: sourceId, title };
+                    loaded = { id: sourceId, title, el: media.current() };
                 }
                 const paused = await setPlaying(false);
                 if (!paused.ok) return paused;
@@ -681,7 +708,14 @@
             },
             setAutoAdvance(allowed) {
                 allowAutoAdvance = Boolean(allowed);
-                if (allowAutoAdvance) holdAfterEnd = false;
+                if (allowAutoAdvance) {
+                    holdAfterEnd = false;
+                } else {
+                    // A track that already ended must not let Spotify's next one
+                    // through; one still playing keeps playing.
+                    const el = media.current();
+                    if (el && el.ended) holdAfterEnd = true;
+                }
                 return { ok: true };
             },
             destroy() {
