@@ -257,7 +257,11 @@ A track is `{ source: "spotify" | "apple", sourceId, title, artist, durationMs }
 clamped to 100 characters, and `durationMs` is a positive integer. The relay drops
 any other field and rejects the whole `add` if one track is invalid. Because
 incoming messages are capped at 4 KB, clients add playlists in batches that stay
-under that size. The queue holds at most 500 tracks and 100 suggestions.
+under that size. Each `music_queue` message counts toward the per-socket event
+budget (50 events per 10 s, shared with heartbeats and playback events), and a
+socket over that budget is disconnected. Clients therefore pace batches, at most
+2 per second, so a full 500-track playlist takes about 32 s. The queue holds at
+most 500 tracks and 100 suggestions.
 
 ### `music_queue` (relay -> client)
 
