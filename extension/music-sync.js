@@ -239,6 +239,9 @@ export function createMusicSync(deps) {
             const track = unmatched()[0];
             if (!track) return;
             const result = await matchTrack(track);
+            // Switching the music tab clears myMatches and changes the service;
+            // a result from the tab we left would poison the new one.
+            if (!result) continue;
             if (!trackById(track.id)) continue;
             myMatches.set(track.id, result);
             reportMatch(track.id, result.status);
@@ -248,8 +251,11 @@ export function createMusicSync(deps) {
     }
 
     async function matchTrack(track) {
-        if (track.source === tab.source) return { status: 'found', sourceId: track.sourceId };
-        const response = await tab.command('search', searchQuery(track)).catch(() => null);
+        const activeTab = tab;
+        if (!activeTab) return null;
+        if (track.source === activeTab.source) return { status: 'found', sourceId: track.sourceId };
+        const response = await activeTab.command('search', searchQuery(track)).catch(() => null);
+        if (tab !== activeTab) return null;
         if (!response || !response.ok) {
             deps.log(`Music search failed for ${track.id}: ${response?.reason || 'no answer'}`);
             return { status: 'missing', sourceId: null };
@@ -284,10 +290,16 @@ export function createMusicSync(deps) {
 
     function checkAlerts(peerId, items) {
         const info = room();
+        const isHostOrDj = info.selfId === info.hostId || (info.controllers || []).includes(info.selfId);
         for (const [trackId, status] of items) {
             if (status === 'found') continue;
             const track = trackById(trackId);
-            if (!track || track.addedBy !== info.selfId) continue;
+            if (!track) continue;
+            const mine = track.addedBy === info.selfId;
+            // If the person who added a track has left, the host or a DJ gets
+            // the prompt instead, so a missing track is still acted on.
+            const adderPresent = mine || (info.peers || []).some(peer => peer.peerId === track.addedBy);
+            if (!mine && !(isHostOrDj && !adderPresent)) continue;
             const key = `${trackId}:${peerId}:${status}`;
             if (alerted.has(key)) continue;
             alerted.add(key);
@@ -471,8 +483,15 @@ export function createMusicSync(deps) {
             return;
         }
         if (next.autoplay && reason === 'ended') {
-            // The clock's own player continues and adds what it plays.
-            return;
+            // The clock's own player continues and adds what it plays, but only
+            // when the clock may do that. In a DJ room whose host is not in the
+            // track, the guest clock is not a controller: stop instead of hanging.
+            const info = room();
+            const clockId = playback?.trackId ? clockFor(playback.trackId) : null;
+            const clockCanFollow = Boolean(clockId)
+                && (info.everyone || clockId === info.selfId || (info.controllers || []).includes(clockId));
+            if (clockCanFollow) return;
+            deps.log('Music autoplay enabled, but the clock cannot continue the queue');
         }
         sendState({ trackId: playback?.trackId || null, phase: 'stopped', positionMs: 0 });
     }
@@ -763,6 +782,9 @@ export function createMusicSync(deps) {
         const ids = new Set((room().peers || []).map(peer => peer.peerId));
         for (const id of [...peers.keys()]) if (!ids.has(id)) peers.delete(id);
         checkBarrier();
+        // A host change moves the clock; the new clock must start ticking now,
+        // not only after the next playback state message.
+        updateTicking();
         deps.changed();
     }
 
@@ -784,6 +806,13 @@ export function createMusicSync(deps) {
         clearBarrier();
         if (tickTimer) deps.clearTimeout(tickTimer);
         tickTimer = null;
+        if (reportTimer) deps.clearTimeout(reportTimer);
+        reportTimer = null;
+        if (addTimer) deps.clearTimeout(addTimer);
+        addTimer = null;
+        pendingMatchReports = [];
+        pendingAutoplay.clear();
+        recentlyPlayed.length = 0;
         addQueue = [];
         local = { trackId: null, sourceId: null, skipping: false, ignoreUntil: 0, lastSeekAt: -Infinity };
         deps.changed();

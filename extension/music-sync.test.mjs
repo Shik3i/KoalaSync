@@ -401,4 +401,49 @@ describe('music room', () => {
         await world.advance(4000);
         expect(guest.player.calls.filter(call => call[0] === 'seek').at(-1)).toEqual(['seek', 30000]);
     });
+
+    it('discards a match result that arrives after switching the music tab', async () => {
+        const { world, dj, guest } = await djAndGuest();
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const originalSearch = guest.tab.command.bind(guest.tab);
+        guest.tab.command = async (name, ...args) => {
+            if (name === 'search') { await gate; return { ok: false, reason: 'timeout' }; }
+            return originalSearch(name, ...args);
+        };
+        await dj.sync.runCommand('add', { tracks: [SAFE_APPLE] });
+        await world.advance(50);
+        // The user switches to the other service's player while the search runs.
+        guest.sync.setTab(dj.tab);
+        release();
+        await world.advance(1000);
+        expect(guest.sync.view().tracks[0].mine).toBe('found');
+        expect(guest.sync.view().tracks[0].missing).toEqual([]);
+    });
+
+    it('prompts the host when the person who added a track has left', async () => {
+        const world = createWorld({ mode: CONTROL_MODES.EVERYONE });
+        const dj = world.addClient('dj', 'apple');
+        const guest = world.addClient('guest', 'spotify', {});
+        const other = world.addClient('other', 'spotify', {});
+        guest.tab.command = () => new Promise(() => {});
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        const originalSearch = other.tab.command.bind(other.tab);
+        other.tab.command = async (name, ...args) => {
+            if (name === 'search') { await gate; return { ok: false, reason: 'timeout' }; }
+            return originalSearch(name, ...args);
+        };
+        await world.advance(1000);
+        await guest.sync.runCommand('add', { tracks: [RARE_APPLE] });
+        await world.advance(50);
+        // The guest leaves before the other listener reports its match.
+        world.clients.delete('guest');
+        dj.sync.onPeersChanged();
+        other.sync.onPeersChanged();
+        release();
+        await world.advance(1000);
+        expect(dj.notes).toEqual([{ trackId: 't1', name: 'OTHER', status: 'missing', title: 'Apple Exclusive' }]);
+        expect(dj.sync.view().alerts).toHaveLength(1);
+    });
 });
