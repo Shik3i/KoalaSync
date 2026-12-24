@@ -435,6 +435,7 @@ const music = createMusicController({
     emitLive: (event, data) => emitLive(event, data),
     addLog: (text, level) => addLog(text, level),
     message: (key, params) => getMessage(key, params),
+    serverSupportsMusic: () => serverSupports(CAPABILITIES.MUSIC_V1),
     roomInfo() {
         if (!currentRoom) return null;
         return {
@@ -2539,6 +2540,12 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
             } else if (currentRoom) {
                 currentRoom.peers = [];
             }
+
+            // Run the music room hooks before the first await below: the relay
+            // sends the music queue and playback snapshot right after ROOM_DATA,
+            // and it can be handled while this handler is still awaiting. A late
+            // reset would wipe the snapshot that just arrived.
+            music.onRoomData();
 
             updatePeerLinks(null, null, true);
             peerNavigator.resume().catch(() => {});

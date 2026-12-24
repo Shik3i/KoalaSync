@@ -28,6 +28,9 @@ export function musicSourceForUrl(url) {
  */
 export function createMusicController(ctx) {
     const { chrome } = ctx;
+    function supported() {
+        return typeof ctx.serverSupportsMusic === 'function' ? ctx.serverSupportsMusic() : true;
+    }
     let tabId = null;
     let tabSource = null;
     let roomId = null;
@@ -48,6 +51,7 @@ export function createMusicController(ctx) {
 
     const sync = createMusicSync({
         send(kind, data) {
+            if (!supported()) return;
             ctx.emitLive(kind === 'queue' ? EVENTS.MUSIC_QUEUE : EVENTS.MUSIC_PLAYBACK, data);
         },
         room() {
@@ -90,7 +94,7 @@ export function createMusicController(ctx) {
     /** The popup's view, or null outside a room or on a relay without music. */
     function currentView() {
         const info = ctx.roomInfo();
-        return info.roomId ? sync.view() : null;
+        return info.roomId && supported() ? sync.view() : null;
     }
 
     /** Inject the page bridge; resolves true when it was already there. */
@@ -189,6 +193,7 @@ export function createMusicController(ctx) {
     }
 
     async function handleCommand(action, args = {}) {
+        if (!supported()) return { ok: false, reason: 'not_supported' };
         switch (action) {
         case 'connectTab':
             return attachTab(args.tabId);
@@ -249,13 +254,17 @@ export function createMusicController(ctx) {
             return false;
         },
         onRoomData() {
+            // Called early in ROOM_DATA processing and again once it completed.
+            // Only the first call for a new room resets and announces; the second
+            // only refreshes peers and retries a pending tab restore.
             const info = ctx.roomInfo();
-            if (info?.roomId !== roomId) {
+            const joined = info?.roomId !== roomId;
+            if (joined) {
                 sync.reset();
                 roomId = info?.roomId || null;
             }
             sync.onPeersChanged();
-            sync.onPeerJoined();
+            if (joined) sync.onPeerJoined();
             // After a service worker restart, pick the music tab up again.
             if (tabId === null) this.restore().catch(() => {});
         },
