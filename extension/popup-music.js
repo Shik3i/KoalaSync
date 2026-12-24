@@ -282,9 +282,10 @@ function bind() {
     $('musicPlayBtn').addEventListener('click', () => command('play'));
     $('musicPauseBtn').addEventListener('click', () => command('pause'));
     $('musicNextBtn').addEventListener('click', () => command('next'));
-    $('musicShuffle').addEventListener('change', event => command('settings', { shuffle: event.target.checked }));
-    $('musicAutoDj').addEventListener('change', event => command('settings', { autoDj: event.target.checked }));
-    $('musicWhenEmpty').addEventListener('change', event => command('settings', { whenEmpty: event.target.value }));
+    // runCommand('settings') merges args.settings into the room's playback settings.
+    $('musicShuffle').addEventListener('change', event => command('settings', { settings: { shuffle: event.target.checked } }));
+    $('musicAutoDj').addEventListener('change', event => command('settings', { settings: { autoDj: event.target.checked } }));
+    $('musicWhenEmpty').addEventListener('change', event => command('settings', { settings: { whenEmpty: event.target.value } }));
     $('musicAddCurrentBtn').addEventListener('click', event => withBusy(event.currentTarget, async () => addedToast(await command('addCurrent'))));
     $('musicAddPageBtn').addEventListener('click', event => withBusy(event.currentTarget, async () => addedToast(await command('addPage'))));
     const addLink = () => withBusy($('musicAddLinkBtn'), async () => {
