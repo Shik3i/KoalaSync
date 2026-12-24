@@ -117,7 +117,8 @@ Consequences for the plan:
    peer joins.
 4. **Adding tracks.** "Add current track" on a track page, paste a link, and add
    a whole playlist by reading the playlist page (including scrolling through
-   lazily loaded rows).
+   lazily loaded rows). Batches of 8 go out at most 2 per second, so they stay
+   inside the relay's event budget.
 5. **Staying in sync.** The DJ's player (the host's in equal rooms) is the
    clock. If that player skips the current track, the first participating peer
    is the clock for that track. The clock reports position with timestamps;
