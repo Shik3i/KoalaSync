@@ -510,12 +510,25 @@
             }
         }
 
+        // A native play() started by the fallback, until it settles.
+        let pendingPlay = null;
+
+        function cancelPendingPlay() {
+            const pending = pendingPlay;
+            pendingPlay = null;
+            if (pending && !pending.settled && typeof pending.el.pause === 'function') pending.el.pause();
+        }
+
         async function setPlaying(wanted) {
             if (destroyed) return fail('destroyed');
             // Only an explicit play releases the hold after a track ended.
             if (wanted) holdAfterEnd = false;
+            else cancelPendingPlay();
             const reached = () => {
                 const current = bind();
+                // 'paused' turns false before a pending play() has data, so a
+                // play counts only once the native promise settled.
+                if (wanted && pendingPlay && !pendingPlay.settled) return false;
                 return current && !current.paused === wanted;
             };
             if (reached()) return { ok: true };
@@ -532,8 +545,12 @@
                     // the element buffers, and the bridge runs one command at a
                     // time. The wait below bounds it instead.
                     if (wanted) {
+                        const token = { el, settled: false };
+                        pendingPlay = token;
+                        const settle = () => { token.settled = true; };
                         const pending = el.play();
-                        if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+                        if (pending && typeof pending.then === 'function') pending.then(settle, settle);
+                        else settle();
                     } else {
                         el.pause();
                     }
@@ -541,14 +558,16 @@
                     return fail('player_unavailable');
                 }
                 if (await waitFor(env, () => destroyed || reached(), 1200)) {
-                    return destroyed ? fail('destroyed') : { ok: true };
+                    if (destroyed) {
+                        cancelPendingPlay();
+                        return fail('destroyed');
+                    }
+                    pendingPlay = null;
+                    return { ok: true };
                 }
             }
             // Cancel a play that is still pending, so it cannot start later.
-            if (wanted) {
-                const el = bind();
-                if (el && typeof el.pause === 'function') el.pause();
-            }
+            cancelPendingPlay();
             return fail(wanted ? 'play_timeout' : 'pause_timeout');
         }
 
@@ -720,6 +739,7 @@
             },
             destroy() {
                 destroyed = true;
+                cancelPendingPlay();
                 unbindAll();
                 media.restore();
                 emitter.clear();

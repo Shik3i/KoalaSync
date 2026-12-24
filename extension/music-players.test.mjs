@@ -495,17 +495,62 @@ describe('Spotify adapter', () => {
         expect(late.el.paused).toBe(true);
     });
 
-    it('does not wait on a native play that never settles, and cancels it', async () => {
+    it('does not wait on a native play that never settles, and cancels it on timeout', async () => {
         const m = loadModule();
         const s = makeSpotify();
         const adapter = m.createSpotifyAdapter(s.env);
         await adapter.load('abc');
         s.playPause.click = () => {};
-        const nativePlay = s.el.play;
-        s.el.play = () => new Promise(() => {});
+        let pauses = 0;
+        const nativePause = s.el.pause.bind(s.el);
+        s.el.pause = () => { pauses++; nativePause(); };
+        // Like a buffering element: no longer paused, but play() never settles.
+        s.el.play = function() { this.paused = false; return new Promise(() => {}); };
         expect(await adapter.play()).toEqual({ ok: false, reason: 'play_timeout' });
+        expect(pauses).toBe(1);
         expect(s.el.paused).toBe(true);
-        s.el.play = nativePlay;
+    });
+
+    it('counts a fallback play only once it settled, and cancels it on teardown', async () => {
+        const m = loadModule();
+        const s = makeSpotify();
+        const adapter = m.createSpotifyAdapter(s.env);
+        await adapter.load('abc');
+        s.playPause.click = () => {};
+        let resolvePlay;
+        s.el.play = function() {
+            this.paused = false;
+            return new Promise(resolve => { resolvePlay = resolve; });
+        };
+        const sleep = s.env.sleep;
+        let polls = 0;
+        // Settle the play only after a few polls of the fallback attempt.
+        s.env.sleep = ms => {
+            if (resolvePlay) {
+                polls++;
+                if (polls === 3) resolvePlay();
+            }
+            return sleep(ms);
+        };
+        expect(await adapter.play()).toEqual({ ok: true });
+        expect(polls).toBeGreaterThanOrEqual(3);
+
+        const t = makeSpotify();
+        const second = m.createSpotifyAdapter(t.env);
+        await second.load('abc');
+        t.playPause.click = () => {};
+        let pauses = 0;
+        const nativePause = t.el.pause.bind(t.el);
+        t.el.pause = () => { pauses++; nativePause(); };
+        let started = false;
+        t.el.play = function() { started = true; this.paused = false; return new Promise(() => {}); };
+        const tSleep = t.env.sleep;
+        t.env.sleep = ms => {
+            if (started) second.destroy();
+            return tSleep(ms);
+        };
+        expect(await second.play()).toEqual({ ok: false, reason: 'destroyed' });
+        expect(pauses).toBe(1);
     });
 
     it('reloads a same-titled track that is playing on another element', async () => {
