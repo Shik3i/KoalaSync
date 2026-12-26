@@ -2940,17 +2940,17 @@
             && source !== baselineSource;
         const nearBoundary = isNearEpisodeBoundary(video, current);
         const automaticTerminal = isAutomaticTerminalEvent(video, current);
-        const deliberateMidEpisode = hcmClassifyIntent() === 'deliberate'
+        const deliberateWithoutSwap = hcmClassifyIntent() === 'deliberate'
             && !titleChanged
             && !sourceChanged
-            && !nearBoundary
             && !candidate?.transitionLike;
 
-        // A fresh pointer/keyboard gesture mid-episode is explicit user intent.
-        // Near an episode boundary or during an active source/title swap (e.g.
+        // A fresh pointer/keyboard gesture without an active title/source swap
+        // or transition-like candidate (even near an episode boundary) is
+        // explicit user intent and relays immediately. During a real swap (e.g.
         // clicking Emby's "Next Episode" button), quarantine instead so a stale
         // pause/play cannot strand the other peer on the old episode.
-        if (deliberateMidEpisode) return 'relay';
+        if (deliberateWithoutSwap) return 'relay';
 
         if (!candidate?.quarantineEvents && !titleChanged && !sourceChanged && !nearBoundary) return 'relay';
         const pending = ensureEpisodeTransitionCandidate(video, `media_${action}`, {
