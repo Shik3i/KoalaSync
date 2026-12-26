@@ -9,28 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Addon mock is laid out at 940px; scale it to whatever width the container offers
-    const addonMocks = document.querySelectorAll('.ksm');
-    if (addonMocks.length && typeof window.ResizeObserver === 'function' && typeof window.matchMedia === 'function') {
-        const narrowMock = window.matchMedia('(max-width: 640px)');
-        const fitAddonMock = (el) => {
-            if (narrowMock.matches) {
-                el.style.removeProperty('--ksm-scale');
-                return;
-            }
-            const width = el.clientWidth;
-            if (width > 0) el.style.setProperty('--ksm-scale', (width / 940).toFixed(4));
-        };
-        const addonMockObserver = new window.ResizeObserver(entries => entries.forEach(entry => fitAddonMock(entry.target)));
-        addonMocks.forEach(el => {
-            fitAddonMock(el);
-            addonMockObserver.observe(el);
-        });
-        if (typeof narrowMock.addEventListener === 'function') {
-            narrowMock.addEventListener('change', () => addonMocks.forEach(fitAddonMock));
-        }
-    }
-
     // Mockup Video Title Randomization on Load
     const SERIES_NAMES = [
         'Stranger Things',
@@ -1486,8 +1464,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const altLinks = document.querySelectorAll('a[href*="alternatives"]');
             altLinks.forEach(link => {
                 const attr = link.getAttribute('href');
-                if (attr === 'alternatives' || attr.startsWith('alternatives/') || attr.endsWith('/alternatives')) {
-                    link.href = (activeLang === 'en') ? attr : `${activeLang}/${attr}`;
+                if (!attr || /^https?:\/\//i.test(attr)) return;
+                const base = attr.replace(/^(?:(?:de|fr|es|it|nl|pl|pt|pt-BR|tr|ru|ja|ko|zh|uk)\/)+/, '');
+                if (base === 'alternatives' || base.startsWith('alternatives/')) {
+                    link.href = (activeLang === 'en') ? base : `${activeLang}/${base}`;
                 }
             });
 
@@ -1657,14 +1637,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Initialize language select elements to show the current preferred language
+    // Initialize language select elements to match the active page locale on
+    // static localized routes (e.g. /uk/tutorial, /es/tutorial), falling back
+    // to saved preference or browser language on root dynamic pages like /join.
     const initLanguageSelectorValue = () => {
+        const knownLangs = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'pt-BR', 'tr', 'ru', 'ja', 'ko', 'zh', 'uk'];
+        const firstSeg = window.location.pathname.split('/')[1];
+        const pathLang = knownLangs.includes(firstSeg) ? firstSeg : null;
+        const isDynamicPage = /\/(join|imprint|privacy|impressum|datenschutz|help|errors|site-access-help)/.test(window.location.pathname);
         const savedLang = safeGetLocalStorage('koala_lang');
         const browserLang = navigator.language.startsWith('de') ? 'de' : 'en';
-        const activePref = savedLang || browserLang;
-        
+        const activePref = pathLang || (isDynamicPage ? (savedLang || browserLang) : (document.documentElement.lang || savedLang || browserLang));
+
         document.querySelectorAll('.lang-dropdown').forEach(select => {
-            select.value = activePref;
+            if ([...select.options].some(opt => opt.value === activePref)) {
+                select.value = activePref;
+            }
         });
         adjustDropdownWidth();
     };

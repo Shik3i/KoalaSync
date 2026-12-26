@@ -192,39 +192,102 @@
             <span lang="de">Jeder öffnet dasselbe Video auf seinem eigenen Gerät und braucht die Erweiterung sowie eigenen Zugang zur Streaming-Seite. KoalaSync hält nur Play, Pause und Spulen synchron. Schritte 1–2 unten hat dein Host schon erledigt.</span>
         </p>
 
-    <div class="ksm" aria-hidden="true">
-        <div class="ksm-inner">
+    <div class="ksm" data-ksm-sandbox data-default-role="guest" role="region" aria-label="KoalaSync interactive tutorial">
+        <script type="application/json" data-ksm-strings>{"en":{"auto-stop":"Stop","copied-short":"Copied!","waiting":"Ready — press Play to test sync","waiting-peer":"Waiting for friend…","in-sync":"In sync · Δ 0.03s","status-online":"Connected","status-idle":"Not connected","created-toast":"Room created!","joined-toast":"Joined SILENT-EAGLE-90!","mira-joined":"Mira joined the room!","tab-linked":"Video tab connected!","non-video-toast":"Pick a tab with a video player!","synced-toast":"Synced at {t}","jumped-toast":"Jumped to {t}","drift-toast":"Mira drifted +12s — press Sync or Jump!","host-blocked":"Host-only mode is ON — Mira cannot pause!","setting-saved":"Drift tolerance updated","coach-1-host":"Step 1: Click \"+ Create New Room\" in the popup to start.","coach-1-guest":"Step 1: Click \"Join Room\" to connect using your friend’s link.","coach-2-host":"Step 2: Copy the invite link — Mira will join right after.","coach-2-sync":"Nice! Now switch to the Sync tab to pick your video.","coach-3":"Step 3: Open \"Select Video\" and choose your open streaming tab.","coach-4":"Step 4: Press Play, scrub the timeline, or test \"Simulate drift\"!","coach-drift":"Out of sync! Press \"Sync\" or \"Jump to Others\" to snap back.","coach-done":"In sync! Both browsers play locally — try Pause, Seek, or Mira.","created-evt":"Created","joined-evt":"Joined","seek":"Seek","drift-evt":"Buffered","jump":"Jumped to Mira","synced-pill":"Synced with Mira","paused-mira":"Paused by Mira","copied-toast":"Invite link copied!","you":"You","play":"Play","pause":"Pause","sync":"Sync","pick-placeholder":"Choose a video tab…"},"de":{"auto-stop":"Stopp","copied-short":"Kopiert!","waiting":"Bereit – drück Play zum Testen","waiting-peer":"Wartet auf Freund …","in-sync":"Synchron · Δ 0.03s","status-online":"Verbunden","status-idle":"Nicht verbunden","created-toast":"Raum erstellt!","joined-toast":"SILENT-EAGLE-90 beigetreten!","mira-joined":"Mira ist beigetreten!","tab-linked":"Video-Tab verbunden!","non-video-toast":"Wähl einen Tab mit Video-Player!","synced-toast":"Synchron bei {t}","jumped-toast":"Gesprungen zu {t}","drift-toast":"Mira liegt +12s voraus – teste Sync!","host-blocked":"Nur-Host-Modus ist AN – Mira darf nicht pausieren!","setting-saved":"Sync-Toleranz aktualisiert","coach-1-host":"Schritt 1: Klick im Popup auf „+ Neuer Raum“, um zu starten.","coach-1-guest":"Schritt 1: Klick auf „Beitreten“, um dem Link deines Hosts zu folgen.","coach-2-host":"Schritt 2: Kopier den Einladungslink – Mira tritt gleich darauf bei.","coach-2-sync":"Super! Wechsel jetzt zum Sync-Tab, um dein Video zu wählen.","coach-3":"Schritt 3: Öffne „Video auswählen“ und wähle deinen laufenden Video-Tab.","coach-4":"Schritt 4: Drück Play, spul im Player oder teste „Drift testen“!","coach-drift":"Auseinandergedriftet! Drück „Sync“ oder „Zu anderen springen“.","coach-done":"Synchron! Beide Browser spielen lokal – teste Pause, Spulen oder Mira.","created-evt":"Erstellt","joined-evt":"Beigetreten","seek":"Spulen","drift-evt":"Buffering","jump":"Zu Mira gesprungen","synced-pill":"Synchron mit Mira","paused-mira":"Von Mira pausiert","copied-toast":"Einladungslink kopiert!","you":"Du","play":"Abspielen","pause":"Pause","sync":"Sync","pick-placeholder":"Video-Tab wählen …"}}</script>
+        <div class="ksm-eyebrow-wrap"><span class="ksm-eyebrow"><i></i><span lang="en">Interactive Live Sandbox</span><span lang="de">Interaktive Live-Sandbox</span></span></div>
+        <div class="ksm-tour">
+            <div class="ksm-role-switch" role="group" aria-label="Perspective">
+                <button type="button" class="ksm-role-btn" data-ksm-role="host" aria-pressed="false"><span lang="en">Host</span><span lang="de">Host</span></button>
+                <button type="button" class="ksm-role-btn is-active" data-ksm-role="guest" aria-pressed="true"><span lang="en">Guest</span><span lang="de">Gast</span></button>
+            </div>
+            <div class="ksm-step-track" role="navigation" aria-label="Tutorial steps">
+                <button type="button" class="ksm-step-pill is-active" data-ksm-step="1" aria-current="step"><b>1</b><span><span lang="en">Start</span><span lang="de">Start</span></span></button>
+                <button type="button" class="ksm-step-pill" data-ksm-step="2"><b>2</b><span><span lang="en">Join</span><span lang="de">Beitreten</span></span></button>
+                <button type="button" class="ksm-step-pill" data-ksm-step="3"><b>3</b><span><span lang="en">Pick tab</span><span lang="de">Tab wählen</span></span></button>
+                <button type="button" class="ksm-step-pill" data-ksm-step="4"><b>4</b><span><span lang="en">Sync live</span><span lang="de">Live sync</span></span></button>
+            </div>
+            <div class="ksm-tour-actions">
+                <button type="button" class="ksm-tour-btn" data-ksm-action="auto" aria-pressed="false">▶ <span><span lang="en">Auto-tour</span><span lang="de">Auto-Tour</span></span></button>
+                <button type="button" class="ksm-tour-btn" data-ksm-action="reset">↺ <span lang="en">Reset</span><span lang="de">Reset</span></button>
+            </div>
+        </div>
+        <div class="ksm-tour-progress" aria-hidden="true"><i class="ksm-tour-fill"></i></div>
+
+        <div class="ksm-frame">
             <div class="ksm-chrome">
-                <span class="ksm-dots"><i></i><i></i><i></i></span>
-                <div class="ksm-wintabs">
-                    <span class="ksm-wintab is-active"><span class="ksm-favicon ksm-favicon-netflix"></span>Stranger Things | Netflix</span>
-                    <span class="ksm-wintab"><span class="ksm-favicon ksm-favicon-koala"></span>KoalaSync</span>
+                <span class="ksm-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="ksm-wintabs" role="tablist">
+                    <button type="button" role="tab" class="ksm-wintab" data-ksm-btab="video" aria-selected="false"><span class="ksm-favicon ksm-favicon-netflix"></span>Stranger Things | Netflix</button>
+                    <button type="button" role="tab" class="ksm-wintab is-active" data-ksm-btab="join" aria-selected="true"><span class="ksm-favicon ksm-favicon-koala"></span>KoalaSync</button>
                 </div>
             </div>
             <div class="ksm-urlbar">
                 <span class="ksm-urlfield">
-                    <span class="ksm-lock">&#128274;</span>
-                    <span class="ksm-url"><span>netflix.com/watch/81234567</span></span>
+                    <span class="ksm-lock" aria-hidden="true">&#128274;</span>
+                    <span data-ksm-url>sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90</span>
                 </span>
-                <span class="ksm-toolbar-icon"><img src="assets/NewLogoIcon_128.webp" alt="" width="15" height="15" loading="lazy" decoding="async"></span>
+                <span class="ksm-toolbar-icon" aria-hidden="true"><img src="assets/NewLogoIcon_128.webp" alt="" width="15" height="15" loading="lazy" decoding="async"></span>
             </div>
 
-            <div class="ksm-page">
-                <div class="ksm-player">
-                    <div class="ksm-player-title">Stranger Things</div>
-                    <div class="ksm-player-sub">S4E1 &#183; Chapter One</div>
-                    <div class="ksm-player-controls">
-                        <span class="ksm-player-play"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-                        <span class="ksm-player-progress"><i></i></span>
-                        <span>12:34 / 45:00</span>
-                    </div>
-                </div>
+            <div class="ksm-stage">
+                <span class="ksm-sync-beam" aria-hidden="true"></span>
 
-                <div class="ksm-meta">
-                    <div class="ksm-skel ksm-skel-title"></div>
-                    <div class="ksm-skel ksm-skel-line"></div>
-                    <div class="ksm-skel ksm-skel-line short"></div>
-                    <div class="ksm-skel-row"><span></span><span></span><span></span><span></span></div>
+                <div class="ksm-page">
+                    <div data-ksm-view="video" hidden>
+                        <div class="ksm-player" data-source="netflix">
+                            <div class="ksm-player-ambient" aria-hidden="true"></div>
+                            <div class="ksm-player-ripple" aria-hidden="true"></div>
+                            <div class="ksm-player-top">
+                                <div>
+                                    <div class="ksm-player-title" data-ksm-player-title>Stranger Things</div>
+                                    <div class="ksm-player-sub" data-ksm-player-sub>S4E1 &#183; Chapter One</div>
+                                </div>
+                                <span class="ksm-player-pill" data-ksm-player-pill hidden></span>
+                                <span class="ksm-player-live-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                            </div>
+                            <button type="button" class="ksm-player-center-btn" data-ksm-action="player-overlay" aria-label="Play / Pause" aria-pressed="false">
+                                <svg class="ksm-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                                <svg class="ksm-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
+                            </button>
+                            <div class="ksm-player-controls">
+                                <button type="button" class="ksm-player-play" data-ksm-action="player-toggle" aria-label="Play / Pause" aria-pressed="false">
+                                    <svg class="ksm-ico ksm-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                                    <svg class="ksm-ico ksm-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
+                                </button>
+                                <input type="range" class="ksm-scrub" data-ksm-scrub min="0" max="2700" value="754" aria-label="Seek timeline">
+                                <span class="ksm-time" data-ksm-time>12:34 / 45:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ksm-join-sim" data-ksm-view="join">
+                        <span class="ksm-join-sim-badge"><span lang="en">Invite Link</span><span lang="de">Einladungslink</span></span>
+                        <h3>KoalaSync</h3>
+                        <div class="ksm-join-sim-room">SILENT-EAGLE-90</div>
+                        <button type="button" class="ksm-join-sim-btn" data-ksm-action="join-from-page"><span lang="en">Join Room</span><span lang="de">Beitreten</span></button>
+                    </div>
+
+                    <div class="ksm-watch-sync" data-ksm-mira-card>
+                        <div class="ksm-watch-head">
+                            <span class="ksm-watch-title"><span lang="en">Watching together</span><span lang="de">Gemeinsam schauen</span></span>
+                            <span class="ksm-drift-chip" data-ksm-drift>—</span>
+                        </div>
+                        <div class="ksm-stream-row">
+                            <span class="ksm-stream-name"><span class="ksm-avatar">Y</span><span lang="en">You</span><span lang="de">Du</span></span>
+                            <span class="ksm-stream-track"><i data-ksm-you-bar style="width: 27.9%;"></i></span>
+                            <span class="ksm-stream-time" data-ksm-you-time>12:34</span>
+                        </div>
+                        <div class="ksm-stream-row is-peer">
+                            <span class="ksm-stream-name"><span class="ksm-avatar ksm-avatar-alt">M</span>Mira</span>
+                            <span class="ksm-stream-track is-mira"><i data-ksm-mira-bar style="width: 27.9%;"></i></span>
+                            <span class="ksm-stream-time" data-ksm-mira-time>12:34</span>
+                        </div>
+                        <div class="ksm-sim-chips">
+                            <button type="button" class="ksm-chip-btn" data-ksm-action="drift">⚡ <span lang="en">Simulate drift</span><span lang="de">Drift testen</span></button>
+                            <button type="button" class="ksm-chip-btn" data-ksm-action="mira-toggle">👤 <span lang="en">Mira: Play/Pause</span><span lang="de">Mira: Play/Pause</span></button>
+                            <span class="ksm-space-hint"><span lang="en">Space: Play/Pause</span><span lang="de">Leertaste: Play/Pause</span></span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="ksm-popup">
@@ -234,76 +297,123 @@
                         <span class="ksm-ver">v{{VERSION}}</span>
                     </div>
 
-                    <div class="ksm-tabs">
-                        <span class="ksm-pill ksm-pill-1"><span lang="en">Room</span><span lang="de">Raum</span></span>
-                        <span class="ksm-pill ksm-pill-2"><span lang="en">Sync</span><span lang="de">Sync</span></span>
-                        <span class="ksm-pill"><span lang="en">Settings</span><span lang="de">Optionen</span></span>
-                        <span class="ksm-pill"><span lang="en">Status</span><span lang="de">Status</span></span>
+                    <div class="ksm-tabs" role="tablist">
+                        <button type="button" role="tab" class="ksm-pill is-active" data-ksm-tab="room" aria-selected="true"><span lang="en">Room</span><span lang="de">Raum</span></button>
+                        <button type="button" role="tab" class="ksm-pill" data-ksm-tab="sync" aria-selected="false">Sync</button>
+                        <button type="button" role="tab" class="ksm-pill" data-ksm-tab="settings" aria-selected="false"><span lang="en">Settings</span><span lang="de">Optionen</span></button>
+                        <button type="button" role="tab" class="ksm-pill" data-ksm-tab="status" aria-selected="false">Status</button>
                     </div>
 
                     <div class="ksm-body">
-                        <!-- Schritt 1: Raum anlegen -->
-                        <div class="ksm-scene ksm-scene-1">
-                            <div class="ksm-primary"><span lang="en">+ Create New Room</span><span lang="de">+ Neuer Raum</span></div>
-                            <div class="ksm-ghost"><span><span lang="en">Manual Connect / Advanced</span><span lang="de">Manuell verbinden / Erweitert</span></span><span class="ksm-chevron">&#8250;</span></div>
+                        <div class="ksm-pane is-active" data-ksm-pane="room" role="tabpanel">
+                            <div class="ksm-stack" data-ksm-room="idle-host" hidden>
+                                <button type="button" class="ksm-primary" data-ksm-action="create"><span lang="en">+ Create New Room</span><span lang="de">+ Neuer Raum</span></button>
+                                <div class="ksm-ghost"><span><span lang="en">Manual Connect / Advanced</span><span lang="de">Manuell verbinden / Erweitert</span></span><span aria-hidden="true">&#8250;</span></div>
+                            </div>
+                            <div class="ksm-stack" data-ksm-room="idle-guest">
+                                <div class="ksm-card">
+                                    <div class="ksm-label"><span lang="en">Invite Link</span><span lang="de">Einladungslink</span></div>
+                                    <div class="ksm-join-sim-room" style="text-align:center;">SILENT-EAGLE-90</div>
+                                </div>
+                                <button type="button" class="ksm-primary" data-ksm-action="guest-join"><span lang="en">Join Room</span><span lang="de">Beitreten</span></button>
+                            </div>
+                            <div class="ksm-stack" data-ksm-room="active" hidden>
+                                <div class="ksm-card ksm-row">
+                                    <span><span lang="en">Official Server</span><span lang="de">Offizieller Server</span></span>
+                                    <span class="ksm-badge">online</span>
+                                </div>
+                                <div class="ksm-card">
+                                    <div class="ksm-label"><span lang="en">Invite Link</span><span lang="de">Einladungslink</span></div>
+                                    <div class="ksm-invite">
+                                        <span>sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90</span>
+                                        <button type="button" class="ksm-copy" data-ksm-action="copy"><span lang="en">📋 Invite Link</span><span lang="de">📋 Einladungslink</span></button>
+                                    </div>
+                                </div>
+                                <div class="ksm-card">
+                                    <div class="ksm-label"><span lang="en">Peers in Room</span><span lang="de">Teilnehmer im Raum</span></div>
+                                    <div class="ksm-peers">
+                                        <span class="ksm-peer"><span class="ksm-avatar">Y</span><span lang="en">You</span><span lang="de">Du</span> <span class="ksm-badge" data-ksm-you-badge hidden>Host</span></span>
+                                        <span class="ksm-peer ksm-peer-mira" data-ksm-peer-mira><span class="ksm-avatar ksm-avatar-alt">M</span>Mira <span class="ksm-badge" data-ksm-mira-badge>Host</span></span>
+                                    </div>
+                                </div>
+                                <button type="button" class="ksm-ghost" data-ksm-action="goto-sync"><span lang="en">Open Sync tab →</span><span lang="de">Zum Sync-Tab →</span></button>
+                            </div>
                         </div>
 
-                        <!-- Schritt 2: Einladungslink teilen, Freund tritt bei -->
-                        <div class="ksm-scene ksm-scene-2">
-                            <div class="ksm-card ksm-row">
-                                <span><span lang="en">Official Server</span><span lang="de">Offizieller Server</span></span>
-                                <span class="ksm-badge">online</span>
-                            </div>
-                            <div class="ksm-card">
-                                <div class="ksm-label"><span lang="en">Invite Link</span><span lang="de">Einladungslink</span></div>
-                                <div class="ksm-invite">
-                                    <span>sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90</span>
-                                    <span class="ksm-copy"><span lang="en">📋 Invite Link</span><span lang="de">📋 Einladungslink</span></span>
+                        <div class="ksm-pane" data-ksm-pane="sync" role="tabpanel" hidden>
+                            <div class="ksm-label"><span lang="en">Select Video</span><span lang="de">Video auswählen</span></div>
+                            <div class="ksm-select-wrap">
+                                <button type="button" class="ksm-select" data-ksm-action="toggle-select" aria-expanded="false">
+                                    <span data-ksm-select-label><span lang="en">Choose a video tab…</span><span lang="de">Video-Tab wählen …</span></span>
+                                    <span aria-hidden="true">&#9662;</span>
+                                </button>
+                                <div class="ksm-select-menu" data-ksm-select-menu hidden>
+                                    <button type="button" class="ksm-select-opt" data-ksm-pick-video="netflix"><span>Stranger Things &#183; S4E1</span><small>Netflix</small></button>
+                                    <button type="button" class="ksm-select-opt" data-ksm-pick-video="youtube"><span>Lofi Girl — beats</span><small>YouTube</small></button>
+                                    <button type="button" class="ksm-select-opt" data-ksm-pick-video="join"><span>KoalaSync — Join</span><small>tab</small></button>
                                 </div>
                             </div>
-                            <div class="ksm-card">
-                                <div class="ksm-label"><span lang="en">Peers in Room</span><span lang="de">Teilnehmer im Raum</span></div>
-                                <div class="ksm-peers">
-                                    <span class="ksm-peer"><span class="ksm-avatar">Y</span><span lang="en">You</span><span lang="de">Du</span> <span class="ksm-badge"><span lang="en">Host</span><span lang="de">Host</span></span></span>
-                                    <span class="ksm-peer ksm-peer-join"><span class="ksm-avatar ksm-avatar-alt">M</span>Mira</span>
+                            <div class="ksm-hint" data-ksm-select-hint><span lang="en">Select your video here!</span><span lang="de">Wähle hier dein Video aus!</span></div>
+                            <div class="ksm-hint-warn" data-ksm-host-lock hidden><span lang="en">The host controls playback for everyone.</span><span lang="de">Der Host steuert die Wiedergabe für alle.</span></div>
+                            <div class="ksm-stack ksm-controls" data-ksm-controls>
+                                <div class="ksm-row">
+                                    <span class="ksm-label" style="margin:0;"><span lang="en">Remote Control</span><span lang="de">Fernsteuerung</span></span>
+                                    <button type="button" class="ksm-copy" data-ksm-action="copy"><span lang="en">📋 Invite Link</span><span lang="de">📋 Einladungslink</span></button>
                                 </div>
+                                <div class="ksm-actions">
+                                    <button type="button" class="ksm-btn ksm-btn-primary" data-ksm-action="play"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> <span lang="en">Play</span><span lang="de">Abspielen</span></button>
+                                    <button type="button" class="ksm-btn ksm-btn-secondary" data-ksm-action="pause"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg> Pause</button>
+                                </div>
+                                <div class="ksm-actions">
+                                    <button type="button" class="ksm-btn ksm-btn-sync" data-ksm-action="sync"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Sync</button>
+                                    <button type="button" class="ksm-btn ksm-btn-secondary" data-ksm-action="jump"><span lang="en">Jump to Others</span><span lang="de">Zu anderen springen</span></button>
+                                </div>
+                            </div>
+                            <div class="ksm-label"><span lang="en">Last Activity Status</span><span lang="de">Letzter Aktivitätsstatus</span></div>
+                            <div class="ksm-activity-list" data-ksm-activity></div>
+                        </div>
+
+                        <div class="ksm-pane" data-ksm-pane="settings" role="tabpanel" hidden>
+                            <div class="ksm-card">
+                                <label class="ksm-toggle-row">
+                                    <span><span lang="en">Host-only control</span><span lang="de">Nur Host steuert</span></span>
+                                    <input type="checkbox" data-ksm-setting="host-only">
+                                </label>
+                            </div>
+                            <div class="ksm-card">
+                                <div class="ksm-label"><span lang="en">Drift tolerance</span><span lang="de">Sync-Toleranz</span></div>
+                                <select class="ksm-mini-select" data-ksm-setting="threshold" aria-label="Drift tolerance">
+                                    <option value="1000">1.0 s</option>
+                                    <option value="1500" selected>1.5 s</option>
+                                    <option value="3000">3.0 s</option>
+                                </select>
                             </div>
                             <div class="ksm-card ksm-hint"><span lang="en">The host controls playback for everyone.</span><span lang="de">Der Host steuert die Wiedergabe für alle.</span></div>
                         </div>
 
-                        <!-- Schritt 3: Video auswählen und steuern -->
-                        <div class="ksm-scene ksm-scene-3">
-                            <div class="ksm-label"><span lang="en">Select Video</span><span lang="de">Video auswählen</span></div>
-                            <div class="ksm-select">
-                                <span>Stranger Things &#183; S4E1 &#8212; Netflix</span>
-                                <span class="ksm-chevron">&#9662;</span>
+                        <div class="ksm-pane" data-ksm-pane="status" role="tabpanel" hidden>
+                            <div class="ksm-card">
+                                <div class="ksm-kv"><span><span lang="en">Official Server</span><span lang="de">Offizieller Server</span></span><strong data-ksm-status-state>—</strong></div>
+                                <div class="ksm-kv"><span><span lang="en">Room</span><span lang="de">Raum</span></span><strong data-ksm-status-room>—</strong></div>
+                                <div class="ksm-kv"><span>RTT</span><strong>28 ms</strong></div>
+                                <div class="ksm-kv"><span>Drift</span><strong data-ksm-status-drift>0.03 s</strong></div>
                             </div>
-                            <div class="ksm-hint"><span lang="en">Select your video here!</span><span lang="de">Wähle hier dein Video aus!</span></div>
-                            <div class="ksm-row">
-                                <span class="ksm-label" style="margin:0;"><span lang="en">Remote Control</span><span lang="de">Fernsteuerung</span></span>
-                                <span class="ksm-copy" style="margin:0;"><span lang="en">📋 Invite Link</span><span lang="de">📋 Einladungslink</span></span>
-                            </div>
-                            <div class="ksm-actions">
-                                <span class="ksm-btn ksm-btn-primary"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> <span lang="en">Play</span><span lang="de">Abspielen</span></span>
-                                <span class="ksm-btn ksm-btn-secondary"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg> <span lang="en">Pause</span><span lang="de">Pause</span></span>
-                            </div>
-                            <div class="ksm-actions">
-                                <span class="ksm-btn ksm-btn-sync"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> <span lang="en">Sync</span><span lang="de">Sync</span></span>
-                                <span class="ksm-btn ksm-btn-secondary"><span lang="en">Jump to Others</span><span lang="de">Zu anderen springen</span> &#9662;</span>
-                            </div>
-                            <div class="ksm-label"><span lang="en">Last Activity Status</span><span lang="de">Letzter Aktivitätsstatus</span></div>
-                            <div class="ksm-activity"><i></i><span lang="en">Play</span><span lang="de">Abspielen</span> &#183; 12:34 &#183; Mira</div>
                         </div>
-
-                        <div class="ksm-toast">&#128203; <span lang="en">Invite link copied!</span><span lang="de">Einladungslink kopiert!</span></div>
                     </div>
 
+                    <div class="ksm-toast" data-ksm-toast role="status" aria-live="polite"></div>
+
                     <div class="ksm-foot">
-                        <span><span lang="en">GitHub</span><span lang="de">GitHub</span></span>
+                        <span>GitHub</span>
                         <span><span lang="en">Support KoalaSync</span><span lang="de">KoalaSync unterstützen</span></span>
                         <span class="ksm-rate"><span lang="en">★ Rate us</span><span lang="de">★ Bewerten</span></span>
                     </div>
                 </div>
+            </div>
+
+            <div class="ksm-coachbar" aria-live="polite">
+                <span class="ksm-coach-dot" aria-hidden="true"></span>
+                <span data-ksm-coach><span lang="en">Try clicking "Join Room" to test the guest flow interactively.</span><span lang="de">Klick auf „Beitreten“, um den Gast-Ablauf direkt auszuprobieren.</span></span>
             </div>
         </div>
     </div>
@@ -354,6 +464,7 @@
     </footer>
 
     <script src="invite-links.min.js"></script>
+    <script src="tutorial-sandbox.min.js"></script>
     <script src="app.min.js"></script>
 </body>
 </html>

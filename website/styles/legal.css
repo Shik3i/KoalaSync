@@ -101,12 +101,15 @@
         left: 0;
         right: 0;
         flex-direction: column;
-        background: oklch(0.20 0.025 140 / 0.95);
-        backdrop-filter: blur(12px);
-        padding: 1rem 2rem;
+        background: oklch(0.16 0.025 145 / 0.985);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 1rem 1.5rem 1.25rem 1.5rem;
         gap: 1rem;
         border-bottom: 1px solid var(--glass-border);
+        box-shadow: 0 18px 36px oklch(0.05 0 0 / 0.45);
         margin-left: 0;
+        z-index: 50;
     }
     .nav-links.open {
         display: flex;
@@ -118,25 +121,32 @@
         color: var(--text);
     }
     html.theme-light .nav-links {
-        background: oklch(0.95 0.01 100 / 0.97);
+        background: oklch(0.97 0.008 100 / 0.985);
         border-bottom-color: oklch(0.20 0.025 140 / 0.10);
+        box-shadow: 0 18px 36px oklch(0.20 0.025 140 / 0.12);
     }
     .nav-right {
         margin-left: auto;
+        gap: 0.35rem;
+        flex-shrink: 0;
     }
     .hamburger {
         display: inline-flex !important;
+        flex-shrink: 0;
     }
     nav .container {
-        padding: 0 0.5rem;
+        padding: 0 0.65rem;
+        gap: 0.4rem;
     }
     .logo-area {
-        gap: 0.25rem;
-        font-size: 1.1rem;
+        gap: 0.3rem;
+        font-size: 1rem;
+        flex-shrink: 1;
+        min-width: 0;
     }
     .logo-area img {
-        height: 40px;
-        width: 40px;
+        height: 32px;
+        width: 32px;
         margin: 0;
     }
     .lang-select-container {
@@ -148,14 +158,17 @@
         height: 14px;
     }
     .lang-dropdown {
-        font-size: 0.7rem;
+        min-width: 0;
+        max-width: 112px;
+        font-size: 0.72rem;
         /* Padding on the control (not the container) so the highlight fills
            the whole pill — matches the desktop rule in landing-controls.css. */
-        padding: 4px 24px 4px 10px;
+        padding: 4px 22px 4px 10px;
     }
     .lang-select-container .chevron-icon {
         width: 10px;
         height: 10px;
+        right: 8px;
     }
     .legal-card {
         padding: 1.5rem;

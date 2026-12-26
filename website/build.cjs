@@ -249,6 +249,12 @@ async function compile() {
     const inviteLinksName = `invite-links.${inviteLinksHash}.min.js`;
     const inviteLinksSRI = sha384(inviteLinksMin);
 
+    const sandboxRaw = fs.readFileSync(path.join(websiteDir, 'tutorial-sandbox.js'), 'utf8');
+    const sandboxMin = await minifyJS(sandboxRaw);
+    const sandboxHash = sha8(sandboxMin);
+    const sandboxName = `tutorial-sandbox.${sandboxHash}.min.js`;
+    const sandboxSRI = sha384(sandboxMin);
+
     const langRaw = fs.readFileSync(path.join(websiteDir, 'lang-init.js'), 'utf8');
     const langMin = await minifyJS(langRaw);
     const langHash = sha8(langMin);
@@ -264,6 +270,7 @@ async function compile() {
     }
     console.log(`  App: ${appName} (${(appMin.length/1024).toFixed(1)} KB, -${appPct}%)`);
     console.log(`  Invite links: ${inviteLinksName} (${(inviteLinksMin.length/1024).toFixed(1)} KB)`);
+    console.log(`  Tutorial sandbox: ${sandboxName} (${(sandboxMin.length/1024).toFixed(1)} KB)`);
     console.log(`  Lang: ${langName} (${(langMin.length/1024).toFixed(1)} KB, -${langPct}%)`);
 
     // ── 2. Clean stale minified output ──
@@ -281,6 +288,7 @@ async function compile() {
     }
     fs.writeFileSync(path.join(wwwDir, appName), appMin);
     fs.writeFileSync(path.join(wwwDir, inviteLinksName), inviteLinksMin);
+    fs.writeFileSync(path.join(wwwDir, sandboxName), sandboxMin);
     fs.writeFileSync(path.join(wwwDir, langName), langMin);
 
     // ── 3. Compile HTML templates ──
@@ -367,6 +375,50 @@ async function compile() {
 
         // Merge locale with English fallback for keys not present in current locale
         const mergedLocale = { ...englishLocale, ...locale };
+        if (compiled.includes('{{KSM_STRINGS_JSON}}')) {
+            const ksmMap = {
+                'auto-stop': mergedLocale.TUT_S_AUTO_STOP,
+                'copied-short': mergedLocale.TUT_S_COPIED,
+                'waiting': mergedLocale.TUT_S_WAITING,
+                'waiting-peer': mergedLocale.TUT_S_WAITING_PEER,
+                'in-sync': mergedLocale.TUT_S_IN_SYNC,
+                'status-online': mergedLocale.TUT_S_ONLINE,
+                'status-idle': mergedLocale.TUT_S_OFFLINE,
+                'created-toast': mergedLocale.TUT_S_CREATED,
+                'joined-toast': mergedLocale.TUT_S_JOINED,
+                'mira-joined': mergedLocale.TUT_S_MIRA_JOINED,
+                'tab-linked': mergedLocale.TUT_S_TAB_LINKED,
+                'non-video-toast': mergedLocale.TUT_S_NON_VIDEO,
+                'synced-toast': mergedLocale.TUT_S_SYNCED,
+                'jumped-toast': mergedLocale.TUT_S_JUMPED,
+                'drift-toast': mergedLocale.TUT_S_DRIFT_TOAST,
+                'host-blocked': mergedLocale.TUT_S_HOST_BLOCKED,
+                'setting-saved': mergedLocale.TUT_S_SETTING_SAVED,
+                'coach-1-host': mergedLocale.TUT_S_COACH_1_HOST,
+                'coach-1-guest': mergedLocale.TUT_S_COACH_1_GUEST,
+                'coach-2-host': mergedLocale.TUT_S_COACH_2_HOST,
+                'coach-2-sync': mergedLocale.TUT_S_COACH_2_SYNC,
+                'coach-3': mergedLocale.TUT_S_COACH_3,
+                'coach-4': mergedLocale.TUT_S_COACH_4,
+                'coach-drift': mergedLocale.TUT_S_COACH_DRIFT,
+                'coach-done': mergedLocale.TUT_S_COACH_DONE,
+                'created-evt': mergedLocale.TUT_S_EVT_CREATED,
+                'joined-evt': mergedLocale.TUT_S_EVT_JOINED,
+                'seek': mergedLocale.TUT_S_EVT_SEEK,
+                'drift-evt': mergedLocale.TUT_S_EVT_DRIFT,
+                'jump': mergedLocale.TUT_S_EVT_JUMP,
+                'synced-pill': mergedLocale.TUT_S_SYNCED_PILL,
+                'paused-mira': mergedLocale.TUT_S_PAUSED_MIRA,
+                'copied-toast': mergedLocale.TUT_M_COPIED,
+                'you': mergedLocale.TUT_M_YOU,
+                'play': mergedLocale.TUT_M_PLAY,
+                'pause': mergedLocale.TUT_M_PAUSE,
+                'sync': mergedLocale.TUT_M_SYNC,
+                'pick-placeholder': mergedLocale.TUT_M_SELECT
+            };
+            const safeJson = JSON.stringify(ksmMap).replace(/</g, '\\u003c');
+            compiled = compiled.replace('{{KSM_STRINGS_JSON}}', () => safeJson);
+        }
         for (const [key, value] of Object.entries(mergedLocale)) {
             compiled = compiled.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), () => value);
         }
@@ -704,6 +756,9 @@ async function compile() {
         });
         html = html.replace(/(<script\b[^>]*?\bsrc=")((?:\.\.\/)*\/?)invite-links\.min\.js"/g, (m, before, prefix) => {
             return `${before}${prefix}${inviteLinksName}" integrity="${inviteLinksSRI}" crossorigin="anonymous"`;
+        });
+        html = html.replace(/(<script\b[^>]*?\bsrc=")((?:\.\.\/)*\/?)tutorial-sandbox\.min\.js"/g, (m, before, prefix) => {
+            return `${before}${prefix}${sandboxName}" integrity="${sandboxSRI}" crossorigin="anonymous"`;
         });
         html = html.replace(/(<script\b[^>]*?\bsrc=")((?:\.\.\/)*\/?)lang-init\.min\.js"/g, (m, before, prefix) => {
             return `${before}${prefix}${langName}" integrity="${langSRI}" crossorigin="anonymous"`;

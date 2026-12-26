@@ -1306,7 +1306,7 @@ a.logo-area {
     background: transparent;
     border: none;
     border-radius: 10px;
-    color: var(--text-muted);
+    color: var(--text);
     cursor: pointer;
     flex-shrink: 0;
     transition: color 0.3s, transform 0.3s;
