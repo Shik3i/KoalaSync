@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "近日公開",
   "BTN_RESTART_TOUR": "チュートリアルを再起動",
   "BTN_RESTART_TOUR_TOOLTIP": "オンボーディングチュートリアルを再起動する",
+  "BTN_TUTORIAL": "チュートリアル",
+  "BTN_TUTORIAL_TOOLTIP": "ステップ別チュートリアルを開く",
   "HINT_SELECT_VIDEO": "ここで動画を選択してください！",
   "OPTION_TITLE_PRIVACY_FULL": "完全なタイトルを送信",
   "OPTION_TITLE_PRIVACY_EPISODE": "エピソードIDを送信",

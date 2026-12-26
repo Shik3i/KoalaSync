@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Çok yakında",
   "BTN_RESTART_TOUR": "Eğitimi Yeniden Başlat",
   "BTN_RESTART_TOUR_TOOLTIP": "Tanıtım eğitimini yeniden başlat",
+  "BTN_TUTORIAL": "Eğitim",
+  "BTN_TUTORIAL_TOOLTIP": "Adım adım eğitimi aç",
   "HINT_SELECT_VIDEO": "Videonuzu buradan seçin!",
   "OPTION_TITLE_PRIVACY_FULL": "Tam başlığı gönder",
   "OPTION_TITLE_PRIVACY_EPISODE": "Bölüm ID’sini gönder",

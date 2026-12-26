@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Prossimamente",
   "BTN_RESTART_TOUR": "Riavvia tutorial",
   "BTN_RESTART_TOUR_TOOLTIP": "Riavvia il tutorial introduttivo",
+  "BTN_TUTORIAL": "Tutorial",
+  "BTN_TUTORIAL_TOOLTIP": "Apri il tutorial passo passo",
   "HINT_SELECT_VIDEO": "Scegli il tuo video qui",
   "OPTION_TITLE_PRIVACY_FULL": "Invia titolo completo",
   "OPTION_TITLE_PRIVACY_EPISODE": "Invia ID episodio",

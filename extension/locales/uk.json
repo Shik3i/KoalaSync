@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Скоро буде",
   "BTN_RESTART_TOUR": "Перезапустіть підручник",
   "BTN_RESTART_TOUR_TOOLTIP": "Перезапустіть навчальний посібник із адаптації",
+  "BTN_TUTORIAL": "Інструкція",
+  "BTN_TUTORIAL_TOOLTIP": "Відкрити покрокову інструкцію",
   "HINT_SELECT_VIDEO": "Виберіть своє відео тут!",
   "OPTION_TITLE_PRIVACY_FULL": "Надсилати повну назву",
   "OPTION_TITLE_PRIVACY_EPISODE": "Надсилати ID епізоду",

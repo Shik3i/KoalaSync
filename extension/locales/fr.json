@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Bientôt disponible",
   "BTN_RESTART_TOUR": "Redémarrer le tutoriel",
   "BTN_RESTART_TOUR_TOOLTIP": "Recommencer le tutoriel d'intégration",
+  "BTN_TUTORIAL": "Tutoriel",
+  "BTN_TUTORIAL_TOOLTIP": "Ouvrir le tutoriel pas à pas",
   "HINT_SELECT_VIDEO": "Sélectionnez votre vidéo ici !",
   "OPTION_TITLE_PRIVACY_FULL": "Envoyer le titre complet",
   "OPTION_TITLE_PRIVACY_EPISODE": "Envoyer l’identifiant d’épisode",

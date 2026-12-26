@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Coming soon",
   "BTN_RESTART_TOUR": "Restart Tutorial",
   "BTN_RESTART_TOUR_TOOLTIP": "Restart the onboarding tutorial",
+  "BTN_TUTORIAL": "Tutorial",
+  "BTN_TUTORIAL_TOOLTIP": "Open the step-by-step tutorial",
   "HINT_SELECT_VIDEO": "Select your video here!",
   "OPTION_TITLE_PRIVACY_FULL": "Send full title",
   "OPTION_TITLE_PRIVACY_EPISODE": "Send episode ID",

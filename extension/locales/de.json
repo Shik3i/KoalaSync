@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Demnächst",
   "BTN_RESTART_TOUR": "Einführung neu starten",
   "BTN_RESTART_TOUR_TOOLTIP": "Startet die Einführung für neue Benutzer erneut",
+  "BTN_TUTORIAL": "Anleitung",
+  "BTN_TUTORIAL_TOOLTIP": "Schritt-für-Schritt-Anleitung öffnen",
   "HINT_SELECT_VIDEO": "Wähle hier dein Video aus!",
   "OPTION_TITLE_PRIVACY_FULL": "Voll senden",
   "OPTION_TITLE_PRIVACY_EPISODE": "Nur Episoden-ID senden",

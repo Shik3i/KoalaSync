@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Wkrótce",
   "BTN_RESTART_TOUR": "Uruchom samouczek ponownie",
   "BTN_RESTART_TOUR_TOOLTIP": "Uruchom ponownie samouczek powitalny",
+  "BTN_TUTORIAL": "Samouczek",
+  "BTN_TUTORIAL_TOOLTIP": "Otwórz samouczek krok po kroku",
   "HINT_SELECT_VIDEO": "Wybierz swoje wideo tutaj!",
   "OPTION_TITLE_PRIVACY_FULL": "Wysyłaj pełny tytuł",
   "OPTION_TITLE_PRIVACY_EPISODE": "Wysyłaj ID odcinka",
