@@ -457,6 +457,34 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.location.hash.includes('devfailure') || window.location.search.includes('devfailure')) devMode = 'failure';
         }
         
+        const revealJoinTutorial = (scrollIntoView = false, highlight = false) => {
+            const section = document.getElementById('join-tutorial');
+            const cue = document.getElementById('jtut-cue-btn');
+            if (!section || !cue) return;
+            section.hidden = false;
+            cue.setAttribute('aria-expanded', 'true');
+            if (highlight) cue.classList.add('is-highlighted');
+            if (scrollIntoView && typeof section.scrollIntoView === 'function') {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        const initJoinTutorialCue = () => {
+            const section = document.getElementById('join-tutorial');
+            const cue = document.getElementById('jtut-cue-btn');
+            if (!section || !cue || cue.dataset.ready === '1') return;
+            cue.dataset.ready = '1';
+            cue.addEventListener('click', () => {
+                if (!section.hidden) {
+                    section.hidden = true;
+                    cue.setAttribute('aria-expanded', 'false');
+                } else {
+                    revealJoinTutorial(true, false);
+                }
+            });
+        };
+        initJoinTutorialCue();
+
         if (isJoinPage && devMode) {
             setTimeout(() => {
                 const displayRoom = document.getElementById('display-room-id');
@@ -503,6 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         
                         if (actions) {
                             if (!isInstalled) {
+                                revealJoinTutorial(false, true);
                                 const isFirefox = navigator.userAgent.includes('Firefox');
                                 if (isFirefox) {
                                     actions.innerHTML = `
@@ -622,6 +651,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const isJoinPage = window.location.pathname.includes('join');
         
         if (isJoinPage) {
+            const tutSection = document.getElementById('join-tutorial');
+            const tutCue = document.getElementById('jtut-cue-btn');
+            if (tutSection && tutCue) {
+                tutSection.hidden = false;
+                tutCue.setAttribute('aria-expanded', 'true');
+                tutCue.classList.add('is-highlighted');
+            }
             const icon = document.getElementById('join-status-icon');
             const title = document.getElementById('join-title');
             const actions = document.getElementById('join-actions');

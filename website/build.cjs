@@ -379,7 +379,7 @@ async function compile() {
             const ksmMap = {
                 'auto-stop': mergedLocale.TUT_S_AUTO_STOP,
                 'copied-short': mergedLocale.TUT_S_COPIED,
-                'waiting': mergedLocale.TUT_S_WAITING,
+                'waiting': mergedLocale.TUT_EXT_NO_COMMANDS,
                 'waiting-peer': mergedLocale.TUT_S_WAITING_PEER,
                 'in-sync': mergedLocale.TUT_S_IN_SYNC,
                 'status-online': mergedLocale.TUT_S_ONLINE,
@@ -395,6 +395,7 @@ async function compile() {
                 'host-blocked': mergedLocale.TUT_S_HOST_BLOCKED,
                 'setting-saved': mergedLocale.TUT_S_SETTING_SAVED,
                 'coach-1-host': mergedLocale.TUT_S_COACH_1_HOST,
+                'coach-icon': mergedLocale.TUT_S_COACH_ICON,
                 'coach-1-guest': mergedLocale.TUT_S_COACH_1_GUEST,
                 'coach-2-host': mergedLocale.TUT_S_COACH_2_HOST,
                 'coach-2-sync': mergedLocale.TUT_S_COACH_2_SYNC,

@@ -1,5 +1,6 @@
-/* Interactive KoalaSync Tutorial Sandbox
- * Tactile, fully localized simulator of both Host and Guest flows with zero dependencies.
+/* Interactive KoalaSync Browser & 1:1 Extension Popup Sandbox
+ * Popup starts CLOSED and opens/closes from the browser toolbar icon,
+ * floating over the pure full-bleed streaming video just like real Chrome/Firefox.
  */
 (() => {
     'use strict';
@@ -45,11 +46,13 @@
             }
         })();
 
+        const defaultRole = root.getAttribute('data-default-role') === 'guest' ? 'guest' : 'host';
         const state = {
-            role: root.getAttribute('data-default-role') === 'guest' ? 'guest' : 'host',
-            step: 1, // 1: create/open invite, 2: invite/join, 3: pick tab, 4: sync live
-            activeTab: 'room', // room | sync | status | settings
-            browserTab: root.getAttribute('data-default-role') === 'guest' ? 'join' : 'video', // video | join
+            role: defaultRole,
+            popupOpen: false, // Closed by default — user clicks toolbar icon to open!
+            step: 1,
+            activeTab: 'room', // room | sync | settings | status
+            browserTab: defaultRole === 'guest' ? 'join' : 'video', // video | join
             roomJoined: false,
             inviteCopied: false,
             miraJoined: false,
@@ -71,7 +74,6 @@
             lastTick: Date.now()
         };
 
-        // Localized copy resolver: reads flat 15-lang map (tutorial.html) or {en,de} map (join.html)
         const t = (key, fallback, vars) => {
             const de = document.documentElement.classList.contains('lang-de');
             let value = '';
@@ -95,11 +97,14 @@
         const ui = {
             roleBtns: root.querySelectorAll('[data-ksm-role]'),
             stepBtns: root.querySelectorAll('[data-ksm-step]'),
-            progressBar: root.querySelector('.ksm-tour-fill'),
             autoBtn: root.querySelector('[data-ksm-action="auto"]'),
             resetBtn: root.querySelector('[data-ksm-action="reset"]'),
             browserTabs: root.querySelectorAll('[data-ksm-btab]'),
             urlText: root.querySelector('[data-ksm-url]'),
+            toolbarBtn: root.querySelector('[data-ksm-action="toggle-popup"]'),
+            viewport: root.querySelector('.ksm-viewport'),
+            popup: root.querySelector('.ksm-popup'),
+            popupCaret: root.querySelector('.ksm-popup-caret'),
             videoView: root.querySelector('[data-ksm-view="video"]'),
             joinView: root.querySelector('[data-ksm-view="join"]'),
             joinBtn: root.querySelector('[data-ksm-action="join-from-page"]'),
@@ -111,32 +116,26 @@
             playerPlayBtn: root.querySelector('[data-ksm-action="player-toggle"]'),
             playerScrub: root.querySelector('[data-ksm-scrub]'),
             playerTime: root.querySelector('[data-ksm-time]'),
-            youBar: root.querySelector('[data-ksm-you-bar]'),
-            miraBar: root.querySelector('[data-ksm-mira-bar]'),
-            youTimeEl: root.querySelector('[data-ksm-you-time]'),
-            miraTimeEl: root.querySelector('[data-ksm-mira-time]'),
-            driftChip: root.querySelector('[data-ksm-drift]'),
-            miraWatchCard: root.querySelector('[data-ksm-mira-card]'),
-            simDriftBtn: root.querySelector('[data-ksm-action="drift"]'),
-            miraPauseBtn: root.querySelector('[data-ksm-action="mira-toggle"]'),
             tabs: root.querySelectorAll('[data-ksm-tab]'),
             panes: root.querySelectorAll('[data-ksm-pane]'),
-            createBtn: root.querySelector('[data-ksm-action="create"]'),
-            guestJoinBtn: root.querySelector('[data-ksm-action="guest-join"]'),
+            createBtns: root.querySelectorAll('[data-ksm-action="create"]'),
+            leaveBtn: root.querySelector('[data-ksm-action="leave"]'),
             copyBtns: root.querySelectorAll('[data-ksm-action="copy"]'),
-            gotoSyncBtn: root.querySelector('[data-ksm-action="goto-sync"]'),
-            roomIdleHost: root.querySelector('[data-ksm-room="idle-host"]'),
-            roomIdleGuest: root.querySelector('[data-ksm-room="idle-guest"]'),
+            roomIdle: root.querySelector('[data-ksm-room="idle"]'),
             roomActive: root.querySelector('[data-ksm-room="active"]'),
+            syncInactive: root.querySelector('[data-ksm-sync="inactive"]'),
+            syncActive: root.querySelector('[data-ksm-sync="active"]'),
             miraPeer: root.querySelector('[data-ksm-peer-mira]'),
             youBadge: root.querySelector('[data-ksm-you-badge]'),
             miraBadge: root.querySelector('[data-ksm-mira-badge]'),
+            hostRoleBadge: root.querySelector('[data-ksm-host-role]'),
+            hostToggleRow: root.querySelector('[data-ksm-host-row]'),
+            hostGuestNote: root.querySelector('[data-ksm-host-guest-note]'),
             selectTrigger: root.querySelector('[data-ksm-action="toggle-select"]'),
             selectLabel: root.querySelector('[data-ksm-select-label]'),
             selectMenu: root.querySelector('[data-ksm-select-menu]'),
             selectOpts: root.querySelectorAll('[data-ksm-pick-video]'),
             selectHint: root.querySelector('[data-ksm-select-hint]'),
-            controlsWrap: root.querySelector('[data-ksm-controls]'),
             playBtn: root.querySelector('[data-ksm-action="play"]'),
             pauseBtn: root.querySelector('[data-ksm-action="pause"]'),
             syncBtn: root.querySelector('[data-ksm-action="sync"]'),
@@ -148,8 +147,7 @@
             statusDrift: root.querySelector('[data-ksm-status-drift]'),
             statusState: root.querySelector('[data-ksm-status-state]'),
             hostOnlyToggle: root.querySelector('[data-ksm-setting="host-only"]'),
-            thresholdSelect: root.querySelector('[data-ksm-setting="threshold"]'),
-            hostLockNote: root.querySelector('[data-ksm-host-lock]')
+            thresholdSelect: root.querySelector('[data-ksm-setting="threshold"]')
         };
 
         const showToast = (message) => {
@@ -162,14 +160,14 @@
             }, 2200);
         };
 
-        const triggerSyncPulse = (direction = 'popup-to-player') => {
+        const triggerSyncPulse = () => {
             if (isReducedMotion) return;
-            root.classList.remove('is-pulsing', 'is-pulsing-reverse');
+            root.classList.remove('is-pulsing');
             void root.offsetWidth;
-            root.classList.add(direction === 'player-to-popup' ? 'is-pulsing-reverse' : 'is-pulsing');
+            root.classList.add('is-pulsing');
             window.clearTimeout(state.pulseTimer);
             state.pulseTimer = window.setTimeout(() => {
-                root.classList.remove('is-pulsing', 'is-pulsing-reverse');
+                root.classList.remove('is-pulsing');
             }, 720);
         };
 
@@ -187,7 +185,7 @@
                     const who = item.actor === '__you__' ? t('you', ['You', 'Du']) : item.actor;
                     return `${t(item.actionKey, item.fallbackPair)} · ${formatTime(item.atTime)} · ${who}`;
                 })
-                : [t('waiting', ['Ready — press Play to test sync', 'Bereit – drück Play zum Testen'])];
+                : [t('waiting', ['No recent commands', 'Keine aktuellen Befehle'])];
             rows.forEach((line, idx) => {
                 const div = document.createElement('div');
                 div.className = idx === 0 ? 'ksm-activity-row is-latest' : 'ksm-activity-row';
@@ -216,19 +214,31 @@
             let target = null;
 
             if (!state.roomJoined) {
-                if (state.role === 'host') {
-                    text = t('coach-1-host', [
-                        'Step 1: Click "+ Create New Room" in the popup to start.',
-                        'Schritt 1: Klick im Popup auf „+ Neuer Raum“, um zu starten.'
-                    ]);
-                    target = ui.createBtn;
-                } else {
+                if (state.role === 'guest' && state.browserTab === 'join' && !state.popupOpen) {
                     text = t('coach-1-guest', [
                         'Step 1: Click "Join Room" to connect using your friend’s link.',
                         'Schritt 1: Klick auf „Beitreten“, um dem Link deines Hosts zu folgen.'
                     ]);
-                    target = state.browserTab === 'join' ? ui.joinBtn : ui.guestJoinBtn;
+                    target = ui.joinBtn;
+                } else if (!state.popupOpen) {
+                    text = t('coach-icon', [
+                        'Click the glowing KoalaSync icon in the browser toolbar (top right) to open the extension!',
+                        'Klick oben rechts in der Browserleiste auf das leuchtende KoalaSync-Icon, um das Add-on zu öffnen!'
+                    ]);
+                    target = ui.toolbarBtn;
+                } else {
+                    text = t('coach-1-host', [
+                        'Step 1: Click "+ Create New Room" in the popup to start.',
+                        'Schritt 1: Klick im Popup auf „+ Neuer Raum“, um zu starten.'
+                    ]);
+                    target = ui.createBtns[0] || null;
                 }
+            } else if (!state.popupOpen) {
+                text = t('coach-icon', [
+                    'Click the KoalaSync icon in the browser toolbar (top right) to open the extension!',
+                    'Klick oben rechts in der Browserleiste auf das KoalaSync-Icon, um das Add-on zu öffnen!'
+                ]);
+                target = ui.toolbarBtn;
             } else if (state.role === 'host' && !state.inviteCopied && !state.miraJoined) {
                 text = t('coach-2-host', [
                     'Step 2: Copy the invite link — Mira will join right after.',
@@ -240,7 +250,7 @@
                     'Nice! Now switch to the Sync tab to pick your video.',
                     'Super! Wechsel jetzt zum Sync-Tab, um dein Video zu wählen.'
                 ]);
-                target = ui.gotoSyncBtn || root.querySelector('[data-ksm-tab="sync"]');
+                target = root.querySelector('[data-ksm-tab="sync"]');
             } else if (!state.videoPicked) {
                 text = t('coach-3', [
                     'Step 3: Open "Select Video" and choose your open streaming tab.',
@@ -283,7 +293,6 @@
 
         const renderTimeline = () => {
             const pctYou = (state.youTime / DURATION) * 100;
-            const pctMira = (state.miraTime / DURATION) * 100;
             const drift = state.youTime - state.miraTime;
             const absDrift = Math.abs(drift);
             const isDrifted = absDrift >= 1.5;
@@ -293,24 +302,6 @@
                 ui.playerScrub.style.setProperty('--ksm-pct', `${pctYou.toFixed(2)}%`);
             }
             if (ui.playerTime) ui.playerTime.textContent = `${formatTime(state.youTime)} / 45:00`;
-            if (ui.youBar) ui.youBar.style.width = `${pctYou.toFixed(2)}%`;
-            if (ui.miraBar) ui.miraBar.style.width = `${pctMira.toFixed(2)}%`;
-            if (ui.youTimeEl) ui.youTimeEl.textContent = formatTime(state.youTime);
-            if (ui.miraTimeEl) ui.miraTimeEl.textContent = formatTime(state.miraTime);
-
-            if (ui.miraWatchCard) ui.miraWatchCard.classList.toggle('is-drifted', state.miraJoined && isDrifted);
-
-            if (ui.driftChip) {
-                ui.driftChip.classList.toggle('is-drifted', isDrifted);
-                if (!state.miraJoined) {
-                    ui.driftChip.textContent = t('waiting-peer', ['Waiting for friend…', 'Wartet auf Freund …']);
-                } else if (isDrifted) {
-                    const sign = drift > 0 ? '+' : '-';
-                    ui.driftChip.textContent = `Δ ${sign}${absDrift.toFixed(1)}s`;
-                } else {
-                    ui.driftChip.textContent = t('in-sync', ['In sync · Δ 0.03s', 'Synchron · Δ 0.03s']);
-                }
-            }
 
             if (ui.playerStatusPill) {
                 const showPill = state.miraJoined && state.videoPicked;
@@ -335,16 +326,25 @@
             state.step = computeStep();
             root.dataset.role = state.role;
             root.dataset.step = String(state.step);
-            root.dataset.tab = state.activeTab;
-            root.dataset.playing = state.playing ? '1' : '0';
-            root.dataset.video = state.videoSource;
+            root.dataset.joined = state.roomJoined ? '1' : '0';
+            root.dataset.popup = state.popupOpen ? '1' : '0';
 
+            // Popup open/closed state anchored to toolbar button
+            if (ui.popup) ui.popup.hidden = !state.popupOpen;
+            if (ui.popupCaret) ui.popupCaret.hidden = !state.popupOpen;
+            if (ui.toolbarBtn) {
+                ui.toolbarBtn.classList.toggle('is-open', state.popupOpen);
+                ui.toolbarBtn.setAttribute('aria-expanded', String(state.popupOpen));
+            }
+
+            // Role buttons
             ui.roleBtns.forEach(btn => {
                 const active = btn.getAttribute('data-ksm-role') === state.role;
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-pressed', String(active));
             });
 
+            // Tour steps
             ui.stepBtns.forEach(btn => {
                 const s = Number(btn.getAttribute('data-ksm-step'));
                 const isDone = s < state.step || (s === 4 && state.videoPicked && state.activity.length > 0);
@@ -354,10 +354,8 @@
                 const badge = btn.querySelector('b');
                 if (badge) badge.textContent = isDone && s !== state.step ? '✓' : String(s);
             });
-            if (ui.progressBar) {
-                ui.progressBar.style.width = `${((state.step - 1) / 3) * 100}%`;
-            }
 
+            // Browser tabs & mutually exclusive pure views
             ui.browserTabs.forEach(btn => {
                 const isActive = btn.getAttribute('data-ksm-btab') === state.browserTab;
                 btn.classList.toggle('is-active', isActive);
@@ -393,30 +391,35 @@
                 ui.playerOverlayBtn.classList.toggle('is-playing', state.playing);
             }
 
-            if (ui.miraWatchCard) {
-                ui.miraWatchCard.classList.toggle('is-joined', state.miraJoined);
-            }
-
+            // Popup tabs
             ui.tabs.forEach(btn => {
                 const active = btn.getAttribute('data-ksm-tab') === state.activeTab;
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-selected', String(active));
             });
             ui.panes.forEach(pane => {
-                const active = pane.getAttribute('data-ksm-pane') === state.activeTab;
-                pane.classList.toggle('is-active', active);
-                pane.hidden = !active;
+                pane.hidden = pane.getAttribute('data-ksm-pane') !== state.activeTab;
             });
 
-            if (ui.roomIdleHost) ui.roomIdleHost.hidden = state.roomJoined || state.role !== 'host';
-            if (ui.roomIdleGuest) ui.roomIdleGuest.hidden = state.roomJoined || state.role !== 'guest';
+            // Room & Sync conditional views (matching real extension 1:1!)
+            if (ui.roomIdle) ui.roomIdle.hidden = state.roomJoined;
             if (ui.roomActive) ui.roomActive.hidden = !state.roomJoined;
+            if (ui.syncInactive) ui.syncInactive.hidden = state.roomJoined;
+            if (ui.syncActive) ui.syncActive.hidden = !state.roomJoined;
+
             if (ui.miraPeer) ui.miraPeer.classList.toggle('is-visible', state.miraJoined);
             if (ui.youBadge) ui.youBadge.hidden = state.role !== 'host';
             if (ui.miraBadge) ui.miraBadge.hidden = state.role !== 'guest';
+            if (ui.hostRoleBadge) ui.hostRoleBadge.textContent = state.role === 'host' ? 'HOST' : 'GUEST';
+            if (ui.hostToggleRow) ui.hostToggleRow.hidden = state.role !== 'host';
+            if (ui.hostGuestNote) ui.hostGuestNote.hidden = state.role !== 'guest' || !state.hostOnly;
 
+            // Preserve localized copy button labels
             ui.copyBtns.forEach(btn => {
-                btn.classList.toggle('is-copied', state.inviteCopied);
+                if (btn.getAttribute('data-copy-kind') === 'icon') {
+                    btn.textContent = state.inviteCopied ? '✓' : '📋';
+                    return;
+                }
                 if (!btn.dataset.origEn && btn.querySelector('[lang="en"]')) {
                     btn.dataset.origEn = btn.querySelector('[lang="en"]').textContent.trim();
                     btn.dataset.origDe = btn.querySelector('[lang="de"]').textContent.trim();
@@ -439,7 +442,7 @@
                 const origPh = ui.selectLabel.dataset.origEn ? (de ? ui.selectLabel.dataset.origDe : ui.selectLabel.dataset.origEn) : ui.selectLabel.dataset.origLabel;
                 ui.selectLabel.textContent = state.videoPicked
                     ? (state.videoSource === 'youtube' ? 'Lofi Girl — YouTube' : 'Stranger Things · S4E1 — Netflix')
-                    : (origPh || t('pick-placeholder', ['Choose a video tab…', 'Video-Tab wählen …']));
+                    : (origPh || t('pick-placeholder', ['-- Select a Tab --', '-- Tab wählen --']));
             }
             if (ui.selectTrigger) {
                 ui.selectTrigger.classList.toggle('has-value', state.videoPicked);
@@ -449,21 +452,10 @@
             if (ui.selectHint) ui.selectHint.hidden = state.videoPicked;
 
             const locked = !canControl();
-            if (ui.controlsWrap) {
-                ui.controlsWrap.classList.toggle('is-locked', !state.videoPicked);
-                ui.controlsWrap.classList.toggle('is-host-locked', locked);
-            }
-            if (ui.playBtn) {
-                ui.playBtn.disabled = !state.videoPicked || locked;
-                ui.playBtn.classList.toggle('is-active', state.playing);
-            }
-            if (ui.pauseBtn) {
-                ui.pauseBtn.disabled = !state.videoPicked || locked;
-                ui.pauseBtn.classList.toggle('is-active', !state.playing && state.videoPicked);
-            }
+            if (ui.playBtn) ui.playBtn.disabled = !state.videoPicked || locked;
+            if (ui.pauseBtn) ui.pauseBtn.disabled = !state.videoPicked || locked;
             if (ui.syncBtn) ui.syncBtn.disabled = !state.videoPicked;
             if (ui.jumpBtn) ui.jumpBtn.disabled = !state.videoPicked;
-            if (ui.hostLockNote) ui.hostLockNote.hidden = !locked;
 
             if (ui.statusRoom) ui.statusRoom.textContent = state.roomJoined ? ROOM_ID : '—';
             if (ui.statusState) {
@@ -502,7 +494,7 @@
                 state.miraJoined = true;
                 showToast(t('mira-joined', ['Mira joined the room!', 'Mira ist beigetreten!']));
                 pushActivity('joined-evt', ['Joined', 'Beigetreten'], 'Mira', state.youTime);
-                triggerSyncPulse('popup-to-player');
+                triggerSyncPulse();
                 render();
             }, 650);
         };
@@ -510,17 +502,30 @@
         const doJoinRoom = () => {
             if (state.roomJoined) return;
             state.roomJoined = true;
+            state.popupOpen = true;
             state.activeTab = 'room';
             if (state.role === 'guest') {
                 state.miraJoined = true;
                 state.browserTab = 'video';
                 showToast(t('joined-toast', ['Joined SILENT-EAGLE-90!', 'SILENT-EAGLE-90 beigetreten!']));
                 pushActivity('joined-evt', ['Joined', 'Beigetreten'], '__you__', state.youTime);
-                triggerSyncPulse('popup-to-player');
             } else {
                 showToast(t('created-toast', ['Room created!', 'Raum erstellt!']));
                 pushActivity('created-evt', ['Created', 'Erstellt'], '__you__', state.youTime);
             }
+            triggerSyncPulse();
+            render();
+        };
+
+        const doLeaveRoom = () => {
+            window.clearTimeout(state.miraTimer);
+            state.roomJoined = false;
+            state.inviteCopied = false;
+            state.miraJoined = false;
+            state.videoPicked = false;
+            state.playing = false;
+            state.activeTab = 'room';
+            state.activity = [];
             render();
         };
 
@@ -547,7 +552,7 @@
                 state.miraJoined = true;
             }
             state.activeTab = 'sync';
-            triggerSyncPulse('popup-to-player');
+            triggerSyncPulse();
             showToast(t('tab-linked', ['Video tab connected!', 'Video-Tab verbunden!']));
             render();
         };
@@ -564,14 +569,14 @@
                 state.miraTime = state.youTime;
             }
             pushActivity(wantPlay ? 'play' : 'pause', wantPlay ? ['Play', 'Abspielen'] : ['Pause', 'Pause'], actor, state.youTime);
-            triggerSyncPulse(actor === 'Mira' ? 'player-to-popup' : 'popup-to-player');
+            triggerSyncPulse();
             render();
         };
 
         const doSync = () => {
             state.miraTime = state.youTime;
             pushActivity('sync', ['Sync', 'Sync'], '__you__', state.youTime);
-            triggerSyncPulse('popup-to-player');
+            triggerSyncPulse();
             showToast(t('synced-toast', ['Synced at {t}', 'Synchron bei {t}'], { t: formatTime(state.youTime) }));
             render();
         };
@@ -579,7 +584,7 @@
         const doJump = () => {
             state.youTime = state.miraTime;
             pushActivity('jump', ['Jumped to Mira', 'Zu Mira gesprungen'], '__you__', state.youTime);
-            triggerSyncPulse('player-to-popup');
+            triggerSyncPulse();
             showToast(t('jumped-toast', ['Jumped to {t}', 'Gesprungen zu {t}'], { t: formatTime(state.youTime) }));
             render();
         };
@@ -593,6 +598,7 @@
         const jumpToStep = (step) => {
             state.selectOpen = false;
             if (step === 1) {
+                state.popupOpen = false; // Start from clean browser!
                 state.roomJoined = false;
                 state.inviteCopied = false;
                 state.miraJoined = false;
@@ -605,6 +611,7 @@
                 state.activeTab = 'room';
                 state.browserTab = state.role === 'guest' ? 'join' : 'video';
             } else if (step === 2) {
+                state.popupOpen = true;
                 state.roomJoined = true;
                 state.videoPicked = false;
                 state.playing = false;
@@ -613,6 +620,7 @@
                 if (state.role === 'guest') state.miraJoined = true;
                 else scheduleMiraJoin();
             } else if (step === 3) {
+                state.popupOpen = true;
                 state.roomJoined = true;
                 state.miraJoined = true;
                 state.videoPicked = false;
@@ -620,6 +628,7 @@
                 state.activeTab = 'sync';
                 state.browserTab = 'video';
             } else if (step === 4) {
+                state.popupOpen = true;
                 state.roomJoined = true;
                 state.miraJoined = true;
                 state.videoPicked = true;
@@ -648,10 +657,14 @@
                 return;
             }
             state.autoTour = true;
-            let cursor = state.step;
+            let cursor = state.popupOpen ? state.step : 0;
             const advance = () => {
                 if (!state.autoTour) return;
-                if (cursor === 1) {
+                if (cursor === 0) {
+                    state.popupOpen = true;
+                    render();
+                    cursor = 1;
+                } else if (cursor === 1) {
                     doJoinRoom();
                     cursor = 2;
                 } else if (cursor === 2) {
@@ -670,19 +683,51 @@
                         render();
                         window.setTimeout(() => {
                             if (state.autoTour) doSync();
-                        }, 1100);
+                        }, 1000);
                         cursor = 5;
                     }
                 } else {
                     jumpToStep(1);
-                    cursor = 1;
+                    cursor = 0;
                 }
             };
             render();
-            state.autoTimer = window.setInterval(advance, 2400);
+            state.autoTimer = window.setInterval(advance, 2200);
         };
 
-        // Wire events
+        // Wire toolbar icon toggle (REAL extension behavior!)
+        if (ui.toolbarBtn) {
+            ui.toolbarBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                stopAutoTour();
+                state.popupOpen = !state.popupOpen;
+                state.selectOpen = false;
+                render();
+            });
+        }
+
+        // Prevent clicks inside popup from closing it
+        if (ui.popup) {
+            ui.popup.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (state.selectOpen && !e.target.closest('.ksm-select-wrap')) {
+                    state.selectOpen = false;
+                    render();
+                }
+            });
+        }
+
+        // Clicking outside popup on the webpage closes the popup (just like Chrome/Firefox!)
+        if (ui.viewport) {
+            ui.viewport.addEventListener('click', (e) => {
+                if (!state.popupOpen) return;
+                if (e.target.closest('[data-ksm-action="player-overlay"], [data-ksm-action="player-toggle"], [data-ksm-scrub], [data-ksm-action="join-from-page"]')) return;
+                state.popupOpen = false;
+                state.selectOpen = false;
+                render();
+            });
+        }
+
         ui.roleBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 stopAutoTour();
@@ -709,18 +754,9 @@
         });
 
         if (ui.joinBtn) ui.joinBtn.addEventListener('click', () => { stopAutoTour(); doJoinRoom(); });
-        if (ui.createBtn) ui.createBtn.addEventListener('click', () => { stopAutoTour(); doJoinRoom(); });
-        if (ui.guestJoinBtn) ui.guestJoinBtn.addEventListener('click', () => { stopAutoTour(); doJoinRoom(); });
-
+        ui.createBtns.forEach(btn => btn.addEventListener('click', () => { stopAutoTour(); doJoinRoom(); }));
+        if (ui.leaveBtn) ui.leaveBtn.addEventListener('click', () => { stopAutoTour(); doLeaveRoom(); });
         ui.copyBtns.forEach(btn => btn.addEventListener('click', () => { stopAutoTour(); doCopyInvite(); }));
-
-        if (ui.gotoSyncBtn) {
-            ui.gotoSyncBtn.addEventListener('click', () => {
-                stopAutoTour();
-                state.activeTab = 'sync';
-                render();
-            });
-        }
 
         ui.tabs.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -748,15 +784,12 @@
             });
         });
 
-        root.addEventListener('click', () => {
-            if (state.selectOpen) {
-                state.selectOpen = false;
-                render();
-            }
-        });
-
-        // Spacebar shortcut when focused inside sandbox
         root.addEventListener('keydown', (e) => {
+            if (e.code === 'Escape' && state.popupOpen) {
+                state.popupOpen = false;
+                render();
+                return;
+            }
             if (e.code !== 'Space') return;
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
             if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'a') return;
@@ -770,18 +803,8 @@
         if (ui.syncBtn) ui.syncBtn.addEventListener('click', () => { stopAutoTour(); doSync(); });
         if (ui.jumpBtn) ui.jumpBtn.addEventListener('click', () => { stopAutoTour(); doJump(); });
 
-        if (ui.playerPlayBtn) {
-            ui.playerPlayBtn.addEventListener('click', () => {
-                stopAutoTour();
-                doPlayPause(!state.playing);
-            });
-        }
-        if (ui.playerOverlayBtn) {
-            ui.playerOverlayBtn.addEventListener('click', () => {
-                stopAutoTour();
-                doPlayPause(!state.playing);
-            });
-        }
+        if (ui.playerPlayBtn) ui.playerPlayBtn.addEventListener('click', () => { stopAutoTour(); doPlayPause(!state.playing); });
+        if (ui.playerOverlayBtn) ui.playerOverlayBtn.addEventListener('click', () => { stopAutoTour(); doPlayPause(!state.playing); });
 
         if (ui.playerScrub) {
             ui.playerScrub.addEventListener('input', () => {
@@ -796,41 +819,8 @@
             ui.playerScrub.addEventListener('change', () => {
                 if (state.videoPicked) {
                     pushActivity('seek', ['Seek', 'Spulen'], '__you__', state.youTime);
-                    triggerSyncPulse('player-to-popup');
+                    triggerSyncPulse();
                 }
-            });
-        }
-
-        if (ui.simDriftBtn) {
-            ui.simDriftBtn.addEventListener('click', () => {
-                stopAutoTour();
-                if (!state.roomJoined) state.roomJoined = true;
-                if (!state.miraJoined) state.miraJoined = true;
-                if (!state.videoPicked) state.videoPicked = true;
-                state.activeTab = 'sync';
-                state.browserTab = 'video';
-                state.miraTime = Math.min(DURATION, state.youTime + 12);
-                pushActivity('drift-evt', ['Buffered', 'Buffering'], 'Mira', state.miraTime);
-                showToast(t('drift-toast', ['Mira drifted +12s — press Sync or Jump!', 'Mira liegt +12s voraus – teste Sync!']));
-                render();
-            });
-        }
-
-        if (ui.miraPauseBtn) {
-            ui.miraPauseBtn.addEventListener('click', () => {
-                stopAutoTour();
-                if (!state.miraJoined) {
-                    state.roomJoined = true;
-                    state.miraJoined = true;
-                }
-                if (!state.videoPicked) state.videoPicked = true;
-                state.activeTab = 'sync';
-                state.browserTab = 'video';
-                if (state.hostOnly && state.role === 'host') {
-                    showToast(t('host-blocked', ['Host-only mode is ON — Mira cannot pause!', 'Nur-Host-Modus ist AN – Mira darf nicht pausieren!']));
-                    return;
-                }
-                doPlayPause(!state.playing, 'Mira');
             });
         }
 
@@ -848,7 +838,6 @@
             });
         }
 
-        // Re-render dynamically when language switches live on /join (lang-de toggled on <html>)
         if (typeof window.MutationObserver === 'function' && dictRaw && dictRaw.en && dictRaw.de) {
             let lastDe = document.documentElement.classList.contains('lang-de');
             const obs = new window.MutationObserver(() => {
@@ -861,7 +850,6 @@
             obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         }
 
-        // Smooth playback clock
         window.setInterval(() => {
             const now = Date.now();
             const dt = (now - state.lastTick) / 1000;

@@ -192,9 +192,29 @@
             <p class="tut-lead">{{TUT_LEAD}}</p>
         </header>
 
+        <section class="tut-clarity" aria-label="{{TUT_DO_TITLE}} / {{TUT_DONT_TITLE}}">
+            <div class="tut-clarity-card is-do">
+                <h2><span aria-hidden="true">✓</span> {{TUT_DO_TITLE}}</h2>
+                <ul>
+                    <li>{{TUT_DO_1}}</li>
+                    <li>{{TUT_DO_2}}</li>
+                    <li>{{TUT_DO_3}}</li>
+                </ul>
+            </div>
+            <div class="tut-clarity-card is-dont">
+                <h2><span aria-hidden="true">✕</span> {{TUT_DONT_TITLE}}</h2>
+                <ul>
+                    <li>{{TUT_DONT_1}}</li>
+                    <li>{{TUT_DONT_2}}</li>
+                    <li>{{TUT_DONT_3}}</li>
+                </ul>
+            </div>
+            <p class="tut-prereq">{{TUT_PREREQ}}</p>
+        </section>
+
     <div class="ksm" data-ksm-sandbox data-default-role="host" role="region" aria-label="{{TUT_S_LIVE_BADGE}}">
         <script type="application/json" data-ksm-strings>{{KSM_STRINGS_JSON}}</script>
-        <div class="ksm-eyebrow-wrap"><span class="ksm-eyebrow"><i></i>{{TUT_S_LIVE_BADGE}}</span></div>
+        <div class="ksm-eyebrow-wrap"><span class="ksm-eyebrow">{{TUT_S_LIVE_BADGE}}</span></div>
         <div class="ksm-tour">
             <div class="ksm-role-switch" role="group" aria-label="Perspective">
                 <button type="button" class="ksm-role-btn is-active" data-ksm-role="host" aria-pressed="true">{{TUT_S_HOST}}</button>
@@ -211,7 +231,6 @@
                 <button type="button" class="ksm-tour-btn" data-ksm-action="reset" title="{{TUT_S_RESET}}">↺ {{TUT_S_RESET}}</button>
             </div>
         </div>
-        <div class="ksm-tour-progress" aria-hidden="true"><i class="ksm-tour-fill"></i></div>
 
         <div class="ksm-frame">
             <div class="ksm-chrome">
@@ -226,131 +245,124 @@
                     <span class="ksm-lock" aria-hidden="true">&#128274;</span>
                     <span data-ksm-url>netflix.com/watch/81234567</span>
                 </span>
-                <span class="ksm-toolbar-icon" aria-hidden="true"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="15" height="15" loading="lazy" decoding="async"></span>
+                <button type="button" class="ksm-toolbar-btn" data-ksm-action="toggle-popup" aria-expanded="false" aria-label="KoalaSync" title="KoalaSync">
+                    <img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="20" height="20" loading="lazy" decoding="async">
+                </button>
             </div>
 
-            <div class="ksm-stage">
-                <span class="ksm-sync-beam" aria-hidden="true"></span>
-
-                <div class="ksm-page">
-                    <!-- Streaming Video Tab -->
-                    <div data-ksm-view="video">
-                        <div class="ksm-player" data-source="netflix">
-                            <div class="ksm-player-ambient" aria-hidden="true"></div>
-                            <div class="ksm-player-ripple" aria-hidden="true"></div>
-                            <div class="ksm-player-top">
-                                <div>
-                                    <div class="ksm-player-title" data-ksm-player-title>Stranger Things</div>
-                                    <div class="ksm-player-sub" data-ksm-player-sub>S4E1 &#183; Chapter One</div>
-                                </div>
-                                <span class="ksm-player-pill" data-ksm-player-pill hidden></span>
-                                <span class="ksm-player-live-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="ksm-viewport">
+                <!-- PURE FULL-BLEED NETFLIX VIDEO TAB -->
+                <div class="ksm-view" data-ksm-view="video">
+                    <div class="ksm-player" data-source="netflix">
+                        <div class="ksm-player-ambient" aria-hidden="true"></div>
+                        <div class="ksm-player-vignette" aria-hidden="true"></div>
+                        <div class="ksm-player-ripple" aria-hidden="true"></div>
+                        <div class="ksm-player-top">
+                            <div>
+                                <div class="ksm-player-title" data-ksm-player-title>Stranger Things</div>
+                                <div class="ksm-player-sub" data-ksm-player-sub>S4E1 &#183; Chapter One</div>
                             </div>
-                            <button type="button" class="ksm-player-center-btn" data-ksm-action="player-overlay" aria-label="{{TUT_S_CLICK_PLAY}}" aria-pressed="false">
-                                <svg class="ksm-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-                                <svg class="ksm-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
+                            <span class="ksm-player-pill" data-ksm-player-pill hidden></span>
+                        </div>
+                        <button type="button" class="ksm-player-center-btn" data-ksm-action="player-overlay" aria-label="{{TUT_S_CLICK_PLAY}}" aria-pressed="false">
+                            <svg class="ksm-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                            <svg class="ksm-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
+                        </button>
+                        <div class="ksm-player-controls">
+                            <button type="button" class="ksm-player-play" data-ksm-action="player-toggle" aria-label="{{TUT_M_PLAY}} / {{TUT_M_PAUSE}}" aria-pressed="false">
+                                <svg class="ksm-ico ksm-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                                <svg class="ksm-ico ksm-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
                             </button>
-                            <div class="ksm-player-controls">
-                                <button type="button" class="ksm-player-play" data-ksm-action="player-toggle" aria-label="{{TUT_M_PLAY}} / {{TUT_M_PAUSE}}" aria-pressed="false">
-                                    <svg class="ksm-ico ksm-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-                                    <svg class="ksm-ico ksm-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg>
-                                </button>
-                                <input type="range" class="ksm-scrub" data-ksm-scrub min="0" max="2700" value="754" aria-label="Seek timeline">
-                                <span class="ksm-time" data-ksm-time>12:34 / 45:00</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Simulated Join Tab (Guest perspective) -->
-                    <div class="ksm-join-sim" data-ksm-view="join" hidden>
-                        <span class="ksm-join-sim-badge">{{TUT_M_INVITE}}</span>
-                        <h3>KoalaSync</h3>
-                        <div class="ksm-join-sim-room">SILENT-EAGLE-90</div>
-                        <button type="button" class="ksm-join-sim-btn" data-ksm-action="join-from-page">{{TUT_S_JOIN_BTN}}</button>
-                    </div>
-
-                    <!-- Live Dual-Device Sync Visualizer -->
-                    <div class="ksm-watch-sync" data-ksm-mira-card>
-                        <div class="ksm-watch-head">
-                            <span class="ksm-watch-title">{{TUT_S_WATCHING}}</span>
-                            <span class="ksm-drift-chip" data-ksm-drift>—</span>
-                        </div>
-                        <div class="ksm-stream-row">
-                            <span class="ksm-stream-name"><span class="ksm-avatar">Y</span>{{TUT_M_YOU}}</span>
-                            <span class="ksm-stream-track"><i data-ksm-you-bar style="width: 27.9%;"></i></span>
-                            <span class="ksm-stream-time" data-ksm-you-time>12:34</span>
-                        </div>
-                        <div class="ksm-stream-row is-peer">
-                            <span class="ksm-stream-name"><span class="ksm-avatar ksm-avatar-alt">M</span>Mira</span>
-                            <span class="ksm-stream-track is-mira"><i data-ksm-mira-bar style="width: 27.9%;"></i></span>
-                            <span class="ksm-stream-time" data-ksm-mira-time>12:34</span>
-                        </div>
-                        <div class="ksm-sim-chips">
-                            <button type="button" class="ksm-chip-btn" data-ksm-action="drift">⚡ {{TUT_S_DRIFT_BTN}}</button>
-                            <button type="button" class="ksm-chip-btn" data-ksm-action="mira-toggle">👤 {{TUT_S_MIRA_BTN}}</button>
-                            <span class="ksm-space-hint">{{TUT_S_SPACE_HINT}}</span>
+                            <input type="range" class="ksm-scrub" data-ksm-scrub min="0" max="2700" value="754" aria-label="Seek timeline">
+                            <span class="ksm-time" data-ksm-time>12:34 / 45:00</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Interactive Real Extension Popup -->
-                <div class="ksm-popup">
-                    <div class="ksm-head">
-                        <img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="20" height="20" loading="lazy" decoding="async">
-                        <span class="ksm-brand">KoalaSync</span>
-                        <span class="ksm-ver">v{{VERSION}}</span>
-                    </div>
+                <!-- MUTUALLY EXCLUSIVE KOALASYNC JOIN TAB -->
+                <div class="ksm-view ksm-join-sim" data-ksm-view="join" hidden>
+                    <span class="ksm-join-sim-badge">{{TUT_M_INVITE}}</span>
+                    <h3>KoalaSync</h3>
+                    <div class="ksm-join-sim-room">SILENT-EAGLE-90</div>
+                    <button type="button" class="ksm-join-sim-btn" data-ksm-action="join-from-page">{{TUT_S_JOIN_BTN}}</button>
+                </div>
+            </div>
 
-                    <div class="ksm-tabs" role="tablist">
-                        <button type="button" role="tab" class="ksm-pill is-active" data-ksm-tab="room" aria-selected="true">{{TUT_M_TAB_ROOM}}</button>
-                        <button type="button" role="tab" class="ksm-pill" data-ksm-tab="sync" aria-selected="false">{{TUT_M_TAB_SYNC}}</button>
-                        <button type="button" role="tab" class="ksm-pill" data-ksm-tab="settings" aria-selected="false">{{TUT_M_TAB_SETTINGS}}</button>
-                        <button type="button" role="tab" class="ksm-pill" data-ksm-tab="status" aria-selected="false">{{TUT_M_TAB_STATUS}}</button>
-                    </div>
+            <!-- 1:1 FLOATING EXTENSION POPUP (hidden until toolbar icon is clicked!) -->
+            <span class="ksm-popup-caret" aria-hidden="true" hidden></span>
+            <div class="ksm-popup" hidden role="dialog" aria-label="KoalaSync extension popup">
+                <div class="ksm-toast" data-ksm-toast role="status" aria-live="polite"></div>
+                <div class="ksm-head">
+                    <img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="34" height="34" loading="lazy" decoding="async">
+                    <span class="ksm-brand">KoalaSync</span>
+                    <span class="ksm-ver">v{{VERSION}}</span>
+                </div>
 
-                    <div class="ksm-body">
-                        <!-- ROOM TAB -->
-                        <div class="ksm-pane is-active" data-ksm-pane="room" role="tabpanel">
-                            <div class="ksm-stack" data-ksm-room="idle-host">
-                                <button type="button" class="ksm-primary" data-ksm-action="create">{{TUT_M_CREATE}}</button>
-                                <div class="ksm-ghost"><span>{{TUT_M_MANUAL}}</span><span aria-hidden="true">&#8250;</span></div>
-                            </div>
-                            <div class="ksm-stack" data-ksm-room="idle-guest" hidden>
-                                <div class="ksm-card">
-                                    <div class="ksm-label">{{TUT_M_INVITE}}</div>
-                                    <div class="ksm-join-sim-room" style="text-align:center;">SILENT-EAGLE-90</div>
-                                </div>
-                                <button type="button" class="ksm-primary" data-ksm-action="guest-join">{{TUT_S_JOIN_BTN}}</button>
-                            </div>
-                            <div class="ksm-stack" data-ksm-room="active" hidden>
-                                <div class="ksm-card ksm-row">
-                                    <span>{{TUT_M_SERVER}}</span>
-                                    <span class="ksm-badge">online</span>
-                                </div>
-                                <div class="ksm-card">
-                                    <div class="ksm-label">{{TUT_M_INVITE}}</div>
-                                    <div class="ksm-invite">
-                                        <span>sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90</span>
-                                        <button type="button" class="ksm-copy" data-ksm-action="copy">{{TUT_M_COPY}}</button>
-                                    </div>
-                                </div>
-                                <div class="ksm-card">
-                                    <div class="ksm-label">{{TUT_M_PEERS}}</div>
-                                    <div class="ksm-peers">
-                                        <span class="ksm-peer"><span class="ksm-avatar">Y</span>{{TUT_M_YOU}} <span class="ksm-badge" data-ksm-you-badge>{{TUT_M_HOST_BADGE}}</span></span>
-                                        <span class="ksm-peer ksm-peer-mira" data-ksm-peer-mira><span class="ksm-avatar ksm-avatar-alt">M</span>Mira <span class="ksm-badge" data-ksm-mira-badge hidden>{{TUT_M_HOST_BADGE}}</span></span>
-                                    </div>
-                                </div>
-                                <button type="button" class="ksm-ghost" data-ksm-action="goto-sync"><span>{{TUT_S_OPEN_SYNC}}</span></button>
-                            </div>
+                <div class="ksm-tabs" role="tablist">
+                    <button type="button" role="tab" class="ksm-pill is-active" data-ksm-tab="room" aria-selected="true">{{TUT_M_TAB_ROOM}}</button>
+                    <button type="button" role="tab" class="ksm-pill" data-ksm-tab="sync" aria-selected="false">{{TUT_M_TAB_SYNC}}</button>
+                    <button type="button" role="tab" class="ksm-pill" data-ksm-tab="settings" aria-selected="false">{{TUT_M_TAB_SETTINGS}}</button>
+                    <button type="button" role="tab" class="ksm-pill" data-ksm-tab="status" aria-selected="false">{{TUT_M_TAB_STATUS}}</button>
+                </div>
+
+                <div class="ksm-body">
+                    <!-- ROOM TAB (1:1 replica of extension/popup.html) -->
+                    <div class="ksm-pane" data-ksm-pane="room" role="tabpanel">
+                        <div class="ksm-stack" data-ksm-room="idle">
+                            <button type="button" class="ksm-primary" data-ksm-action="create">{{TUT_M_CREATE}}</button>
+                            <div class="ksm-ghost"><span>{{TUT_M_MANUAL}}</span><span aria-hidden="true">&#8250;</span></div>
                         </div>
+                        <div class="ksm-stack" data-ksm-room="active" hidden>
+                            <div class="ksm-card ksm-active-room">
+                                <div>
+                                    <div class="ksm-label" style="margin-bottom:2px;">{{TUT_EXT_ACTIVE_ROOM}}</div>
+                                    <div class="ksm-active-id">SILENT-EAGLE-90</div>
+                                </div>
+                                <div class="ksm-active-server">{{TUT_M_SERVER}}</div>
+                            </div>
+                            <div class="ksm-card">
+                                <div class="ksm-label">{{TUT_M_INVITE}}</div>
+                                <div class="ksm-invite">
+                                    <span class="ksm-invite-input">sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90</span>
+                                    <button type="button" class="ksm-copy-icon" data-ksm-action="copy" data-copy-kind="icon" aria-label="{{TUT_M_COPY}}">📋</button>
+                                </div>
+                            </div>
+                            <div class="ksm-card">
+                                <div class="ksm-row">
+                                    <span class="ksm-label" style="margin:0;">{{TUT_EXT_HOST_CONTROL}}</span>
+                                    <span class="ksm-badge" data-ksm-host-role>HOST</span>
+                                </div>
+                                <label class="ksm-toggle-row" data-ksm-host-row style="margin-top:8px;">
+                                    <span>{{TUT_EXT_HOST_ONLY}}</span>
+                                    <input type="checkbox" data-ksm-setting="host-only">
+                                </label>
+                                <div class="ksm-hint-warn" data-ksm-host-guest-note style="margin-top:10px;" hidden>{{TUT_M_HOST_NOTE}}</div>
+                            </div>
+                            <div class="ksm-card">
+                                <div class="ksm-label">{{TUT_M_PEERS}}</div>
+                                <div class="ksm-peers">
+                                    <span class="ksm-peer"><span class="ksm-avatar">Y</span>{{TUT_M_YOU}} <span class="ksm-badge" data-ksm-you-badge>{{TUT_M_HOST_BADGE}}</span></span>
+                                    <span class="ksm-peer ksm-peer-mira" data-ksm-peer-mira><span class="ksm-avatar ksm-avatar-alt">M</span>Mira <span class="ksm-badge" data-ksm-mira-badge hidden>{{TUT_M_HOST_BADGE}}</span></span>
+                                </div>
+                            </div>
+                            <button type="button" class="ksm-leave-btn" data-ksm-action="leave">{{TUT_EXT_LEAVE}}</button>
+                        </div>
+                    </div>
 
-                        <!-- SYNC TAB -->
-                        <div class="ksm-pane" data-ksm-pane="sync" role="tabpanel" hidden>
-                            <div class="ksm-label">{{TUT_M_SELECT}}</div>
+                    <!-- SYNC TAB (1:1 replica of extension/popup.html) -->
+                    <div class="ksm-pane" data-ksm-pane="sync" role="tabpanel" hidden>
+                        <div class="ksm-sync-lock" data-ksm-sync="inactive">
+                            <div style="font-size:28px;">🔒</div>
+                            <strong style="font-size:13.5px; color:var(--ksm-accent);">{{TUT_EXT_LOCK_TITLE}}</strong>
+                            <p>{{TUT_EXT_LOCK_DESC}}</p>
+                            <button type="button" class="ksm-primary" data-ksm-action="create">{{TUT_EXT_CREATE_ALT}}</button>
+                        </div>
+                        <div class="ksm-stack" data-ksm-sync="active" hidden>
                             <div class="ksm-select-wrap">
+                                <div class="ksm-label">{{TUT_M_SELECT}}</div>
+                                <div class="ksm-float-hint" data-ksm-select-hint>{{TUT_M_SELECT_HINT}}</div>
                                 <button type="button" class="ksm-select" data-ksm-action="toggle-select" aria-expanded="false">
-                                    <span data-ksm-select-label>{{TUT_M_SELECT}}</span>
+                                    <span data-ksm-select-label>{{TUT_EXT_SELECT_TAB}}</span>
                                     <span aria-hidden="true">&#9662;</span>
                                 </button>
                                 <div class="ksm-select-menu" data-ksm-select-menu hidden>
@@ -359,71 +371,60 @@
                                     <button type="button" class="ksm-select-opt" data-ksm-pick-video="join"><span>KoalaSync — Join</span><small>tab</small></button>
                                 </div>
                             </div>
-                            <div class="ksm-hint" data-ksm-select-hint>{{TUT_M_SELECT_HINT}}</div>
-                            <div class="ksm-hint-warn" data-ksm-host-lock hidden>{{TUT_M_HOST_NOTE}}</div>
-                            <div class="ksm-stack ksm-controls" data-ksm-controls>
-                                <div class="ksm-row">
-                                    <span class="ksm-label" style="margin:0;">{{TUT_M_REMOTE}}</span>
-                                    <button type="button" class="ksm-copy" data-ksm-action="copy">{{TUT_M_COPY}}</button>
-                                </div>
-                                <div class="ksm-actions">
-                                    <button type="button" class="ksm-btn ksm-btn-primary" data-ksm-action="play"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {{TUT_M_PLAY}}</button>
-                                    <button type="button" class="ksm-btn ksm-btn-secondary" data-ksm-action="pause"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg> {{TUT_M_PAUSE}}</button>
-                                </div>
-                                <div class="ksm-actions">
-                                    <button type="button" class="ksm-btn ksm-btn-sync" data-ksm-action="sync"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> {{TUT_M_SYNC}}</button>
-                                    <button type="button" class="ksm-btn ksm-btn-secondary" data-ksm-action="jump">{{TUT_M_JUMP}}</button>
-                                </div>
+                            <div class="ksm-row">
+                                <span class="ksm-label" style="margin:0;">{{TUT_M_REMOTE}}</span>
+                                <button type="button" class="ksm-copy-inline" data-ksm-action="copy">{{TUT_M_COPY}}</button>
                             </div>
-                            <div class="ksm-label">{{TUT_M_ACTIVITY}}</div>
+                            <div class="ksm-actions">
+                                <button type="button" class="ksm-btn ksm-btn-primary" data-ksm-action="play"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> {{TUT_M_PLAY}}</button>
+                                <button type="button" class="ksm-btn ksm-btn-primary" data-ksm-action="pause"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor"/></svg> {{TUT_M_PAUSE}}</button>
+                            </div>
+                            <div class="ksm-actions">
+                                <button type="button" class="ksm-btn ksm-btn-primary ksm-btn-sync" data-ksm-action="sync"><svg class="ksm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> {{TUT_M_SYNC}}</button>
+                                <button type="button" class="ksm-btn ksm-btn-secondary" data-ksm-action="jump">{{TUT_M_JUMP}}</button>
+                            </div>
+                            <div class="ksm-label" style="margin-bottom:0;">{{TUT_M_ACTIVITY}}</div>
                             <div class="ksm-activity-list" data-ksm-activity></div>
                         </div>
-
-                        <!-- SETTINGS TAB -->
-                        <div class="ksm-pane" data-ksm-pane="settings" role="tabpanel" hidden>
-                            <div class="ksm-card">
-                                <label class="ksm-toggle-row">
-                                    <span>{{TUT_S_HOST_ONLY}}</span>
-                                    <input type="checkbox" data-ksm-setting="host-only">
-                                </label>
-                            </div>
-                            <div class="ksm-card">
-                                <div class="ksm-label">{{TUT_S_DRIFT_LABEL}}</div>
-                                <select class="ksm-mini-select" data-ksm-setting="threshold" aria-label="Drift tolerance">
-                                    <option value="1000">1.0 s</option>
-                                    <option value="1500" selected>1.5 s</option>
-                                    <option value="3000">3.0 s</option>
-                                </select>
-                            </div>
-                            <div class="ksm-card ksm-hint">{{TUT_M_HOST_NOTE}}</div>
-                        </div>
-
-                        <!-- STATUS TAB -->
-                        <div class="ksm-pane" data-ksm-pane="status" role="tabpanel" hidden>
-                            <div class="ksm-card">
-                                <div class="ksm-kv"><span>{{TUT_M_SERVER}}</span><strong data-ksm-status-state>—</strong></div>
-                                <div class="ksm-kv"><span>{{TUT_M_TAB_ROOM}}</span><strong data-ksm-status-room>—</strong></div>
-                                <div class="ksm-kv"><span>RTT</span><strong>28 ms</strong></div>
-                                <div class="ksm-kv"><span>Drift</span><strong data-ksm-status-drift>0.03 s</strong></div>
-                            </div>
-                        </div>
                     </div>
 
-                    <div class="ksm-toast" data-ksm-toast role="status" aria-live="polite"></div>
+                    <!-- SETTINGS TAB -->
+                    <div class="ksm-pane" data-ksm-pane="settings" role="tabpanel" hidden>
+                        <div class="ksm-card">
+                            <div class="ksm-label">{{TUT_S_DRIFT_LABEL}}</div>
+                            <select class="ksm-mini-select" data-ksm-setting="threshold" aria-label="{{TUT_S_DRIFT_LABEL}}">
+                                <option value="1000">1.0 s</option>
+                                <option value="1500" selected>1.5 s</option>
+                                <option value="3000">3.0 s</option>
+                            </select>
+                        </div>
+                        <div class="ksm-card" style="font-size:11.5px; color:var(--ksm-ink-soft);">{{TUT_M_HOST_NOTE}}</div>
+                    </div>
 
-                    <div class="ksm-foot">
-                        <span>{{TUT_M_FOOTER_GITHUB}}</span>
-                        <span>{{TUT_M_SUPPORT}}</span>
-                        <span class="ksm-rate">{{TUT_M_REVIEW}}</span>
+                    <!-- STATUS TAB -->
+                    <div class="ksm-pane" data-ksm-pane="status" role="tabpanel" hidden>
+                        <div class="ksm-card">
+                            <div class="ksm-kv"><span>{{TUT_M_SERVER}}</span><strong data-ksm-status-state>—</strong></div>
+                            <div class="ksm-kv"><span>{{TUT_M_TAB_ROOM}}</span><strong data-ksm-status-room>—</strong></div>
+                            <div class="ksm-kv"><span>RTT</span><strong>28 ms</strong></div>
+                            <div class="ksm-kv"><span>Drift</span><strong data-ksm-status-drift>0.03 s</strong></div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="ksm-coachbar" aria-live="polite">
-                <span class="ksm-coach-dot" aria-hidden="true"></span>
-                <span data-ksm-coach>{{TUT_MOCK_CAPTION}}</span>
+                <div class="ksm-foot">
+                    <span>{{TUT_M_FOOTER_GITHUB}}</span>
+                    <span>{{TUT_M_SUPPORT}}</span>
+                    <span class="ksm-rate">{{TUT_M_REVIEW}}</span>
+                </div>
             </div>
         </div>
+
+        <!-- Subtle single-line hint below the browser frame -->
+        <p class="ksm-hint-line" aria-live="polite">
+            <span class="ksm-coach-dot" aria-hidden="true"></span>
+            <span data-ksm-coach>{{TUT_S_COACH_ICON}}</span>
+        </p>
     </div>
 
 <p class="tut-caption">{{TUT_MOCK_CAPTION}}</p>

@@ -24,6 +24,109 @@
     margin: 0;
 }
 
+/* Crystal-clear "What KoalaSync does / does NOT do" strip above the sandbox */
+.tut-clarity {
+    max-width: 980px;
+    margin: 0 auto 2.25rem auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.tut-clarity-card {
+    padding: 1.25rem 1.4rem;
+    border-radius: 18px;
+    border: 1px solid var(--card-border);
+    background: var(--card-surface);
+}
+
+.tut-clarity-card.is-do {
+    border-color: color-mix(in oklch, var(--accent-green) 42%, var(--card-border));
+}
+
+.tut-clarity-card.is-dont {
+    border-color: oklch(0.66 0.14 25 / 0.38);
+}
+
+.tut-clarity-card h2 {
+    margin: 0 0 0.7rem 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text);
+}
+
+.tut-clarity-card.is-do h2 span {
+    color: var(--accent-green);
+}
+
+.tut-clarity-card.is-dont h2 span {
+    color: oklch(0.72 0.15 25);
+}
+
+html.theme-light .tut-clarity-card.is-dont h2 span {
+    color: oklch(0.50 0.17 25);
+}
+
+.tut-clarity-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+}
+
+.tut-clarity-card li {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    padding-left: 1.35rem;
+    position: relative;
+}
+
+.tut-clarity-card.is-do li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--accent-green);
+    font-weight: 800;
+}
+
+.tut-clarity-card.is-dont li::before {
+    content: "✕";
+    position: absolute;
+    left: 0;
+    color: oklch(0.72 0.15 25);
+    font-weight: 800;
+}
+
+html.theme-light .tut-clarity-card.is-dont li::before {
+    color: oklch(0.50 0.17 25);
+}
+
+.tut-prereq {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0.85rem 1.2rem;
+    border-radius: 14px;
+    background: var(--section-tint-strong);
+    border: 1px solid var(--card-border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+    text-align: center;
+}
+
+@media (max-width: 720px) {
+    .tut-clarity {
+        grid-template-columns: 1fr;
+    }
+}
+
 .tut-caption {
     display: block;
     max-width: 560px;

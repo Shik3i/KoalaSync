@@ -1,89 +1,101 @@
-/* --- Join page tutorial: text, steps and link to the full guide --- */
+/* Scroll cue CTA below the join card signaling the interactive guide below */
+.jtut-cue-wrap {
+    text-align: center;
+    margin: -0.75rem auto 2.5rem auto;
+}
+
+.jtut-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.58rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border, rgba(255, 255, 255, 0.14));
+    background: var(--card-surface, rgba(255, 255, 255, 0.05));
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jtut-cue:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(1px);
+}
+
+.jtut-cue.is-highlighted {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 4px oklch(0.73 0.13 155 / 0.16);
+}
+
+.jtut-cue-arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.jtut-cue[aria-expanded="true"] .jtut-cue-arrow {
+    transform: rotate(180deg);
+}
+
+/* --- Join page tutorial: collapsible single interactive flow + calm CTA --- */
 .join-tutorial {
     max-width: 980px;
-    margin: 0 auto 5rem auto;
+    margin: 0 auto 4rem auto;
     padding: 0 1.5rem;
     text-align: center;
+    animation: jtut-reveal 0.28s ease-out;
+}
+
+.join-tutorial[hidden] {
+    display: none !important;
+}
+
+@keyframes jtut-reveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 .jtut-title {
-    font-size: clamp(1.3rem, 2.6vw, 1.75rem);
-    margin-bottom: 0.6rem;
+    font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+    margin-bottom: 0.55rem;
     color: var(--text);
 }
 
 .jtut-lead {
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     line-height: 1.55;
     max-width: 600px;
-    margin: 0 auto 1.5rem auto;
+    margin: 0 auto 1.65rem auto;
 }
 
-/* --- Steps list (accessible text version) --- */
-.jtut-steps {
-    list-style: none;
-    counter-reset: jtut;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.85rem;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0;
-    text-align: left;
-}
-
-.jtut-steps li {
-    counter-increment: jtut;
-    position: relative;
-    padding: 0.9rem 0.9rem 0.9rem 2.6rem;
-    border-radius: 14px;
-    background: var(--card-surface, rgba(255, 255, 255, 0.04));
-    border: 1px solid var(--card-border, rgba(255, 255, 255, 0.08));
-    color: var(--text-muted);
-    font-size: 0.82rem;
-    line-height: 1.45;
-}
-
-.jtut-steps li::before {
-    content: counter(jtut);
-    position: absolute;
-    left: 0.85rem;
-    top: 0.85rem;
-    width: 1.4rem;
-    height: 1.4rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: var(--text-on-green, oklch(0.14 0.02 90));
-    background: var(--accent);
-}
-
-@media (max-width: 640px) {
-    .jtut-steps {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Link from the join page to the full tutorial */
+/* Clear pill CTA linking to the full tutorial with balanced footer rhythm */
 .jtut-more {
-    margin: 1.5rem 0 0 0;
+    margin: 1.85rem 0 0 0;
     text-align: center;
-    font-size: 0.88rem;
 }
 
 .jtut-more a {
-    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border, rgba(255, 255, 255, 0.14));
+    background: var(--card-surface, rgba(255, 255, 255, 0.04));
+    color: var(--text);
+    font-size: 0.9rem;
     font-weight: 700;
     text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
 }
 
 .jtut-more a:hover {
-    color: var(--text);
-    border-bottom-color: currentColor;
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
 }
