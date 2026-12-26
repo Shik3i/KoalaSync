@@ -10,26 +10,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Addon mock is laid out at 940px; scale it to whatever width the container offers
-    try {
-        const addonMocks = document.querySelectorAll('.ksm');
-        if (addonMocks.length) {
-            const narrowMock = window.matchMedia('(max-width: 640px)');
-            const fitAddonMock = (el) => {
-                if (narrowMock.matches) {
-                    el.style.removeProperty('--ksm-scale');
-                    return;
-                }
-                const width = el.clientWidth;
-                if (width > 0) el.style.setProperty('--ksm-scale', (width / 940).toFixed(4));
-            };
-            const addonMockObserver = new ResizeObserver(entries => entries.forEach(entry => fitAddonMock(entry.target)));
-            addonMocks.forEach(el => {
-                fitAddonMock(el);
-                addonMockObserver.observe(el);
-            });
+    const addonMocks = document.querySelectorAll('.ksm');
+    if (addonMocks.length && typeof window.ResizeObserver === 'function' && typeof window.matchMedia === 'function') {
+        const narrowMock = window.matchMedia('(max-width: 640px)');
+        const fitAddonMock = (el) => {
+            if (narrowMock.matches) {
+                el.style.removeProperty('--ksm-scale');
+                return;
+            }
+            const width = el.clientWidth;
+            if (width > 0) el.style.setProperty('--ksm-scale', (width / 940).toFixed(4));
+        };
+        const addonMockObserver = new window.ResizeObserver(entries => entries.forEach(entry => fitAddonMock(entry.target)));
+        addonMocks.forEach(el => {
+            fitAddonMock(el);
+            addonMockObserver.observe(el);
+        });
+        if (typeof narrowMock.addEventListener === 'function') {
             narrowMock.addEventListener('change', () => addonMocks.forEach(fitAddonMock));
         }
-    } catch (_) {}
+    }
 
     // Mockup Video Title Randomization on Load
     const SERIES_NAMES = [
@@ -1490,6 +1490,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     link.href = (activeLang === 'en') ? attr : `${activeLang}/${attr}`;
                 }
             });
+
+            const tutLinks = document.querySelectorAll('a[href="tutorial"], a[href$="/tutorial"]');
+            tutLinks.forEach(link => {
+                link.href = (activeLang === 'en') ? 'tutorial' : `${activeLang}/tutorial`;
+            });
         }
     };
 
@@ -1533,7 +1538,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const pathSegments = path.split('/');
         const subPage = pathSegments.includes('alternatives') ? 'alternatives'
-            : (pathSegments.some(seg => seg.startsWith('tutorial')) ? 'tutorial' : null);
+            : (pathSegments.some(seg => seg === 'tutorial' || seg === 'tutorial.html') ? 'tutorial' : null);
         if (subPage) {
             let target;
             const firstSeg = pathSegments[1];

@@ -512,7 +512,12 @@ async function compile() {
         const dest = path.join(wwwDir, mapping.dest);
         if (fs.existsSync(src)) {
             fs.mkdirSync(path.dirname(dest), { recursive: true });
-            fs.copyFileSync(src, dest);
+            if (mapping.src === 'join.html') {
+                const html = fs.readFileSync(src, 'utf8').replace(/\{\{VERSION\}\}/g, buildVersion);
+                fs.writeFileSync(dest, html);
+            } else {
+                fs.copyFileSync(src, dest);
+            }
             console.log(`  Copied: ${mapping.src} → ${mapping.dest}`);
         }
     }

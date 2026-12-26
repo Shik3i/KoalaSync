@@ -67,3 +67,23 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Link from the join page to the full tutorial */
+.jtut-more {
+    margin: 1.5rem 0 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+}
+
+.jtut-more a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.jtut-more a:hover {
+    color: var(--text);
+    border-bottom-color: currentColor;
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{LANG_CODE}}" class="{{HTML_CLASS}}">
+<html lang="{{LANG_CODE}}" class="lang-{{LANG_CODE}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -139,12 +139,12 @@
     </div>
     <nav>
         <div class="container nav-content">
-            <a href="{{ASSET_PATH}}" class="logo-area" style="text-decoration: none;">
+            <a href="{{ASSET_PATH}}{{LANG_PREFIX}}" class="logo-area" style="text-decoration: none;">
                 <img src="{{ASSET_PATH}}assets/NewLogoIcon.webp" alt="KoalaSync Logo" width="40" height="40">
                 <span>KoalaSync</span>
             </a>
-            <div class="nav-links">
-                <a href="{{ASSET_PATH}}" style="display: inline-flex; align-items: center; gap: 6px;">
+            <div class="nav-links" id="primary-nav" role="navigation" aria-label="Primary">
+                <a href="{{ASSET_PATH}}{{LANG_PREFIX}}" style="display: inline-flex; align-items: center; gap: 6px;">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 16px; height: 16px; display: block;"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                     <span>{{NAV_HOME}}</span>
                 </a>
@@ -181,7 +181,7 @@
                     </select>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron-icon"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
-                <button class="hamburger" aria-label="{{ARIA_MENU}}" aria-expanded="false">☰</button>
+                <button class="hamburger" aria-label="{{ARIA_MENU}}" aria-expanded="false" aria-controls="primary-nav">☰</button>
             </div>
         </div>
     </nav>
@@ -359,6 +359,7 @@
             <details>
                 <summary>{{TUT_FAQ4_Q}}</summary>
                 <p>{{TUT_FAQ4_A}}</p>
+                <p class="tut-faq-link"><a href="{{ASSET_PATH}}site-access-help">{{TUT_FAQ4_LINK}} →</a></p>
             </details>
         </section>
 
@@ -370,6 +371,10 @@
                     <img src="{{ASSET_PATH}}assets/chrome.svg" alt="" width="20" height="20">
                     {{TUT_CTA_STORE}}
                 </a>
+                <a class="btn btn-firefox" href="https://addons.mozilla.org/de/firefox/addon/koalasync/" target="_blank" rel="noopener">
+                    <img src="{{ASSET_PATH}}assets/firefox.svg" alt="" width="20" height="20">
+                    {{ADD_TO_FIREFOX}}
+                </a>
                 <a class="btn btn-secondary" href="{{ASSET_PATH}}help">{{TUT_CTA_HELP}}</a>
             </div>
         </section>
@@ -380,7 +385,7 @@
             <p>&copy; 2026 KoalaSync. {{FOOTER_MIT}}</p>
             <p style="font-size: 0.8rem; margin-top: 0.5rem;">{{FOOTER_RAM}}</p>
             <div style="margin-top: 1.5rem; font-size: 0.8rem; display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
-                <a href="{{ASSET_PATH}}{{FOOTER_LEGAL_LINK}}">{{FOOTER_LEGAL}}</a>
+                <a href="https://koalastuff.net/legal">{{FOOTER_LEGAL}}</a>
                 <a href="{{ASSET_PATH}}{{FOOTER_PRIVACY_LINK}}">{{FOOTER_PRIVACY}}</a>
                 <a href="{{ASSET_PATH}}{{LANG_PREFIX}}tutorial">{{TUT_NAV_LABEL}}</a>
                 <a href="{{ASSET_PATH}}{{LANG_PREFIX}}alternatives">{{ALT_INDEX_FOOTER_LINK}}</a>
