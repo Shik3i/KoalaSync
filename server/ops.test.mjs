@@ -50,6 +50,7 @@ describe('server operational helpers', () => {
             rateLimitSizes: {
                 connections: 1,
                 events: 2,
+                chatMessages: 8,
                 health: 3,
                 adminMetricsAuth: 4,
                 authFailures: 5,
@@ -76,6 +77,7 @@ describe('server operational helpers', () => {
                 denied: {
                     connections: 0,
                     events: 0,
+                    chatMessages: 0,
                     health: 0,
                     adminMetricsAuth: 0,
                     roomList: 0,

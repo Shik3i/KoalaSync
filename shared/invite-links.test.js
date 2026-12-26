@@ -112,6 +112,26 @@ describe('invite links', () => {
         expect(api.parseInviteText('https://example.com/#join:ROOM-1:pass.')).toMatchObject({ password: 'pass.' });
     });
 
+    it('rejects non-ws/wss serverUrl schemes in j2 links', () => {
+        const api = globalThis.KoalaSyncInviteLinks;
+        for (const badUrl of ['javascript:alert(1)', 'https://relay.example', 'http://relay.example', 'ftp://relay.example']) {
+            const hash = api.buildJ2Hash({
+                roomId: 'ROOM-1',
+                password: 'PASS',
+                chatKey: 'R5Ti1nxp0crfAFHf3gVncw',
+                serverUrl: badUrl
+            });
+            expect(api.parseInviteHash(hash)).toEqual({
+                format: 'j2',
+                roomId: 'ROOM-1',
+                password: 'PASS',
+                chatKey: 'R5Ti1nxp0crfAFHf3gVncw',
+                useCustomServer: false,
+                serverUrl: ''
+            });
+        }
+    });
+
     it('ignores pasted text without a valid invite', () => {
         const parse = globalThis.KoalaSyncInviteLinks.parseInviteText;
         expect(parse('SILENT-EAGLE-90')).toBeNull();

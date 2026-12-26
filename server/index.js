@@ -1,5 +1,6 @@
 import express from 'express';
 import { createServer } from 'http';
+import net from 'node:net';
 import { fileURLToPath } from 'url';
 import { Server } from 'socket.io';
 import crypto from 'crypto';
@@ -63,12 +64,29 @@ function hashPassword(password) {
     return crypto.createHmac('sha256', salt).update(password).digest('hex');
 }
 
+function parseNonNegativeInt(rawValue, fallback) {
+    if (rawValue === undefined || rawValue === null) return fallback;
+    const trimmed = String(rawValue).trim();
+    if (!/^\d+$/.test(trimmed)) return fallback;
+    const parsed = Number.parseInt(trimmed, 10);
+    return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+function parsePositiveInt(rawValue, fallback) {
+    const parsed = parseNonNegativeInt(rawValue, fallback);
+    return parsed > 0 ? parsed : fallback;
+}
+
 const PORT = process.env.PORT || 3000;
 const MAX_ROOMS = parseInt(process.env.MAX_ROOMS) || 1000;
 const MAX_PEERS_PER_ROOM = parseInt(process.env.MAX_PEERS_PER_ROOM) || 25;
+const MAX_SOCKETS_PER_IP = parsePositiveInt(process.env.MAX_SOCKETS_PER_IP, 50);
+const TRUST_PROXY = parseNonNegativeInt(process.env.TRUST_PROXY, 1);
 const MIN_VERSION = process.env.MIN_VERSION || '1.0.0';
 const ADMIN_METRICS_TOKEN = process.env.ADMIN_METRICS_TOKEN || '';
 const HEALTH_RESPONSE_CACHE_TTL_MS = 60000;
+
+export { MAX_SOCKETS_PER_IP, TRUST_PROXY };
 
 if (!isAdminMetricsTokenStrong(ADMIN_METRICS_TOKEN)) {
     console.warn('[SECURITY] ADMIN_METRICS_TOKEN is set but shorter than 32 characters. Use a long random token.');
@@ -79,7 +97,8 @@ if (!process.env.SERVER_SALT) {
 }
 
 export const app = express();
-app.set('trust proxy', 1); // For real client IP through reverse proxy
+app.disable('x-powered-by');
+app.set('trust proxy', TRUST_PROXY); // For real client IP through reverse proxy (0 = direct exposure)
 
 export const healthResponseCache = new Map();
 
@@ -121,6 +140,7 @@ app.get('/health', (req, res) => {
             rateLimitSizes: {
                 connections: connectionCounts.size,
                 events: eventCounts.size,
+                chatMessages: chatMessageCounts.size,
                 health: healthCounts.size,
                 adminMetricsAuth: adminMetricsAuthCounts.size,
                 authFailures: failedAuthAttempts.size,
@@ -159,9 +179,42 @@ startRateLimitCleanup(io);
  */
 export const rooms = new Map();
 const socketToRoom = new Map();
-const peerToSocket = new Map(); // peerId -> socketId (Global lookup)
+const peerToSocket = new Map(); // `${roomId}:${peerId}` -> socketId (room-scoped lookup)
+export const socketsPerIp = new Map(); // clientIp -> concurrent open socket count
 const roomCreationLocks = new Map(); // roomId -> Promise (prevents race on room creation)
 const peerJoinLocks = new Map(); // peerId -> Promise (prevents race on same peerId joins)
+
+function peerSocketKey(roomId, peerId) {
+    return `${roomId}:${peerId}`;
+}
+
+export function resolveClientIp(socket, trustProxyHops = TRUST_PROXY) {
+    const remoteAddress = typeof socket?.handshake?.address === 'string'
+        ? socket.handshake.address.trim()
+        : '';
+    if (trustProxyHops <= 0) return remoteAddress;
+    const rawForwarded = socket?.handshake?.headers?.['x-forwarded-for'];
+    const forwardedFor = Array.isArray(rawForwarded) ? rawForwarded.join(',') : rawForwarded;
+    if (typeof forwardedFor !== 'string' || forwardedFor.length === 0) return remoteAddress;
+    const parts = forwardedFor
+        .slice(0, 1024)
+        .split(',')
+        .map(part => part.trim())
+        .filter(Boolean);
+    if (parts.length === 0) return remoteAddress;
+    const idx = parts.length - trustProxyHops;
+    const candidate = idx >= 0 ? parts[idx] : parts[0];
+    if (!candidate || candidate.length > 45 || net.isIP(candidate) === 0) {
+        return remoteAddress;
+    }
+    return candidate;
+}
+
+export function sanitizeLogValue(value, maxLen = 64) {
+    return String(value ?? '')
+        .replace(/[\r\n\x00-\x1f\x7f]/g, '')
+        .slice(0, maxLen);
+}
 
 // Host Control Mode: events a non-host guest may NOT initiate while a room is in
 // 'host-only' mode (they would move/disrupt everyone). Reactions like FORCE_SYNC_ACK,
@@ -173,8 +226,7 @@ const HOST_ONLY_GATED_EVENTS = new Set([
     EVENTS.FORCE_SYNC_PREPARE,
     EVENTS.FORCE_SYNC_EXECUTE,
     EVENTS.EPISODE_LOBBY,
-    EVENTS.EPISODE_LOBBY_CANCEL,
-    EVENTS.EPISODE_SYNC_V2
+    EVENTS.EPISODE_LOBBY_CANCEL
 ]);
 
 // Current clients sequence room-moving media commands. The relay mirrors the
@@ -372,7 +424,10 @@ function log(type, message, details = '') {
     if (!debugLogging && isVerbose) return;
 
     const timestamp = new Date().toISOString();
-    console.log(`[${timestamp}] [${type}] ${message}`, details);
+    const safeType = sanitizeLogValue(type, 16);
+    const safeMessage = sanitizeLogValue(message, 512);
+    const safeDetails = details === '' ? '' : sanitizeLogValue(details, 1024);
+    console.log(`[${timestamp}] [${safeType}] ${safeMessage}`, safeDetails);
 }
 
 /**
@@ -408,9 +463,10 @@ function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = t
 
     // 2. Remove from global maps
     socketToRoom.delete(socketId);
-    const currentSocketId = peerToSocket.get(peerId);
+    const peerKey = peerSocketKey(roomId, peerId);
+    const currentSocketId = peerToSocket.get(peerKey);
     if (currentSocketId === socketId) {
-        peerToSocket.delete(peerId);
+        peerToSocket.delete(peerKey);
     }
 
     // 3. Notify remaining peers (use io.to so the removed socket itself
@@ -486,17 +542,38 @@ function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = t
 }
 
 io.on('connection', (socket) => {
-    // Get real client IP behind proxy/CDN
-    const forwardedFor = socket.handshake.headers['x-forwarded-for'];
-    const clientIp = forwardedFor ? forwardedFor.split(',')[0].trim() : socket.handshake.address;
+    // Get real client IP behind configured proxy hop boundary
+    const clientIp = resolveClientIp(socket);
     socket._clientIp = clientIp;
-    
+
+    // 0. Per-IP concurrent open socket cap
+    const currentIpSockets = socketsPerIp.get(clientIp) || 0;
+    if (currentIpSockets >= MAX_SOCKETS_PER_IP) {
+        log('SECURITY', `Concurrent socket limit exceeded for IP: ${clientIp}`);
+        socket.disconnect(true);
+        return;
+    }
+
     // 1. Connection Rate Limit
     if (!checkConnectionRate(clientIp)) {
         log('SECURITY', `Rate limit exceeded for IP: ${clientIp}`);
         socket.disconnect(true);
         return;
     }
+
+    socketsPerIp.set(clientIp, currentIpSockets + 1);
+    let ipSocketTracked = true;
+    const releaseIpSocket = () => {
+        if (!ipSocketTracked) return;
+        ipSocketTracked = false;
+        const count = socketsPerIp.get(clientIp) || 0;
+        if (count <= 1) {
+            socketsPerIp.delete(clientIp);
+        } else {
+            socketsPerIp.set(clientIp, count - 1);
+        }
+    };
+    socket.once('disconnect', releaseIpSocket);
 
     // 2. Token & Version Validation
     const clientToken = socket.handshake.query.token;
@@ -505,6 +582,7 @@ io.on('connection', (socket) => {
     if (clientToken !== OFFICIAL_SERVER_TOKEN) {
         log('AUTH', `Unauthorized connection attempt from ${clientIp}`);
         socket.emit(EVENTS.ERROR, { message: 'Unauthorized' });
+        releaseIpSocket();
         socket.disconnect(true);
         return;
     }
@@ -513,22 +591,26 @@ io.on('connection', (socket) => {
         if (typeof clientVersion !== 'string') {
             log('AUTH', `Invalid version type from ${clientIp}`);
             socket.emit(EVENTS.ERROR, { message: 'Invalid version format' });
+            releaseIpSocket();
             socket.disconnect(true);
             return;
         }
+        const safeClientVersion = sanitizeLogValue(clientVersion, 32);
         const parts = clientVersion.split('.').map(Number);
         const cMaj = parts[0], cMin = parts[1], cPatch = parts[2] || 0;
         const [mMaj, mMin, mPatch] = MIN_VERSION.split('.').map(Number);
         if (isNaN(cMaj) || isNaN(cMin) || isNaN(cPatch)) {
-            log('AUTH', `Invalid version format (${clientVersion}) from ${clientIp}`);
+            log('AUTH', `Invalid version format (${safeClientVersion}) from ${clientIp}`);
             socket.emit(EVENTS.ERROR, { message: 'Invalid version format' });
+            releaseIpSocket();
             socket.disconnect(true);
             return;
         }
         const tooOld = cMaj < mMaj || (cMaj === mMaj && cMin < mMin) || (cMaj === mMaj && cMin === mMin && cPatch < mPatch);
         if (tooOld) {
-            log('AUTH', `Version too old (${clientVersion}) from ${clientIp}`);
+            log('AUTH', `Version too old (${safeClientVersion}) from ${clientIp}`);
             socket.emit(EVENTS.ERROR, { message: `Version too old. Minimum: ${MIN_VERSION}` });
+            releaseIpSocket();
             socket.disconnect(true);
             return;
         }
@@ -575,6 +657,7 @@ io.on('connection', (socket) => {
                 socket.data.clientCapabilities = clientCapabilities;
                 if (existingRoom) {
                     const snapshotAt = Date.now();
+                    existingRoom.lastActivity = snapshotAt;
                     socket.emit(EVENTS.ROOM_DATA, {
                         roomId,
                         peers: Array.from(existingRoom.peers).map(sid => existingRoom.peerData.get(sid)),
@@ -698,7 +781,15 @@ io.on('connection', (socket) => {
                         return;
                     }
                 }
-                if (room.peers.size >= MAX_PEERS_PER_ROOM) {
+                // Peer Deduplication: compute replaceable sockets before enforcing capacity
+                // so an existing peer can reconnect or open a second tab in a full room.
+                const dedupeSids = [];
+                for (const [sid, data] of room.peerData.entries()) {
+                    if (data.peerId === peerId && sid !== socket.id) {
+                        dedupeSids.push(sid);
+                    }
+                }
+                if (room.peers.size - dedupeSids.length >= MAX_PEERS_PER_ROOM) {
                     log('ROOM', `Room full (${room.peers.size}/${MAX_PEERS_PER_ROOM}): ${roomId.substring(0, 3)}***`);
                     socket.emit(EVENTS.ERROR, { message: "Room full" });
                     return;
@@ -712,13 +803,6 @@ io.on('connection', (socket) => {
                     cancelEpisodeSyncV2(roomId, room, 'membership_changed', peerId);
                 }
 
-                // Peer Deduplication: Remove existing socket for the same peerId
-                const dedupeSids = [];
-                for (const [sid, data] of room.peerData.entries()) {
-                    if (data.peerId === peerId && sid !== socket.id) {
-                        dedupeSids.push(sid);
-                    }
-                }
                 for (const sid of dedupeSids) {
                     // Re-check: the socket might have been replaced by another concurrent join
                     const currentMapping = room.peerData.get(sid);
@@ -735,6 +819,8 @@ io.on('connection', (socket) => {
                 }
             }
 
+            const snapshotAt = Date.now();
+            room.lastActivity = snapshotAt;
             socket.join(roomId);
             socket.data.clientCapabilities = clientCapabilities;
             room.peers.add(socket.id);
@@ -744,13 +830,12 @@ io.on('connection', (socket) => {
                 username: username || null, 
                 tabTitle: tabTitle || null,
                 mediaTitle: mediaTitle || null,
-                lastSeen: Date.now() 
+                lastSeen: snapshotAt 
             });
             socketToRoom.set(socket.id, { roomId, peerId });
-            peerToSocket.set(peerId, socket.id);
+            peerToSocket.set(peerSocketKey(roomId, peerId), socket.id);
 
             socket.to(roomId).emit(EVENTS.PEER_STATUS, { peerId, username: username || null, tabTitle: tabTitle || null, mediaTitle: mediaTitle || null, status: 'joined' });
-            const snapshotAt = Date.now();
             socket.emit(EVENTS.ROOM_DATA, {
                 roomId,
                 peers: Array.from(room.peers).map(sid => room.peerData.get(sid)),
@@ -864,7 +949,7 @@ io.on('connection', (socket) => {
                         currentTime:   data.currentTime   === null ? null : (data.currentTime   !== undefined ? (clampNum(data.currentTime, 0, MAX_MEDIA_TIME) ?? existing.currentTime)   : existing.currentTime),
                         volume:        data.volume        !== undefined ? (clampNum(data.volume, 0, 1) ?? existing.volume)                 : existing.volume,
                         muted:         data.muted         !== undefined ? (validBool(data.muted) ?? existing.muted)                       : existing.muted,
-                        desynced:      data.desynced      !== undefined ? (validBool(data.desynced) === true) : (existing.desynced || false),
+                        desynced:      data.desynced      !== undefined ? ((validBool(data.desynced) ?? existing.desynced) === true) : (existing.desynced || false),
                         lastSeen: Date.now()
                     });
 
@@ -931,6 +1016,18 @@ io.on('connection', (socket) => {
                         return;
                     }
 
+                    // Reject malformed PREPARE and obsolete EXECUTE before superseding
+                    // an active episodeSyncV2 transaction.
+                    if (eventName === EVENTS.FORCE_SYNC_PREPARE && !Number.isFinite(relayPayload.targetTime)) {
+                        log('ROOM', `Dropped invalid force_sync_prepare from ${mapping.peerId}`);
+                        return;
+                    }
+                    if (eventName === EVENTS.FORCE_SYNC_EXECUTE && !room.forceSyncTarget && room.forceSyncSuperseded) {
+                        log('ROOM', `Dropped obsolete force_sync_execute after newer room playback from ${mapping.peerId}`);
+                        room.forceSyncInitiator = null;
+                        return;
+                    }
+
                     // Loading deliberately tolerates raw player PLAY/PAUSE/SEEK
                     // churn from source swaps. During PREPARE those commands are
                     // newer room intent and release already-paused peers. Force
@@ -976,12 +1073,6 @@ io.on('connection', (socket) => {
                         room.forceSyncTarget = null;
                     }
                     if (eventName === EVENTS.FORCE_SYNC_PREPARE) {
-                        // A malformed PREPARE must neither pause peers nor grant
-                        // the initiator a later Host Control EXECUTE exemption.
-                        if (!Number.isFinite(relayPayload.targetTime)) {
-                            log('ROOM', `Dropped invalid force_sync_prepare from ${mapping.peerId}`);
-                            return;
-                        }
                         // One room-wide choreography is visible on the legacy
                         // wire. A newer PREPARE replaces the target every peer
                         // most recently received. Track its initiator in every
@@ -997,11 +1088,6 @@ io.on('connection', (socket) => {
                         };
                     } else if (eventName === EVENTS.FORCE_SYNC_EXECUTE) {
                         const forceSyncTarget = room.forceSyncTarget;
-                        if (!forceSyncTarget && room.forceSyncSuperseded) {
-                            log('ROOM', `Dropped obsolete force_sync_execute after newer room playback from ${mapping.peerId}`);
-                            room.forceSyncInitiator = null;
-                            return;
-                        }
                         if (forceSyncTarget) {
                             const targetDelayed = !Number.isFinite(forceSyncTarget.preparedAt)
                                 || mediaStateNow - forceSyncTarget.preparedAt > FORCE_SYNC_TARGET_DELAY_WARNING;
@@ -1379,8 +1465,11 @@ io.on('connection', (socket) => {
         if (typeof data.targetId !== 'string') return;
         if (data.actionTimestamp !== undefined && (typeof data.actionTimestamp !== 'number' || !Number.isFinite(data.actionTimestamp))) return;
         
+        const safeTargetId = sanitizeLogValue(data.targetId, 16);
         const senderMapping = socketToRoom.get(socket.id);
-        const targetSocketId = peerToSocket.get(data.targetId);
+        const targetSocketId = senderMapping
+            ? peerToSocket.get(peerSocketKey(senderMapping.roomId, data.targetId))
+            : null;
         const targetMapping = targetSocketId ? socketToRoom.get(targetSocketId) : null;
 
         // Security: Only relay ACK if both peers are in the same room
@@ -1391,12 +1480,12 @@ io.on('connection', (socket) => {
             });
         } else if (senderMapping && targetMapping) {
             // Both peers exist but live in different rooms — genuinely suspicious.
-            log('SECURITY', `Blocked cross-room ACK attempt from ${socket.id} to ${data.targetId}`);
+            log('SECURITY', `Blocked cross-room ACK attempt from ${socket.id} to ${safeTargetId}`);
         } else {
             // Benign + common: sender or target left/disconnected before the ACK
             // arrived (a command was in-flight when they went). Not an attack —
             // log quietly (verbose only) so it doesn't drown out real signals.
-            log('ACKDROP', `Dropped ACK from ${socket.id} to absent peer ${data.targetId}`);
+            log('ACKDROP', `Dropped ACK from ${socket.id} to absent peer ${safeTargetId}`);
         }
     });
 
@@ -1408,8 +1497,10 @@ io.on('connection', (socket) => {
         if (!data || typeof data.t !== 'number' || !Number.isFinite(data.t)) return;
 
         if (typeof data.target === 'string' && data.target.length > 0) {
-            const targetSocketId = peerToSocket.get(data.target);
             const senderMapping = socketToRoom.get(socket.id);
+            const targetSocketId = senderMapping
+                ? peerToSocket.get(peerSocketKey(senderMapping.roomId, data.target))
+                : null;
             if (targetSocketId && senderMapping && data.target !== senderMapping.peerId) {
                 const targetMapping = socketToRoom.get(targetSocketId);
                 if (targetMapping && targetMapping.roomId === senderMapping.roomId) {
@@ -1433,7 +1524,7 @@ io.on('connection', (socket) => {
         const senderMapping = socketToRoom.get(socket.id);
         if (!senderMapping || data.target === senderMapping.peerId) return;
 
-        const targetSocketId = peerToSocket.get(data.target);
+        const targetSocketId = peerToSocket.get(peerSocketKey(senderMapping.roomId, data.target));
         if (!targetSocketId) return;
 
         const targetMapping = socketToRoom.get(targetSocketId);
@@ -1603,6 +1694,7 @@ export async function stopServerForTests() {
     rooms.clear();
     socketToRoom.clear();
     peerToSocket.clear();
+    socketsPerIp.clear();
     roomCreationLocks.clear();
     peerJoinLocks.clear();
     clearRateLimitMaps();
@@ -1610,7 +1702,7 @@ export async function stopServerForTests() {
     // Keep the server's connection handler installed so an E2E process can
     // stop and restart this singleton relay for a later isolated scenario.
     io.disconnectSockets(true);
-    Object.assign(rateLimitDenied, { connections: 0, events: 0, health: 0, adminMetricsAuth: 0, roomList: 0, leaveRoom: 0 });
+    Object.assign(rateLimitDenied, { connections: 0, events: 0, chatMessages: 0, health: 0, adminMetricsAuth: 0, roomList: 0, leaveRoom: 0 });
     if (!httpServer.listening) return;
     await new Promise((resolve, reject) => {
         httpServer.close((err) => err ? reject(err) : resolve());

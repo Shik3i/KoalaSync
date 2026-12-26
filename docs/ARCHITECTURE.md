@@ -3,7 +3,7 @@
 This document describes the communication flows and internal logic of the KoalaSync system.
 
 ## 1. Extension Connection (Lazy Connect)
-- **Initialization**: On startup, `background.js` reads settings (Server URL, Username, Last Room) from `chrome.storage.sync`. No WebSocket connection is established at this point.
+- **Initialization**: On startup, `background.js` reads settings (Server URL, Username, Last Room) from `chrome.storage.local` (ephemeral runtime/session state lives in `chrome.storage.session`; legacy keys in `chrome.storage.sync` are cleaned up). No WebSocket connection is established at this point.
 - **On-Demand Connection**: The extension only connects when needed — either the user opens the popup with saved room credentials, or when actively in a room. When not in a room, no connection exists. This improves privacy (IP not exposed while idle) and reduces battery/network usage.
 - **WebSocket Handshake (when connecting)**:
   1. Background creates a `new WebSocket` to `/socket.io/?EIO=4&transport=websocket&version=1.0.0`.

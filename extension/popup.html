@@ -64,7 +64,7 @@
             --success-green: oklch(0.48 0.14 135);
             --warning-amber: oklch(0.58 0.14 80);
             --danger: oklch(0.57 0.17 25);
-            --text-on-green: oklch(0.16 0.03 140);
+            --text-on-green: oklch(0.98 0.005 100);
             --text-on-warm: oklch(0.18 0.03 45);
             --status-success-text: oklch(0.39 0.13 140);
             --status-warning-text: oklch(0.43 0.12 75);
@@ -87,12 +87,12 @@
             --border-strong: oklch(0.42 0.05 265);
             --text-primary: oklch(0.97 0.012 265);
             --text-secondary: oklch(0.74 0.03 265);
-            --accent-green: oklch(0.59 0.20 275);
+            --accent-green: oklch(0.56 0.20 275);
             --accent-green-hover: oklch(0.69 0.17 275);
-            --accent-terracotta: oklch(0.64 0.21 320);
+            --accent-terracotta: oklch(0.56 0.21 320);
             --success-green: oklch(0.74 0.17 150);
             --warning-amber: oklch(0.79 0.15 75);
-            --danger: oklch(0.63 0.20 25);
+            --danger: oklch(0.55 0.20 25);
             --text-on-green: oklch(0.99 0.006 275);
             --text-on-warm: oklch(0.99 0.006 320);
             --status-success-text: oklch(0.82 0.15 150);
@@ -146,7 +146,7 @@
             --accent-terracotta: oklch(0.80 0.008 260);
             --success-green: oklch(0.74 0.10 155);
             --warning-amber: oklch(0.80 0.10 80);
-            --danger: oklch(0.64 0.14 25);
+            --danger: oklch(0.55 0.15 25);
             --text-on-green: oklch(0.20 0.004 260);
             --text-on-warm: oklch(0.20 0.004 260);
             --status-success-text: oklch(0.81 0.09 152);
@@ -248,11 +248,13 @@
         }
 
         /* Cyber's brand ink is white (for the dark indigo accent), but its
-           success/warning fills are bright — so the few surfaces that print
-           text directly on those fills need dark ink to stay legible. */
-        html[data-palette="cyber"] .toast-success,
+           dark-mode success/warning fills are bright — so the surfaces that print
+           text directly on those fills need dark ink to stay legible. On Cyber
+           Light, success is dark enough for white ink, while warning keeps dark ink. */
+        html[data-palette="cyber"]:not(.theme-light) .toast-success,
         html[data-palette="cyber"] .toast-warning,
-        html[data-palette="cyber"] .copy-success {
+        html[data-palette="cyber"]:not(.theme-light) .copy-success,
+        html[data-palette="cyber"]:not(.theme-light) .ack-dot-acked {
             color: oklch(0.22 0.03 265) !important;
         }
 
@@ -506,15 +508,19 @@
 
         .tab-btn {
             flex: 1;
-            padding: 8px;
+            min-width: 0;
+            padding: 8px 4px;
             border: none;
             background: transparent;
             color: var(--text-muted);
             cursor: pointer;
+            font-size: 12px;
             font-weight: 600;
             border-radius: 8px;
             min-height: 36px;
             transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
         }
 
@@ -1484,7 +1490,7 @@
             color: var(--accent);
         }
         .settings-editor-status[data-state="error"] {
-            color: var(--error);
+            color: var(--status-error-text);
         }
         [data-chat-setting] {
             transition: opacity 0.2s;
@@ -1660,7 +1666,7 @@
                 <label for="password" title="Optional password to restrict room access" data-i18n="LABEL_PASSWORD" data-i18n-title="LABEL_PASSWORD_TOOLTIP">Password (Optional)</label>
                 <input type="password" id="password" data-i18n-placeholder="PLACEHOLDER_PASSWORD" data-i18n-title="PLACEHOLDER_PASSWORD_TOOLTIP" placeholder="Room Password (optional)" title="Password for the room (leave empty if none)">
             </div>
-            <div id="roomError" style="display:none; color:var(--error); font-size:11px; margin-bottom:8px; text-align:center;"></div>
+            <div id="roomError" style="display:none; color:var(--status-error-text); font-size:11px; margin-bottom:8px; text-align:center;"></div>
             <button id="joinBtn" class="primary" data-i18n="BTN_JOIN_ROOM" data-i18n-title="BTN_JOIN_ROOM_TOOLTIP" title="Connect to the room">Join Room</button>
             
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; margin-bottom: 8px;">
@@ -1688,7 +1694,7 @@
                 <label title="Share this link with friends so they can join" data-i18n="LABEL_INVITE_LINK" data-i18n-title="LABEL_INVITE_LINK_TOOLTIP">Invite Link</label>
                 <div class="invite-box">
                     <input type="text" id="inviteLink" readonly>
-                    <button id="copyInvite" class="secondary" title="Copy invite link" aria-label="Copy invite link">📋</button>
+                    <button id="copyInvite" class="secondary" title="Copy invite link" aria-label="Copy invite link" data-i18n-title="BTN_COPY_INVITE_TOOLTIP" data-i18n-aria-label="BTN_COPY_INVITE_TOOLTIP">📋</button>
                 </div>
             </div>
 
@@ -1715,7 +1721,7 @@
                 </div>
             </div>
 
-            <button id="leaveBtn" class="secondary" style="color: var(--error); border-color: var(--error);" data-i18n="BTN_LEAVE_ROOM">Leave Room</button>
+            <button id="leaveBtn" class="secondary" style="color: var(--status-error-text); border-color: var(--error);" data-i18n="BTN_LEAVE_ROOM">Leave Room</button>
         </div>
     </div>
 
@@ -2126,7 +2132,7 @@
             <div class="changelog-hero">
                 <div class="changelog-hero-top">
                     <span id="changelogVersionPill" class="changelog-version-pill">v0.0.0</span>
-                    <button type="button" id="changelogCloseBtn" class="changelog-close-btn" aria-label="Close changelog" title="Close changelog" data-i18n-title="CHANGELOG_CLOSE_BTN">×</button>
+                    <button type="button" id="changelogCloseBtn" class="changelog-close-btn" aria-label="Close changelog" title="Close changelog" data-i18n-title="CHANGELOG_CLOSE_BTN" data-i18n-aria-label="CHANGELOG_CLOSE_BTN">×</button>
                 </div>
                 <h2 id="changelog-title" class="changelog-title" data-i18n="CHANGELOG_MODAL_TITLE">What’s New</h2>
                 <p id="changelog-subtitle" class="changelog-subtitle" data-i18n="CHANGELOG_MODAL_SUBTITLE">Highlights in this version of KoalaSync</p>

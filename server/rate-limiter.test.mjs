@@ -23,6 +23,8 @@ import {
     rateLimitDenied,
     leaveRoomCounts,
     clearRateLimitMaps,
+    enforceRateLimitMapCap,
+    MAX_RATE_LIMIT_MAP_SIZE,
     recordAuthFailure,
     startRateLimitCleanup,
     stopRateLimitCleanup
@@ -234,6 +236,29 @@ describe('remaining relay rate limits', () => {
         expect([...failedAuthAttempts.keys()]).toEqual(['live-auth']);
         stopRateLimitCleanup();
         vi.useRealTimers();
+    });
+});
+
+describe('Rate Limit Map Bounding (SRV-07)', () => {
+    it('exports a finite cap and evicts expired entries before insertion-order overflow', () => {
+        expect(MAX_RATE_LIMIT_MAP_SIZE).toBeGreaterThan(0);
+        const now = 100_000;
+        const map = new Map([
+            ['expired-1', { count: 1, resetTime: now - 10 }],
+            ['live-1', { count: 1, resetTime: now + 60_000 }],
+            ['live-2', { count: 1, resetTime: now + 60_000 }],
+            ['live-3', { count: 1, resetTime: now + 60_000 }]
+        ]);
+        // At maxSize=4, expired-1 is pruned first leaving 3 entries (< maxSize), so live entries survive
+        enforceRateLimitMapCap(map, now, 4, 2, 'testMap');
+        expect([...map.keys()]).toEqual(['live-1', 'live-2', 'live-3']);
+
+        // When all entries are live and map hits maxSize=3, oldest entries are evicted to targetSize=1
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        enforceRateLimitMapCap(map, now, 3, 1, 'testMap');
+        expect([...map.keys()]).toEqual(['live-3']);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        warnSpy.mockRestore();
     });
 });
 

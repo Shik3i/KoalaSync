@@ -123,6 +123,12 @@ export function translateDOM() {
         const key = el.getAttribute('data-i18n-placeholder');
         el.setAttribute('placeholder', getMessage(key));
     });
+
+    // 4. ARIA Labels
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        el.setAttribute('aria-label', getMessage(key));
+    });
 }
 
 /**

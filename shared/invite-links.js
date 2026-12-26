@@ -8,7 +8,8 @@
         const roomId = params.get('r') || '';
         const password = params.get('p') || '';
         const chatKey = params.get('k') || '';
-        const serverUrl = params.get('u') || '';
+        const rawServerUrl = params.get('u') || '';
+        const serverUrl = /^(?:ws|wss):\/\//.test(rawServerUrl) ? rawServerUrl : '';
         if (!roomId || !password || !chatKey) return null;
         return {
             format: 'j2',
@@ -75,8 +76,12 @@
             // Drop a closing delimiter only when the link itself was wrapped
             // ("<link>", "(link)"), so raw legacy passwords keep punctuation.
             const before = text.slice(0, match.index);
-            const linkStart = before.search(/(?:[a-z][a-z0-9+.-]*:\/\/\S*)?$/i);
-            const closer = wrappers[before[linkStart - 1]];
+            let linkStart = match.index;
+            while (linkStart > 0 && !/\s/.test(before[linkStart - 1])) linkStart--;
+            const token = before.slice(linkStart);
+            const schemeMatch = /[a-z][a-z0-9+.-]*:\/\//i.exec(token);
+            const wrapperIdx = schemeMatch ? linkStart + schemeMatch.index - 1 : match.index - 1;
+            const closer = wrappers[before[wrapperIdx]];
             if (closer && hash.endsWith(closer)) hash = hash.slice(0, -1);
             // j2 values are form-encoded, so any trailing brackets or
             // punctuation come from the surrounding message ("link.").

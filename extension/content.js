@@ -334,8 +334,11 @@
     // --- Episode Auto-Sync State ---
     const EPISODE_TRANSITION_QUARANTINE_MS = 2000;
     const EPISODE_TRANSITION_CANDIDATE_MS = 30000;
+    const EPISODE_TRANSITION_CANDIDATE_MAX_MS = 120000;
     const EPISODE_TRANSITION_POLL_MS = 250;
     const EPISODE_TRANSITION_END_WINDOW_SECONDS = 30;
+    const EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS = 2.0;
+    const EPISODE_UNMOUNT_GRACE_MS = 5000;
     let lastKnownMediaTitle = null;
     let episodeTransitionDebounce = null;
     let episodeTransitionCandidate = null;
@@ -343,6 +346,10 @@
     let episodeTransitionQuarantine = null;
     let episodeTransitionNoiseVideo = null;
     let episodeTransitionNoiseUntil = 0;
+    let episodeMetadataPollTimer = null;
+    let episodeUnmountGraceTimer = null;
+    let legacyPausedByLobby = false;
+    let legacyLobbyVideo = null;
     let _pendingLobbyTitle = null; // Title we're waiting to match (from remote lobby)
     let lobbyPollTimer = null;
     let episodeSyncV2State = null;
@@ -409,7 +416,25 @@
 
     // Track genuine user input so we can tell a deliberate pause/seek from a
     // player-/browser-initiated one. Capturing + passive so we never interfere.
-    const _hcmGesture = () => { hcmLastUserGestureAt = Date.now(); };
+    // Ignore KoalaSync's own UI (chat overlay, HCM dialog/badge) so typing in
+    // chat or clicking our UI never cancels an active episode lobby.
+    function isKoalaOwnUiEvent(event) {
+        if (!event) return false;
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const nodes = path.length > 0 ? path : (event.target ? [event.target] : []);
+        for (const node of nodes) {
+            if (!node || typeof node !== 'object') continue;
+            const id = node.id;
+            if (id === 'koalasync-chat-overlay-host' || id === 'koalasync-hcm-dialog' || id === 'koalasync-hcm-badge') {
+                return true;
+            }
+        }
+        return false;
+    }
+    const _hcmGesture = (event) => {
+        if (isKoalaOwnUiEvent(event)) return;
+        hcmLastUserGestureAt = Date.now();
+    };
     document.addEventListener('keydown', _hcmGesture, { capture: true, passive: true });
     document.addEventListener('pointerdown', _hcmGesture, { capture: true, passive: true });
 
@@ -567,10 +592,16 @@
         return el;
     }
 
+    let hcmDialogKeyHandler = null;
+
     function hcmRemoveDialog() {
         // Cancel any pending auto-stay timer so a replaced dialog's stale closure
         // can't later remove its successor / snap to an outdated target (H-4).
         if (hcmDialogTimer) { clearTimeout(hcmDialogTimer); hcmDialogTimer = null; }
+        if (hcmDialogKeyHandler) {
+            document.removeEventListener('keydown', hcmDialogKeyHandler, true);
+            hcmDialogKeyHandler = null;
+        }
         if (hcmDialogHost) { hcmDialogHost.remove(); hcmDialogHost = null; }
     }
 
@@ -583,10 +614,14 @@
         const wrap = hcmEl('div', 'position:fixed;z-index:2147483647;left:50%;bottom:32px;transform:translateX(-50%);background:#212a17;color:#f4f2ea;font:14px/1.4 system-ui,sans-serif;padding:16px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:360px;border:1px solid #2f3625');
         wrap.setAttribute('role', 'dialog');
         const title = hcmEl('div', 'font-weight:600;margin-bottom:6px', hcmStrings.title);
+        title.id = 'koalasync-hcm-dialog-title';
+        wrap.setAttribute('aria-labelledby', title.id);
         const body = hcmEl('div', 'margin-bottom:12px;color:#bcb7a9', hcmStrings.body);
         const btnRow = hcmEl('div', 'display:flex;gap:8px;justify-content:flex-end');
         const soloBtn = hcmEl('button', 'background:#2f3625;color:#f4f2ea;border:0;padding:8px 12px;border-radius:8px;cursor:pointer', hcmStrings.solo);
+        soloBtn.type = 'button';
         const stayBtn = hcmEl('button', 'background:#56ae6c;color:#0a1a0d;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600', hcmStrings.stay);
+        stayBtn.type = 'button';
         btnRow.append(soloBtn, stayBtn);
         wrap.append(title, body, btnRow);
         root.appendChild(wrap);
@@ -603,6 +638,13 @@
         const solo = () => { if (settled) return; settled = true; hcmRemoveDialog(); hcmEnterDesync(); };
         stayBtn.addEventListener('click', stay);
         soloBtn.addEventListener('click', solo);
+        hcmDialogKeyHandler = (event) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            stay();
+        };
+        document.addEventListener('keydown', hcmDialogKeyHandler, true);
         // EC-18: if the user ignores the prompt, default to staying in sync.
         hcmDialogTimer = setTimeout(() => { if (!settled) stay(); }, 8000);
     }
@@ -652,7 +694,9 @@
         }
         const host = hcmEl('div', 'all:initial');
         const root = host.attachShadow({ mode: 'open' });
-        const b = hcmEl('div', 'position:fixed;z-index:2147483646;right:16px;bottom:16px;background:#c96736;color:#fff;font:13px/1.3 system-ui,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px');
+        const b = hcmEl('button', 'position:fixed;z-index:2147483646;right:16px;bottom:16px;background:#a84f22;color:#fff;border:0;font:13px/1.3 system-ui,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px');
+        b.type = 'button';
+        b.setAttribute('aria-label', `${hcmStrings.badge} - ${hcmStrings.resync}`);
         b.append(hcmEl('span', null, '● ' + hcmStrings.badge), hcmEl('span', 'text-decoration:underline', hcmStrings.resync));
         b.addEventListener('click', hcmExitDesync);
         root.appendChild(b);
@@ -1094,9 +1138,22 @@
 
     // --- Episode Auto-Sync: Detection ---
     function getMediaTitle() {
-        return (navigator.mediaSession && navigator.mediaSession.metadata)
-            ? navigator.mediaSession.metadata.title
-            : null;
+        const meta = navigator.mediaSession && navigator.mediaSession.metadata;
+        const primary = meta && typeof meta.title === 'string' && meta.title.trim() ? meta.title : null;
+        if (primary && extractEpisodeId(primary)) return primary;
+        // Fallback sources for SPA players (e.g. Emby, Jellyfin, Crunchyroll)
+        // that put the SxxEyy / episode number in album, artist, or document.title.
+        const fallbacks = [
+            meta && meta.album,
+            meta && meta.artist,
+            typeof document !== 'undefined' ? document.title : null
+        ];
+        for (const candidate of fallbacks) {
+            if (typeof candidate === 'string' && candidate.trim() && extractEpisodeId(candidate)) {
+                return candidate.trim();
+            }
+        }
+        return primary;
     }
 
     // Extract a canonical episode identifier from a title string.
@@ -1222,6 +1279,18 @@
             episodeTransitionPollTimer = null;
             if (destroyed || pageSuspended || !episodeTransitionCandidate) return;
             if (Date.now() >= episodeTransitionCandidate.deadlineAt) {
+                const candidateVideo = episodeTransitionCandidate.video;
+                const totalAge = Date.now() - episodeTransitionCandidate.startedAt;
+                const stillLoading = candidateVideo
+                    && candidateVideo.isConnected !== false
+                    && (candidateVideo.readyState < 1
+                        || candidateVideo.networkState === 2 /* NETWORK_LOADING */);
+                // Do not silently drop transcoding/slow-start episode switches.
+                if (stillLoading && totalAge < EPISODE_TRANSITION_CANDIDATE_MAX_MS) {
+                    episodeTransitionCandidate.deadlineAt = Date.now() + EPISODE_TRANSITION_CANDIDATE_MS;
+                    scheduleEpisodeTransitionPoll();
+                    return;
+                }
                 clearEpisodeTransitionCandidate({ commitCurrentTitle: true });
                 flushEpisodeTransitionQuarantine();
                 return;
@@ -1322,11 +1391,16 @@
         }
 
         // Commit the title baseline only after the replacement is actually usable.
-        // This keeps both title-before-loadeddata and loadeddata-before-title alive
-        // as pending candidates instead of consuming the only transition signal.
+        // Allow resume points >= 5s when the canonical episode ID clearly changed
+        // (common on Emby/Jellyfin/SPA players resuming or skipping intros).
+        const currentEpisodeId = extractEpisodeId(currentTitle);
+        const baselineEpisodeId = extractEpisodeId(baselineTitle);
+        const distinctNewEpisodeId = currentEpisodeId !== null
+            && baselineEpisodeId !== null
+            && currentEpisodeId !== baselineEpisodeId;
         if (titleChanged
-            && extractEpisodeId(currentTitle) !== null
-            && current !== null && current < 5
+            && currentEpisodeId !== null
+            && ((current !== null && current < 5) || distinctNewEpisodeId)
             && video.readyState >= 1) {
             lastKnownMediaTitle = currentTitle;
             clearEpisodeTransitionCandidate();
@@ -1519,7 +1593,25 @@
         }
         if (Date.now() - state.loadCandidateAt < 500) return;
         reportEpisodeSyncV2Local(state, 'loaded').then(sent => {
-            if (sent) reportLog(`Episode Sync v2: loaded "${title}"`, 'success');
+            if (!sent) return;
+            reportLog(`Episode Sync v2: loaded "${title}"`, 'success');
+            // Pause locally once loaded in the lobby so the first peer waits for
+            // everyone else instead of continuing solo while the lobby is open.
+            if (isEpisodeSyncV2Current(state) && state.phase === 'lobby' && !video.paused && !state.pausedByTransaction) {
+                state.video = video;
+                state.wasPlayingBeforePrepare = true;
+                state.programmaticPausePending = true;
+                Promise.resolve(tryMediaAction(EVENTS.PAUSE)).then(paused => {
+                    if (!isEpisodeSyncV2Current(state)) return;
+                    if (paused) {
+                        state.pausedByTransaction = true;
+                    } else {
+                        state.programmaticPausePending = false;
+                    }
+                }).catch(() => {
+                    if (isEpisodeSyncV2Current(state)) state.programmaticPausePending = false;
+                });
+            }
         }).catch(() => {});
     }
 
@@ -1565,6 +1657,7 @@
             pausedByTransaction: false,
             manualAction: false,
             programmaticPausePending: false,
+            programmaticSeekPending: false,
             prepareStarted: false,
             executePromise: null,
             executeResult: null
@@ -1591,7 +1684,7 @@
                     && !video.seeking
                     && video.readyState >= 3
                     && current !== null
-                    && Math.abs(current - targetTime) < 1;
+                    && Math.abs(current - targetTime) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS;
                 if (ready) {
                     if (!stableSince) stableSince = Date.now();
                     if (Date.now() - stableSince >= EPISODE_SYNC_V2_STABILITY_MS) {
@@ -1653,9 +1746,11 @@
         }
         const current = getSyncCurrentTime(video);
         if (current === null || Math.abs(current) >= 0.25) {
+            state.programmaticSeekPending = true;
             const sought = await tryMediaAction(EVENTS.SEEK, { targetTime: 0 });
             if (!isEpisodeSyncV2Current(state)) return;
             if (!sought) {
+                state.programmaticSeekPending = false;
                 if (!await reportEpisodeSyncV2Local(state, 'failed', 'seek_failed')) {
                     retryEpisodeSyncV2Report(state, 'failed', 'seek_failed');
                 }
@@ -1663,6 +1758,7 @@
             }
         }
         const stable = await waitForEpisodeSyncV2Stable(state, video, 0);
+        if (isEpisodeSyncV2Current(state)) state.programmaticSeekPending = false;
         if (!isEpisodeSyncV2Current(state)) return;
         if (!stable) {
             if (!await reportEpisodeSyncV2Local(state, 'failed', 'stability_timeout')) {
@@ -1704,7 +1800,7 @@
             && !video.seeking
             && video.readyState >= 3
             && current !== null
-            && Math.abs(current) < 1;
+            && Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS;
         if (!canExecute) {
             state.executeResult = { status: 'failed_execute', reason: 'prepared_state_changed' };
             return Promise.resolve(state.executeResult);
@@ -2474,7 +2570,7 @@
                     && !video.seeking
                     && video.readyState >= 3
                     && current !== null
-                    && Math.abs(current) < 1;
+                    && Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS;
                 if (!canExecute) {
                     sendResponse({ status: 'failed_execute', reason: 'prepared_state_changed' });
                     return true;
@@ -2535,6 +2631,11 @@
         // Episode Auto-Sync: Lobby cancelled by background
         if (message.type === 'EPISODE_LOBBY_CANCEL') {
             stopLobbyPoll();
+            if (legacyPausedByLobby && legacyLobbyVideo && legacyLobbyVideo === findVideo() && legacyLobbyVideo.paused) {
+                Promise.resolve(tryMediaAction(EVENTS.PLAY)).catch(() => {});
+            }
+            legacyPausedByLobby = false;
+            legacyLobbyVideo = null;
             sendResponse({ status: 'ok' });
             return true;
         }
@@ -2543,7 +2644,17 @@
         if (message.type === 'PAUSE_FOR_LOBBY') {
             const video = findVideo();
             if (video && !video.paused) {
-                Promise.resolve(tryMediaAction(EVENTS.PAUSE)).catch(() => {});
+                legacyPausedByLobby = true;
+                legacyLobbyVideo = video;
+                Promise.resolve(tryMediaAction(EVENTS.PAUSE)).then(paused => {
+                    if (!paused) {
+                        legacyPausedByLobby = false;
+                        legacyLobbyVideo = null;
+                    }
+                }).catch(() => {
+                    legacyPausedByLobby = false;
+                    legacyLobbyVideo = null;
+                });
             }
             // Start lobby poll now that we know the feature is enabled
             if (message.expectedTitle) {
@@ -2715,7 +2826,13 @@
 
         const mediaTitle = (navigator.mediaSession && navigator.mediaSession.metadata) ? navigator.mediaSession.metadata.title : null;
 
+        const nearBoundary = isNearEpisodeBoundary(video, current);
+        const episodeTransitionLikely = episodeTransitionCandidate?.video === video
+            && (episodeTransitionCandidate.transitionLike || episodeTransitionCandidate.nearBoundary);
         const episodeSyncIntent = episodeSyncV2State?.phase === 'lobby'
+            && episodeSyncV2State.loadedReported
+            && !nearBoundary
+            && !episodeTransitionLikely
             && hcmClassifyIntent() === 'deliberate'
             ? 'manual'
             : undefined;
@@ -2745,10 +2862,9 @@
     function v2LoadingEventIsChurn(video) {
         const state = episodeSyncV2State;
         if (!state || state.phase !== 'lobby') return false;
-        if (hcmClassifyIntent() === 'deliberate') return false;
         // Before this player has stably reported the expected episode, native
-        // media events are part of loading by definition. Once loaded, require a
-        // fresh real input gesture before allowing a command to supersede v2.
+        // media events are part of loading by definition — never let an Up-Next
+        // click gesture cancel loading prematurely.
         if (!state.loadedReported) return true;
         if (video !== findVideo() || video.readyState < 3 || video.seeking) return true;
         return hcmClassifyIntent() !== 'deliberate';
@@ -2804,9 +2920,6 @@
     function shouldQuarantineEpisodeEvent(action, video, current) {
         if (!_autoSyncEnabled) return 'relay';
         if (v2LoadingEventIsChurn(video)) return 'quarantine';
-        // A fresh pointer/keyboard gesture is explicit user intent, including
-        // near an episode boundary. Never add transition latency to it.
-        if (hcmClassifyIntent() === 'deliberate') return 'relay';
         if (episodeTransitionNoiseVideo === video && Date.now() < episodeTransitionNoiseUntil) {
             return 'quarantine';
         }
@@ -2827,6 +2940,17 @@
             && source !== baselineSource;
         const nearBoundary = isNearEpisodeBoundary(video, current);
         const automaticTerminal = isAutomaticTerminalEvent(video, current);
+        const deliberateMidEpisode = hcmClassifyIntent() === 'deliberate'
+            && !titleChanged
+            && !sourceChanged
+            && !nearBoundary
+            && !candidate?.transitionLike;
+
+        // A fresh pointer/keyboard gesture mid-episode is explicit user intent.
+        // Near an episode boundary or during an active source/title swap (e.g.
+        // clicking Emby's "Next Episode" button), quarantine instead so a stale
+        // pause/play cannot strand the other peer on the old episode.
+        if (deliberateMidEpisode) return 'relay';
 
         if (!candidate?.quarantineEvents && !titleChanged && !sourceChanged && !nearBoundary) return 'relay';
         const pending = ensureEpisodeTransitionCandidate(video, `media_${action}`, {
@@ -2884,6 +3008,18 @@
 
         const eventState = action === EVENTS.PLAY ? 'playing' : (action === EVENTS.PAUSE ? 'paused' : (action === EVENTS.SEEK ? 'seek' : null));
 
+        // Check Episode Sync v2 programmatic pause latch BEFORE _suppressTimers
+        // so the short-lived suppress timer never swallows the event and leaves
+        // programmaticPausePending stuck armed for a later real user pause.
+        if ((episodeSyncV2State?.phase === 'prepare' || episodeSyncV2State?.phase === 'lobby')
+            && action === EVENTS.PAUSE
+            && episodeSyncV2State.programmaticPausePending
+            && video === episodeSyncV2State.video
+            && video.paused) {
+            episodeSyncV2State.programmaticPausePending = false;
+            if (_suppressTimers[eventState]) _clearSuppress(eventState);
+            return;
+        }
         // Echo-suppression for remotely-applied commands. MUST stay synchronous
         // on event arrival: the suppress timer is short-lived (300ms) and would
         // expire if deferred, leaking an echo back to peers.
@@ -2892,14 +3028,6 @@
             return;
         }
         if (action === EVENTS.PLAY && consumeCanonicalRestorePlaySuppression()) return;
-        if (episodeSyncV2State?.phase === 'prepare'
-            && action === EVENTS.PAUSE
-            && episodeSyncV2State.programmaticPausePending
-            && video === episodeSyncV2State.video
-            && video.paused) {
-            episodeSyncV2State.programmaticPausePending = false;
-            return;
-        }
 
         // An unsuppressed native action during PREPARE is a newer user intent.
         // Fail the automation before relaying that action; the relay broadcasts
@@ -3075,6 +3203,17 @@
         const current = getSyncCurrentTime(video);
         if (current === null) return;
 
+        // Step 0: Programmatic SEEK @ 0 issued by Episode Sync v2 prepare phase
+        if (episodeSyncV2State?.phase === 'prepare'
+            && episodeSyncV2State.programmaticSeekPending
+            && video === episodeSyncV2State.video
+            && Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS) {
+            episodeSyncV2State.programmaticSeekPending = false;
+            expectedSeekTime = null;
+            lastReportedSeekTime = current;
+            return;
+        }
+
         // Step 1: Check expectedSeekTime (programmatic seek from remote peer)
         if (expectedSeekTime !== null) {
             if (Math.abs(current - expectedSeekTime) < 1.0) {
@@ -3132,6 +3271,10 @@
         const video = event.currentTarget;
         const current = getSyncCurrentTime(video);
         if (current === null) return;
+        if (episodeSyncV2State?.phase === 'prepare'
+            && episodeSyncV2State.programmaticSeekPending
+            && video === episodeSyncV2State.video
+            && Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS) return;
         if (expectedSeekTime !== null && Math.abs(current - expectedSeekTime) < 1.0) return;
         if (Date.now() < visibilityGraceUntil) return;
         const delta = lastReportedSeekTime !== null ? Math.abs(current - lastReportedSeekTime) : null;
@@ -3198,12 +3341,14 @@
     /**
      * Cancels pending debounce, coalescing, quarantine, and watchdog timers for the current video.
      */
-    function cancelPendingVideoEvents() {
+    function cancelPendingVideoEvents({ preserveEpisodeCandidate = false } = {}) {
         if (seekDebounceTimer) { clearTimeout(seekDebounceTimer); seekDebounceTimer = null; }
         cancelPlayPauseCoalesce();
         cancelApplePlayWatchdog('video_events_cancelled');
         discardEpisodeTransitionQuarantine();
-        clearEpisodeTransitionCandidate();
+        if (!preserveEpisodeCandidate) {
+            clearEpisodeTransitionCandidate();
+        }
         episodeTransitionNoiseVideo = null;
         episodeTransitionNoiseUntil = 0;
     }
@@ -3218,7 +3363,18 @@
         const playerChanged = !!previousVideo && previousVideo !== video;
         if (activeVideo !== video) {
             videoKnownPlaying = false;
-            cancelPendingVideoEvents();
+            const briefUnmount = !video && !!previousVideo && !!lastKnownMediaTitle;
+            cancelPendingVideoEvents({ preserveEpisodeCandidate: briefUnmount });
+            if (briefUnmount) {
+                if (episodeUnmountGraceTimer) clearTimeout(episodeUnmountGraceTimer);
+                episodeUnmountGraceTimer = setTimeout(() => {
+                    episodeUnmountGraceTimer = null;
+                    if (!findVideo()) clearEpisodeTransitionCandidate();
+                }, EPISODE_UNMOUNT_GRACE_MS);
+            } else if (episodeUnmountGraceTimer) {
+                clearTimeout(episodeUnmountGraceTimer);
+                episodeUnmountGraceTimer = null;
+            }
         }
         for (const attached of [...attachedVideos]) {
             if (attached !== video) detachVideoListeners(attached);
@@ -3478,6 +3634,10 @@
 
         if (hcmDialogTimer) { clearTimeout(hcmDialogTimer); hcmDialogTimer = null; }
         if (episodeTransitionDebounce) { clearTimeout(episodeTransitionDebounce); episodeTransitionDebounce = null; }
+        if (episodeMetadataPollTimer) { clearInterval(episodeMetadataPollTimer); episodeMetadataPollTimer = null; }
+        if (episodeUnmountGraceTimer) { clearTimeout(episodeUnmountGraceTimer); episodeUnmountGraceTimer = null; }
+        window.removeEventListener('hashchange', handleSpaNavigation);
+        window.removeEventListener('popstate', handleSpaNavigation);
         cancelPendingVideoEvents();
         if (observerTimeout) { clearTimeout(observerTimeout); observerTimeout = null; }
         if (heartbeatTimeout) { clearTimeout(heartbeatTimeout); heartbeatTimeout = null; }
@@ -3539,12 +3699,33 @@
     // Immediate heartbeat on injection — populate peer data without waiting 15s
     scheduleLifecycleTimeout(() => sendHeartbeat(), 300);
 
+    const handleSpaNavigation = () => {
+        if (destroyed || pageSuspended || !_autoSyncEnabled) return;
+        scheduleLifecycleTimeout(() => checkEpisodeTransition('spa_nav'), 150);
+    };
+    window.addEventListener('hashchange', handleSpaNavigation);
+    window.addEventListener('popstate', handleSpaNavigation);
+
+    // Lightweight metadata poll catches MSE/SPA episode changes that swap
+    // SourceBuffers or MediaSession metadata without firing loadstart/loadeddata.
+    episodeMetadataPollTimer = setInterval(() => {
+        if (destroyed || pageSuspended || !_autoSyncEnabled) return;
+        const title = getMediaTitle();
+        if (title && lastKnownMediaTitle && !sameEpisode(title, lastKnownMediaTitle)) {
+            checkEpisodeTransition('metadata_poll');
+        }
+    }, 2000);
+
     // Episode Auto-Sync: Boot recovery — check if background has an active lobby
     runtimeMessage({ type: 'CONTENT_BOOT' }, (res) => {
         if (destroyed || chrome.runtime.lastError) return;
         if (res?.episodeSyncV2) {
             if (res.episodeSyncV2.phase === 'prepare') {
                 prepareEpisodeSyncV2(res.episodeSyncV2).catch(() => {});
+            } else if (res.episodeSyncV2.phase === 'execute') {
+                // Keep transaction state synced without re-entering lobby after reload.
+                startEpisodeSyncV2Lobby(res.episodeSyncV2);
+                if (episodeSyncV2State) episodeSyncV2State.phase = 'execute';
             } else {
                 startEpisodeSyncV2Lobby(res.episodeSyncV2);
             }

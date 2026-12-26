@@ -209,6 +209,11 @@
             if (el) el.classList.add('is-spotlight');
         };
 
+        const getDriftThresholdSec = () => {
+            const ms = Number(state.autoSyncMs);
+            return Number.isFinite(ms) && ms > 0 ? ms / 1000 : 1.5;
+        };
+
         const updateCoach = () => {
             let text = '';
             let target = null;
@@ -226,6 +231,12 @@
                         'Klick oben rechts in der Browserleiste auf das leuchtende KoalaSync-Icon, um das Add-on zu öffnen!'
                     ]);
                     target = ui.toolbarBtn;
+                } else if (state.role === 'guest') {
+                    text = t('coach-1-guest', [
+                        'Step 1: Click "Join Room" to connect using your friend’s link.',
+                        'Schritt 1: Klick auf „Beitreten“, um dem Link deines Hosts zu folgen.'
+                    ]);
+                    target = ui.createBtns[0] || ui.joinBtn;
                 } else {
                     text = t('coach-1-host', [
                         'Step 1: Click "+ Create New Room" in the popup to start.',
@@ -259,13 +270,13 @@
                 target = ui.selectTrigger;
             } else if (!state.playing && state.activity.length === 0) {
                 text = t('coach-4', [
-                    'Step 4: Press Play, scrub the timeline, or test "Simulate drift"!',
-                    'Schritt 4: Drück Play, spul im Player oder teste „Drift testen“!'
+                    'Step 4: Press Play or scrub the timeline to see live sync!',
+                    'Schritt 4: Drück Play oder spul im Player, um Live-Sync zu sehen!'
                 ]);
                 target = canControl() ? ui.playBtn : ui.syncBtn;
             } else {
                 const drift = Math.abs(state.youTime - state.miraTime);
-                if (drift >= 1.5) {
+                if (drift >= getDriftThresholdSec()) {
                     text = t('coach-drift', [
                         'Out of sync! Press "Sync" or "Jump to Others" to snap back.',
                         'Auseinandergedriftet! Drück „Sync“ oder „Zu anderen springen“.'
@@ -295,7 +306,7 @@
             const pctYou = (state.youTime / DURATION) * 100;
             const drift = state.youTime - state.miraTime;
             const absDrift = Math.abs(drift);
-            const isDrifted = absDrift >= 1.5;
+            const isDrifted = absDrift >= getDriftThresholdSec();
 
             if (ui.playerScrub) {
                 ui.playerScrub.value = String(Math.round(state.youTime));
@@ -558,6 +569,10 @@
         };
 
         const doPlayPause = (wantPlay, actor = '__you__') => {
+            if (actor === '__you__' && !canControl()) {
+                showToast(t('host-blocked', ['Host-only mode is ON — only the host can control playback!', 'Nur-Host-Modus ist AN – nur der Host kann steuern!']));
+                return;
+            }
             if (!state.videoPicked) {
                 state.videoPicked = true;
                 state.roomJoined = true;
@@ -565,7 +580,7 @@
             }
             state.playing = wantPlay;
             state.lastActor = actor;
-            if (actor === '__you__' && state.miraJoined && Math.abs(state.youTime - state.miraTime) < 1.5) {
+            if (actor === '__you__' && state.miraJoined && Math.abs(state.youTime - state.miraTime) < getDriftThresholdSec()) {
                 state.miraTime = state.youTime;
             }
             pushActivity(wantPlay ? 'play' : 'pause', wantPlay ? ['Play', 'Abspielen'] : ['Pause', 'Pause'], actor, state.youTime);
@@ -596,6 +611,8 @@
         };
 
         const jumpToStep = (step) => {
+            window.clearTimeout(state.miraTimer);
+            state.miraTimer = null;
             state.selectOpen = false;
             if (step === 1) {
                 state.popupOpen = false; // Start from clean browser!
@@ -669,7 +686,10 @@
                     cursor = 2;
                 } else if (cursor === 2) {
                     if (state.role === 'host') doCopyInvite();
-                    else state.activeTab = 'sync';
+                    else {
+                        state.activeTab = 'sync';
+                        render();
+                    }
                     cursor = 3;
                 } else if (cursor === 3) {
                     doPickVideo('netflix');
@@ -788,6 +808,7 @@
             if (e.code === 'Escape' && state.popupOpen) {
                 state.popupOpen = false;
                 render();
+                if (ui.toolbarBtn) ui.toolbarBtn.focus();
                 return;
             }
             if (e.code !== 'Space') return;
@@ -817,9 +838,11 @@
                 updateCoach();
             });
             ui.playerScrub.addEventListener('change', () => {
-                if (state.videoPicked) {
+                if (state.videoPicked && canControl()) {
                     pushActivity('seek', ['Seek', 'Spulen'], '__you__', state.youTime);
                     triggerSyncPulse();
+                } else if (state.videoPicked && !canControl()) {
+                    showToast(t('host-blocked', ['Host-only mode is ON — only the host can control playback!', 'Nur-Host-Modus ist AN – nur der Host kann steuern!']));
                 }
             });
         }
@@ -835,6 +858,7 @@
             ui.thresholdSelect.addEventListener('change', () => {
                 state.autoSyncMs = ui.thresholdSelect.value;
                 showToast(t('setting-saved', ['Drift tolerance updated', 'Sync-Toleranz aktualisiert']));
+                render();
             });
         }
 
@@ -852,11 +876,11 @@
 
         window.setInterval(() => {
             const now = Date.now();
-            const dt = (now - state.lastTick) / 1000;
+            const dt = Math.min(2, Math.max(0, (now - state.lastTick) / 1000));
             state.lastTick = now;
             if (!state.playing) return;
             state.youTime = Math.min(DURATION, state.youTime + dt);
-            if (state.miraJoined && Math.abs(state.youTime - state.miraTime) < 1.5) {
+            if (state.miraJoined && Math.abs(state.youTime - state.miraTime) < getDriftThresholdSec()) {
                 state.miraTime = state.youTime;
             } else if (state.miraJoined) {
                 state.miraTime = Math.min(DURATION, state.miraTime + dt);

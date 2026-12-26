@@ -79,7 +79,7 @@
             --accent: oklch(0.73 0.13 155); --accent-hover: oklch(0.79 0.12 155);
             --text: oklch(0.96 0.01 90); --text-muted: oklch(0.78 0.02 90);
             --border-soft: oklch(0.88 0.025 145 / 0.09); --border-strong: oklch(0.39 0.038 145);
-            --text-on-green: oklch(0.14 0.02 90); --danger: oklch(0.63 0.18 25);
+            --text-on-green: oklch(0.14 0.02 90); --danger: oklch(0.55 0.18 25); --error-text: oklch(0.78 0.14 25);
             position: fixed; inset: 0; pointer-events: none; color: var(--text);
             font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
@@ -89,12 +89,12 @@
             --accent: oklch(0.52 0.13 155); --accent-hover: oklch(0.45 0.12 155);
             --text: oklch(0.21 0.03 140); --text-muted: oklch(0.43 0.03 135);
             --border-soft: oklch(0.28 0.035 140 / 0.10); --border-strong: oklch(0.73 0.035 125);
-            --text-on-green: oklch(0.16 0.03 140);
+            --text-on-green: oklch(0.98 0.005 100); --error-text: oklch(0.46 0.16 25);
         }
         #app[data-palette="cyber"] {
             --bg: oklch(0.185 0.04 265); --card: oklch(0.285 0.05 265);
             --surface-alt: oklch(0.25 0.048 265); --surface-deep: oklch(0.185 0.04 265);
-            --accent: oklch(0.59 0.20 275); --accent-hover: oklch(0.69 0.17 275);
+            --accent: oklch(0.56 0.20 275); --accent-hover: oklch(0.69 0.17 275);
             --text: oklch(0.97 0.012 265); --text-muted: oklch(0.74 0.03 265);
             --border-soft: oklch(0.9 0.03 265 / 0.10); --border-strong: oklch(0.42 0.05 265);
             --text-on-green: oklch(0.99 0.006 275);
@@ -191,10 +191,11 @@
         .reaction-button:disabled { opacity: .5; cursor: wait; }
         textarea { width: 100%; min-height: 62px; max-height: 132px; resize: vertical; border: 1px solid var(--border-strong); border-radius: 11px; padding: 9px; background: var(--surface-deep); color: var(--text); outline: none; }
         textarea:focus { border-color: var(--accent); }
+        textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         textarea::placeholder { color: var(--text-muted); }
         .composer-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
         .count { flex: 1; color: var(--text-muted); font-size: 10px; }
-        .status { color: var(--danger); font-size: 10px; min-height: 14px; }
+        .status { color: var(--error-text); font-size: 10px; min-height: 14px; }
         .send { border: 0; border-radius: 10px; padding: 8px 13px; background: var(--accent); color: var(--text-on-green); font-weight: 750; cursor: pointer; }
         .send:hover:not(:disabled) { background: var(--accent-hover); }
         .send:disabled { opacity: .55; cursor: wait; }
@@ -694,11 +695,11 @@
         let eventText = '';
         if (event.action === 'joined' || event.action === 'left') {
             const template = event.action === 'joined' ? strings().eventJoined : strings().eventLeft;
-            eventText = (template || '{name}').replace('{name}', displayName);
+            eventText = (template || '{name}').replace(/\{name\}/g, () => displayName);
         } else if (labels[event.action]) {
-            eventText = (strings().eventAction || '{name} {action}')
-                .replace('{name}', displayName)
-                .replace('{action}', labels[event.action]);
+            eventText = (strings().eventAction || '{name} {action}').replace(/\{name\}|\{action\}/g, token =>
+                token === '{name}' ? displayName : labels[event.action]
+            );
         }
         if (!eventText) return;
         if (typeof event.id === 'string') {
@@ -748,7 +749,7 @@
     function updateComposerState() {
         const length = [...textarea.value].length;
         count.textContent = `${length}/${MAX_COMPOSER_CODE_POINTS}`;
-        count.style.color = length > MAX_COMPOSER_CODE_POINTS ? 'var(--danger)' : '';
+        count.style.color = length > MAX_COMPOSER_CODE_POINTS ? 'var(--error-text)' : '';
         status.textContent = length > MAX_COMPOSER_CODE_POINTS ? (strings().tooLong || '') : '';
         return length;
     }
@@ -814,6 +815,13 @@
     textarea.addEventListener('input', updateComposerState);
     const stopPageKeyboardShortcut = event => {
         const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        if (event.type === 'keydown' && event.key === 'Escape' && opened && path.includes(panel)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            setOpened(false);
+            launcher.focus();
+            return;
+        }
         if (!path.includes(textarea) && !path.includes(composer)) return;
         if (event.type === 'keydown' && event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault();
@@ -899,6 +907,9 @@
         drag = null;
         saveLayout();
     });
+    header.addEventListener('pointercancel', () => {
+        drag = null;
+    });
 
     const resizeObserver = new globalThis.ResizeObserver(() => {
         if (applyingLayout || layout.mode !== 'detached') return;
@@ -927,10 +938,8 @@
     function handleResize() {
         clampLauncher();
         applyLayout();
+        if (host.style.display === 'none' || !opened) return;
         saveLayout();
-        if (layout.mode === 'detached') {
-            clampDetached();
-        }
     }
 
     function handleSystemTheme() {

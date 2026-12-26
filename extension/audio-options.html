@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <title>KoalaSync Audio Settings</title>
@@ -34,7 +34,7 @@
                 <div class="control-row boost-control">
                     <label for="boostRange" data-i18n="AUDIO_PARAM_BOOST">Boost</label>
                     <input id="boostRange" type="range" min="0" max="20" step="0.5" value="0">
-                    <input id="boostNumber" type="number" min="0" max="20" step="0.5" value="0">
+                    <input id="boostNumber" type="number" min="0" max="20" step="0.5" value="0" aria-label="Boost (dB)">
                     <span class="unit">dB</span>
                 </div>
             </div>
@@ -77,33 +77,33 @@
 
             <div class="custom-grid" id="customControls">
                 <div class="control-row" data-param="threshold">
-                    <label data-i18n="AUDIO_PARAM_THRESHOLD">Threshold</label>
-                    <input type="range" min="-60" max="0" step="1">
-                    <input type="number" min="-60" max="0" step="1">
+                    <label for="thresholdRange" data-i18n="AUDIO_PARAM_THRESHOLD">Threshold</label>
+                    <input id="thresholdRange" type="range" min="-60" max="0" step="1">
+                    <input type="number" min="-60" max="0" step="1" aria-label="Threshold (dB)">
                     <span class="unit">dB</span>
                 </div>
                 <div class="control-row" data-param="knee">
-                    <label data-i18n="AUDIO_PARAM_KNEE">Knee</label>
-                    <input type="range" min="0" max="40" step="1">
-                    <input type="number" min="0" max="40" step="1">
+                    <label for="kneeRange" data-i18n="AUDIO_PARAM_KNEE">Knee</label>
+                    <input id="kneeRange" type="range" min="0" max="40" step="1">
+                    <input type="number" min="0" max="40" step="1" aria-label="Knee (dB)">
                     <span class="unit">dB</span>
                 </div>
                 <div class="control-row" data-param="ratio">
-                    <label data-i18n="AUDIO_PARAM_RATIO">Ratio</label>
-                    <input type="range" min="1" max="20" step="0.5">
-                    <input type="number" min="1" max="20" step="0.5">
+                    <label for="ratioRange" data-i18n="AUDIO_PARAM_RATIO">Ratio</label>
+                    <input id="ratioRange" type="range" min="1" max="20" step="0.5">
+                    <input type="number" min="1" max="20" step="0.5" aria-label="Ratio (:1)">
                     <span class="unit">:1</span>
                 </div>
                 <div class="control-row" data-param="attack">
-                    <label data-i18n="AUDIO_PARAM_ATTACK">Attack</label>
-                    <input type="range" min="0" max="1" step="0.001">
-                    <input type="number" min="0" max="1000" step="1" data-ms-input="true">
+                    <label for="attackRange" data-i18n="AUDIO_PARAM_ATTACK">Attack</label>
+                    <input id="attackRange" type="range" min="0" max="1" step="0.001">
+                    <input type="number" min="0" max="1000" step="1" data-ms-input="true" aria-label="Attack (ms)">
                     <span class="unit">ms</span>
                 </div>
                 <div class="control-row" data-param="release">
-                    <label data-i18n="AUDIO_PARAM_RELEASE">Release</label>
-                    <input type="range" min="0" max="1" step="0.005">
-                    <input type="number" min="0" max="1000" step="5" data-ms-input="true">
+                    <label for="releaseRange" data-i18n="AUDIO_PARAM_RELEASE">Release</label>
+                    <input id="releaseRange" type="range" min="0" max="1" step="0.005">
+                    <input type="number" min="0" max="1000" step="5" data-ms-input="true" aria-label="Release (ms)">
                     <span class="unit">ms</span>
                 </div>
             </div>

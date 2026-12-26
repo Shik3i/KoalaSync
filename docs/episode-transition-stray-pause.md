@@ -1,11 +1,10 @@
 # Stray pause at an episode transition (open investigation)
 
-> **Status:** Open. Root cause **not** confirmed — blocked on logs from both sides while it
-> happens. Everything below marked *verified* was read from the code; everything marked
-> *hypothesis* was not observed yet. Do not "fix" this from the hypotheses alone.
->
-> Reported: 2026-08-15, against v3.1.0. Affected platform supports episode auto-sync
-> (parseable `SxxEyy` titles) — title *parsing* is explicitly **not** the problem here.
+> **Status:** Updated for Episode Sync v2 and the Episode Lobby resilience pass.
+> Previous notes about "no `ended` listener", a 60 s lobby timeout, and missing
+> `mediaTitle` on legacy lobby force-sync were stale and have been updated below.
+> For live Emby/Jellyfin Up-Next verification, still collect `Status -> Copy Logs`
+> from both peers before adding any Emby-specific DOM adapter.
 
 ---
 
@@ -61,13 +60,29 @@ pause ([`content.js:1514-1517`](../extension/content.js)). The lobby pause
 (`PAUSE_FOR_LOBBY`, [`content.js:1291-1303`](../extension/content.js)) is issued exactly
 when the player is busy loading the next episode.
 
-**There is no `ended` listener.** Only `play`/`pause`/`seeked`/`loadeddata`/`waiting` are
-attached ([`content.js:1695`](../extension/content.js)), so a pause at the end of an
-episode is indistinguishable from a user pause.
+**An `ended` listener exists** (`handleEnded` in `content.js`), the lobby/loading
+timeout is **300 s** (`EPISODE_LOBBY_TIMEOUT` / `EPISODE_SYNC_V2_LOAD_TIMEOUT` in
+`shared/constants.js`), and legacy `executeEpisodeLobby()` attaches `mediaTitle`.
 
-**Nothing resumes anyone after a failed lobby.** `EPISODE_LOBBY_CANCEL` only stops the
-poll ([`content.js:1284`](../extension/content.js)); `cancelEpisodeLobby`
-([`background.js:1732`](../extension/background.js)) does not resume the initiator.
+**What was fixed in the Episode Lobby resilience pass:**
+- KoalaSync's own UI (`#koalasync-chat-overlay-host`, HCM dialog/badge) no longer
+  arms `_hcmGesture` / `hcmLastUserGestureAt`, and `episodeSyncIntent: 'manual'`
+  is suppressed while loading is incomplete, near an episode boundary, or during a
+  detected transition candidate (preventing Up-Next clicks from cancelling v2 lobbies).
+- Programmatic `SEEK @ 0` during `prepare` is now latched (`programmaticSeekPending`),
+  `programmaticPausePending` is checked **before** `_suppressTimers`, and the
+  keyframe tolerance was relaxed from `< 1 s` to `< 2.0 s`.
+- Peers in a v2 lobby now pause locally once they report `loaded` (and resume on
+  non-superseded cancel); legacy `PAUSE_FOR_LOBBY` likewise resumes on
+  `EPISODE_LOBBY_CANCEL`.
+- `getMediaTitle()` falls back to `metadata.album`, `metadata.artist`, and
+  `document.title` when `metadata.title` lacks a parseable episode ID;
+  `extractEpisodeId()` also supports `Staffel X Folge Y`, `1x05`, and `E1 - ...`.
+- Candidate expiry no longer silently commits while still `NETWORK_LOADING` /
+  `readyState < 1` (capped at 2 min), distinct new episode IDs can trigger at
+  resume positions `>= 5 s`, `hashchange`/`popstate` + a 2 s metadata poll catch
+  SPA swaps, brief `<video>` unmounts keep candidate state for 5 s, and
+  `CONTENT_BOOT` handles `phase === 'execute'`.
 
 ## Why the guard can let the pause through (hypotheses)
 

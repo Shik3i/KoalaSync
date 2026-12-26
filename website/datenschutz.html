@@ -5,22 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
     <title>Redirecting...</title>
-    <script>
-        (function() {
-            var savedLang = localStorage.getItem('koala_lang');
-            var browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-            var isDe = (savedLang === 'de') || (!savedLang && browserLang.indexOf('de') === 0);
-            var path = window.location.pathname;
-            var hasHtml = path.endsWith('.html');
-            if (isDe) {
-                window.location.replace(hasHtml ? 'de/datenschutz.html' : 'de/datenschutz');
-            } else {
-                window.location.replace(hasHtml ? 'privacy.html' : 'privacy');
-            }
-        })();
-    </script>
+    <script src="datenschutz-redirect.js"></script>
 </head>
 <body>
-    <p>Redirecting / Weiterleitung...</p>
+    <p>Redirecting / Weiterleitung… <a href="privacy">Privacy Policy (EN)</a> · <a href="de/datenschutz">Datenschutzerklärung (DE)</a></p>
 </body>
 </html>

@@ -197,6 +197,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (collapseEl) collapseEl.open = true;
     }
 
+    const safeDecodeHash = (hash) => {
+        if (!hash || hash === '#') return '';
+        try {
+            return decodeURIComponent(hash.slice(1));
+        } catch (_) {
+            return '';
+        }
+    };
+
+    const isReservedAppHash = (hash) => (
+        typeof hash === 'string' &&
+        (hash.startsWith('#j2:') || hash.startsWith('#join:') || hash.startsWith('#dev'))
+    );
+
+    const initialInviteHash = isReservedAppHash(window.location.hash) ? window.location.hash : '';
+
     // Scroll Reveal Logic (IntersectionObserver for performance)
     const revealElements = document.querySelectorAll('[data-reveal]');
 
@@ -204,7 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reveal the destination before the smooth scroll begins; the observer
     // continues to animate sections reached through ordinary scrolling.
     const revealHashTarget = () => {
-        const id = decodeURIComponent(window.location.hash.slice(1));
+        if (isReservedAppHash(window.location.hash)) return;
+        const id = safeDecodeHash(window.location.hash);
         const target = id ? document.getElementById(id) : null;
         if (!target) return;
         if (target.matches('[data-reveal]')) target.classList.add('revealed');
@@ -234,14 +251,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Auto-update URL hash as user scrolls through sections
-    // (preserves position across language switches)
-    const trackedSections = [...document.querySelectorAll('section[id], header[id]')];
+    // (preserves position across language switches).
+    // Never run on /join or while an invite/dev fragment is active, or we
+    // would overwrite #j2:/#join:/#dev before checkInvite() reads it.
+    const isJoinRoute = window.location.pathname.includes('join');
+    const trackedSections = isJoinRoute ? [] : [...document.querySelectorAll('section[id], header[id]')];
     if (trackedSections.length > 0) {
         let hashUpdateFrame = null;
         let hashNavigationTimer = null;
         let hashNavigationInProgress = false;
         const updateSectionHash = () => {
             hashUpdateFrame = null;
+            if (isReservedAppHash(window.location.hash)) return;
             const readingLine = 112;
             const activeSection = trackedSections.reduce((closest, section) => {
                 const distance = Math.abs(section.getBoundingClientRect().top - readingLine);
@@ -519,8 +540,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Use a short timeout to let the bridge script initialize its dataset attribute
         setTimeout(() => {
             const isInstalled = document.documentElement.dataset.koalasyncInstalled === 'true';
-            
-            const invite = globalThis.KoalaSyncInviteLinks?.parseInviteHash(window.location.hash);
+            const activeHash = isReservedAppHash(window.location.hash) ? window.location.hash : initialInviteHash;
+            const invite = globalThis.KoalaSyncInviteLinks?.parseInviteHash(activeHash);
             if (invite) {
                 const { roomId, password, chatKey, useCustomServer, serverUrl } = invite;
                     
@@ -536,7 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (isFirefox) {
                                     actions.innerHTML = `
                                         <div class="join-card-actions">
-                                            <a href="https://addons.mozilla.org/de/firefox/addon/koalasync/" class="btn btn-primary btn-firefox">
+                                            <a href="https://addons.mozilla.org/firefox/addon/koalasync/" class="btn btn-primary btn-firefox">
                                                 <img src="assets/firefox.svg" alt="Firefox" width="20" style="display: block;">
                                                 <span lang="en">GET IT ON MOZILLA ADD-ONS</span><span lang="de">IM FIREFOX ADD-ON STORE HERUNTERLADEN</span>
                                             </a>
@@ -614,7 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             inviteSpan.appendChild(document.createTextNode(' detected!'));
 
                             const joinLink = document.createElement('a');
-                            joinLink.href = 'join' + window.location.hash;
+                            joinLink.href = '/join' + activeHash;
                             joinLink.className = 'btn-banner';
                             joinLink.textContent = 'OPEN JOIN PAGE';
 
@@ -624,29 +645,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             document.body.prepend(banner);
                         }
                     }
-
-                // Global listener for Join Button
-                document.addEventListener('click', (e) => {
-                    if (e.target && e.target.id === 'webJoinBtn') {
-                        e.target.textContent = 'JOINING...';
-                        e.target.disabled = true;
-                        window.dispatchEvent(new CustomEvent('KOALASYNC_JOIN_REQUEST', {
-                            detail: {
-                                roomId,
-                                password,
-                                chatKey,
-                                useCustomServer,
-                                serverUrl
-                            }
-                        }));
-                    }
-                });
             }
         }, 600); // 600ms delay to ensure bridge.js has set the dataset
     };
 
     // Listen for status from Extension
     window.addEventListener('KOALASYNC_STATUS', (e) => {
+        if (!e || !e.detail) return;
         const { success, message } = e.detail;
         const isJoinPage = window.location.pathname.includes('join');
         
@@ -693,31 +698,47 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(updateCountdown, 1000);
                 
                 const closeLabel = isDE ? 'TAB JETZT SCHLIESSEN' : 'CLOSE TAB NOW';
-                // eslint-disable-next-line no-unsanitized/property -- closeLabel is a hardcoded literal, no dynamic input
-                actions.innerHTML = `
-                    <div class="join-card-actions">
-                        <button class="btn btn-success" onclick="window.close()">${closeLabel}</button>
-                    </div>
-                `;
+                actions.innerHTML = '';
+                const actionsWrap = document.createElement('div');
+                actionsWrap.className = 'join-card-actions';
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'btn btn-success';
+                closeBtn.textContent = closeLabel;
+                closeBtn.addEventListener('click', () => window.close());
+                actionsWrap.appendChild(closeBtn);
+                actions.appendChild(actionsWrap);
             } else {
                 if (ring) {
                     ring.classList.remove('active-pulse');
                     ring.style.display = 'none';
                 }
                 if (icon) {
-                    icon.innerHTML = '<img src="assets/KoalaThumbsDown.webp" alt="Error" class="join-status-mascot" onerror="this.outerHTML=\'❌\'">';
+                    icon.innerHTML = '';
+                    const errImg = document.createElement('img');
+                    errImg.src = 'assets/KoalaThumbsDown.webp';
+                    errImg.alt = 'Error';
+                    errImg.className = 'join-status-mascot';
+                    errImg.addEventListener('error', () => {
+                        errImg.replaceWith(document.createTextNode('❌'));
+                    }, { once: true });
+                    icon.appendChild(errImg);
                     icon.style.transform = 'scale(1)';
                 }
                 const isDE = document.documentElement.classList.contains('lang-de');
                 title.textContent = isDE ? 'Fehler' : 'Error';
                 desc.textContent = isDE ? `Beitritt fehlgeschlagen: ${message}` : `Join failed: ${message}`;
                 const retryLabel = isDE ? 'ERNEUT VERSUCHEN' : 'TRY AGAIN';
-                // eslint-disable-next-line no-unsanitized/property -- retryLabel is a hardcoded literal, no dynamic input
-                actions.innerHTML = `
-                    <div class="join-card-actions">
-                        <button class="btn btn-primary" onclick="location.reload()">${retryLabel}</button>
-                    </div>
-                `;
+                actions.innerHTML = '';
+                const actionsWrap = document.createElement('div');
+                actionsWrap.className = 'join-card-actions';
+                const retryBtn = document.createElement('button');
+                retryBtn.type = 'button';
+                retryBtn.className = 'btn btn-primary';
+                retryBtn.textContent = retryLabel;
+                retryBtn.addEventListener('click', () => window.location.reload());
+                actionsWrap.appendChild(retryBtn);
+                actions.appendChild(actionsWrap);
             }
         } else {
             const banner = document.getElementById('koala-banner');
@@ -1708,8 +1729,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const detectBrowserAndElevateBadge = () => {
         const isFirefox = navigator.userAgent.includes('Firefox');
         const isChrome = navigator.userAgent.includes('Chrome') || navigator.userAgent.includes('Chromium');
-        const chromeBtns = document.querySelectorAll('.btn-primary');
-        const firefoxBtns = document.querySelectorAll('.btn-firefox');
+        const ctaScope = '.cta-group, .tut-cta-actions, .join-card-actions';
+        const scopedBtns = (sel) => document.querySelectorAll(
+            ctaScope.split(', ').map(scope => `${scope} ${sel}`).join(', ')
+        );
+        const chromeBtns = scopedBtns('.btn-primary');
+        const firefoxBtns = scopedBtns('.btn-firefox');
 
         if (isFirefox && chromeBtns.length > 0 && firefoxBtns.length > 0) {
             // User is on Firefox: Elevate Firefox button to primary, make Chrome secondary
@@ -1717,19 +1742,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.classList.remove('btn-primary');
                 btn.classList.add('btn-secondary');
             });
-            
+
             firefoxBtns.forEach(btn => {
                 // Put Firefox first in visual order
                 btn.style.order = '-1';
-                
-                // Add subtle focus scale effect
-                btn.style.transform = 'scale(1.05)';
-                btn.addEventListener('mouseleave', () => {
-                    btn.style.transform = 'scale(1)';
-                });
-                btn.addEventListener('mouseenter', () => {
-                    btn.style.transform = 'scale(1.05) translateY(-2px)';
-                });
             });
         } else if (isChrome && chromeBtns.length > 0 && firefoxBtns.length > 0) {
             // User is on Chrome: Make Firefox secondary
@@ -1746,7 +1762,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Handle Step 1 Landing Page Download Badges & Nav Badge
         setTimeout(() => {
             const isInstalled = document.documentElement.dataset.koalasyncInstalled === 'true';
-            
+
             // Nav Badge Logic
             const navBadge = document.getElementById('nav-extension-status');
             if (isInstalled && navBadge) {
@@ -1755,14 +1771,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const illusChrome = document.querySelectorAll('.illus-store-btn.chrome');
             const illusFirefox = document.querySelectorAll('.illus-store-btn.firefox');
-            
+
             if (isFirefox && illusFirefox.length > 0) {
                 illusFirefox.forEach(btn => {
                     btn.style.order = '-1';
                     if (!isInstalled) {
                         btn.classList.add('install-breathe');
                         btn.style.cursor = 'pointer';
-                        btn.onclick = () => window.open('https://addons.mozilla.org/de/firefox/addon/koalasync/', '_blank', 'noopener');
+                        btn.onclick = () => window.open('https://addons.mozilla.org/firefox/addon/koalasync/', '_blank', 'noopener');
                     }
                 });
                 illusChrome.forEach(btn => {
@@ -1785,10 +1801,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Pulse main hero CTA buttons via Web Animations API
-            // (avoids CSS transition/inline-style conflicts from mouse handlers)
-            if (!isInstalled) {
-                const heroBtns = document.querySelectorAll(isFirefox ? '.btn-firefox' : (isChrome ? '.btn-primary' : null));
-                if (heroBtns && heroBtns.length > 0) {
+            // (respects prefers-reduced-motion; WAAPI is not covered by CSS kill-switches)
+            if (!isInstalled && !prefersReducedMotion) {
+                const heroSelector = isFirefox ? '.btn-firefox' : (isChrome ? '.btn-primary' : null);
+                const heroBtns = heroSelector ? scopedBtns(heroSelector) : [];
+                if (heroBtns.length > 0) {
                     heroBtns.forEach(btn => {
                         const isFF = btn.classList.contains('btn-firefox');
                         const glowColor = isFF ? 'rgba(201, 103, 54, ' : 'rgba(86, 174, 108, ';
@@ -1813,8 +1830,9 @@ document.addEventListener('DOMContentLoaded', () => {
     localizeHomeLinks();
     initLanguageSelectorValue();
     const openSupportAccordion = hash => {
-        if (!hash || hash === '#') return;
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (isReservedAppHash(hash)) return;
+        const id = safeDecodeHash(hash);
+        const target = id ? document.getElementById(id) : null;
         if (target?.matches('details.support-accordion')) {
             target.open = true;
             window.requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));

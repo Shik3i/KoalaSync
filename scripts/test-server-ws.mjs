@@ -19,8 +19,8 @@ const WebSocket = require('ws');
 let port, mod, clients = [];
 
 function wsu() { return `ws://127.0.0.1:${port}/socket.io/?EIO=4&transport=websocket&version=2.4.0&token=62170b705234c4f4807a9b22420bb93cf1a2aacfa4c5d3b47804482babb8eb50`; }
-async function c() {
-    const ws = new WebSocket(wsu()); clients.push(ws); ws._m = []; ws.on('message', d => ws._m.push(d.toString()));
+async function c(wsOptions) {
+    const ws = wsOptions ? new WebSocket(wsu(), wsOptions) : new WebSocket(wsu()); clients.push(ws); ws._m = []; ws.on('message', d => ws._m.push(d.toString()));
     await new Promise((r, j) => { const t = setTimeout(() => j(Error('connect')), 5e3); ws.on('open', () => { clearTimeout(t); r(); }); });
     ws.send('40'); const s = Date.now(); while (ws._m.length < 2 && Date.now()-s < 5e3) await new Promise(r => setTimeout(r, 50));
     if (ws._m.length < 2) throw Error('handshake');
@@ -1461,6 +1461,142 @@ try {
     const [st,body] = await new Promise(r => http.get(`http://127.0.0.1:${port}/`, res => {
         let d=''; res.on('data',c=>d+=c); res.on('end',()=>r([res.statusCode,JSON.parse(d)])); }));
     assert.equal(st,200); assert.equal(body.status,'online');
+
+    // --- SRV-01: right-to-left X-Forwarded-For resolution & validation ---
+    assert.equal(
+        mod.resolveClientIp({ handshake: { address: '127.0.0.1', headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.9' } } }, 0),
+        '127.0.0.1',
+        'TRUST_PROXY=0 ignores X-Forwarded-For completely'
+    );
+    assert.equal(
+        mod.resolveClientIp({ handshake: { address: '127.0.0.1', headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.9' } } }, 1),
+        '203.0.113.9',
+        'TRUST_PROXY=1 selects rightmost hop, ignoring spoofed leftmost value'
+    );
+    assert.equal(
+        mod.resolveClientIp({ handshake: { address: '127.0.0.1', headers: { 'x-forwarded-for': '1.2.3.4, 198.51.100.7, 10.0.0.1' } } }, 2),
+        '198.51.100.7',
+        'TRUST_PROXY=2 skips rightmost trusted proxy hop'
+    );
+    assert.equal(
+        mod.resolveClientIp({ handshake: { address: '127.0.0.1', headers: { 'x-forwarded-for': 'not-an-ip' } } }, 1),
+        '127.0.0.1',
+        'invalid X-Forwarded-For falls back to socket remote address'
+    );
+    assert.equal(
+        mod.sanitizeLogValue('ok\r\n[SECURITY] forged\x00value', 64),
+        'ok[SECURITY] forgedvalue',
+        'sanitizeLogValue strips CRLF and control characters'
+    );
+
+    // --- SRV-02: peerToSocket is scoped per room (same peerId in two rooms) ---
+    resetConnectionRate();
+    const s2RoomA = 'scope-a-' + Date.now();
+    const s2RoomB = 'scope-b-' + Date.now();
+    const s2ObserverA = await c(), s2SharedA = await c(), s2SharedB = await c();
+    await j(s2ObserverA, s2RoomA, 'observer');
+    await j(s2SharedA, s2RoomA, 'shared-peer');
+    await j(s2SharedB, s2RoomB, 'shared-peer');
+    s2ObserverA._m.length = s2SharedA._m.length = s2SharedB._m.length = 0;
+
+    s(s2ObserverA, 'event_ack', { targetId: 'shared-peer', actionTimestamp: 12345 });
+    const scopedAck = await w(s2SharedA, 'event_ack');
+    assert.equal(scopedAck.senderId, 'observer', 'same peerId in Room B does not hijack Room A EVENT_ACK');
+    s(s2ObserverA, 'ping', { t: 777, target: 'shared-peer' });
+    const scopedPing = await w(s2SharedA, 'ping');
+    assert.equal(scopedPing.sender, 'observer', 'same peerId in Room B does not hijack Room A PING');
+
+    s(s2SharedB, 'leave_room', {});
+    await delay(50);
+    s2SharedA._m.length = 0;
+    s(s2ObserverA, 'event_ack', { targetId: 'shared-peer', actionTimestamp: 54321 });
+    const scopedAckAfterBLeft = await w(s2SharedA, 'event_ack');
+    assert.equal(scopedAckAfterBLeft.actionTimestamp, 54321, 'leaving Room B does not clear Room A peer routing');
+    close();
+    resetConnectionRate();
+
+    // --- SRV-06: malformed PREPARE / obsolete EXECUTE do not cancel active episodeSyncV2 ---
+    const s6Rid = 's6-' + Date.now();
+    const s6A = await c(), s6B = await c();
+    await j(s6A, s6Rid, 's6-a', null, episodeCaps);
+    await j(s6B, s6Rid, 's6-b', null, episodeCaps);
+    s6A._m.length = s6B._m.length = 0;
+    s(s6A, 'episode_sync_v2', { phase: 'start', expectedTitle: 'S01E01' });
+    const s6Tx = await w(s6A, 'episode_sync_v2');
+    await w(s6B, 'episode_sync_v2');
+    s(s6A, 'force_sync_prepare', { targetTime: 'not-a-number' });
+    await delay(80);
+    assert.equal(mod.rooms.get(s6Rid).episodeSyncV2?.transactionId, s6Tx.transactionId,
+        'malformed force_sync_prepare does not cancel active episodeSyncV2');
+    mod.rooms.get(s6Rid).forceSyncTarget = null;
+    mod.rooms.get(s6Rid).forceSyncSuperseded = true;
+    s(s6A, 'force_sync_execute', {});
+    await delay(80);
+    assert.equal(mod.rooms.get(s6Rid).episodeSyncV2?.transactionId, s6Tx.transactionId,
+        'obsolete force_sync_execute does not cancel active episodeSyncV2');
+    close();
+    resetConnectionRate();
+
+    // --- SRV-07: per-IP concurrent open socket cap ---
+    const cappedIp = '203.0.113.99';
+    mod.socketsPerIp.set(cappedIp, mod.MAX_SOCKETS_PER_IP);
+    const cappedWs = new WebSocket(wsu(), { headers: { 'x-forwarded-for': cappedIp } });
+    clients.push(cappedWs);
+    await new Promise((resolve) => {
+        cappedWs.on('open', () => cappedWs.send('40'));
+        cappedWs.once('close', resolve);
+        setTimeout(resolve, 2000);
+    });
+    assert.equal(cappedWs.readyState, WebSocket.CLOSED, 'socket exceeding MAX_SOCKETS_PER_IP is disconnected');
+    mod.socketsPerIp.delete(cappedIp);
+    await delay(80);
+    const s7Probe = await c();
+    assert.equal(s7Probe.readyState, WebSocket.OPEN, 'probe socket stays open under cap');
+    assert.equal(mod.socketsPerIp.get('127.0.0.1'), 1, 'socketsPerIp tracks open sockets');
+    close();
+    await delay(80);
+    assert.equal(mod.socketsPerIp.get('127.0.0.1'), undefined, 'socketsPerIp cleans up on disconnect');
+    resetConnectionRate();
+
+    // --- SRV-08: existing peer can reconnect/dedupe in a full room; new peer gets Room full ---
+    const s8Rid = 's8-full-' + Date.now();
+    const s8Existing = await c();
+    await j(s8Existing, s8Rid, 'existing-peer');
+    const s8Room = mod.rooms.get(s8Rid);
+    const maxPeers = parseInt(process.env.MAX_PEERS_PER_ROOM) || 25;
+    for (let i = 1; i < maxPeers; i++) {
+        const fakeSid = `fake-sid-${i}`;
+        s8Room.peers.add(fakeSid);
+        s8Room.peerIds.set(fakeSid, `fake-peer-${i}`);
+        s8Room.peerData.set(fakeSid, { peerId: `fake-peer-${i}`, lastSeen: Date.now() });
+    }
+    assert.equal(s8Room.peers.size, maxPeers);
+
+    const s8Intruder = await c();
+    s(s8Intruder, 'join_room', { roomId: s8Rid, peerId: 'new-intruder', protocolVersion: '1.0.0' });
+    const [s8IntruderEv, s8IntruderData] = await a(s8Intruder);
+    assert.equal(s8IntruderEv, 'error');
+    assert.equal(s8IntruderData.message, 'Room full', 'new peer is rejected when room is full');
+
+    const s8Reconnect = await c();
+    const s8ReconnectRoom = await j(s8Reconnect, s8Rid, 'existing-peer');
+    assert.equal(s8ReconnectRoom.roomId, s8Rid, 'existing peer can reconnect into a full room');
+    close();
+    resetConnectionRate();
+
+    // --- SRV-12: invalid non-boolean desynced preserves existing flag ---
+    const s12Rid = 's12-' + Date.now();
+    const s12A = await c(), s12B = await c();
+    await j(s12A, s12Rid, 's12-a');
+    await j(s12B, s12Rid, 's12-b');
+    s(s12A, 'peer_status', { status: 'heartbeat', desynced: true });
+    await delay(50);
+    s(s12A, 'peer_status', { status: 'heartbeat', desynced: 'invalid-bool' });
+    await delay(50);
+    const s12Peer = Array.from(mod.rooms.get(s12Rid).peerData.values()).find(p => p.peerId === 's12-a');
+    assert.equal(s12Peer.desynced, true, 'non-boolean desynced preserves existing true flag');
+    close();
+    resetConnectionRate();
 
     console.log('All WebSocket integration tests passed (incl. host control mode)');
 } catch(e) {

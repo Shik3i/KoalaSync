@@ -69,6 +69,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Guard against reserved latest tag
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.tag != ''
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ "$(printf '%s' "$INPUT_TAG" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')" = "latest" ]; then
+            echo "Refusing to publish reserved ':latest' tag from beta workflow." >&2
+            exit 1
+          fi
+
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v6
@@ -81,7 +91,7 @@ jobs:
             type=raw,value=beta
             type=ref,event=branch
             type=sha,prefix=sha-
-            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
+            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' && github.event.inputs.tag != 'latest' }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v7

@@ -16,10 +16,14 @@ export function toEpisodeWireTitle(title) {
 
 export function extractEpisodeId(title) {
     if (!title || typeof title !== 'string') return null;
-    const se = title.match(/S(?:eason\s*)?(\d+)[^a-zA-Z0-9]*E(?:pisode\s*)?(\d+)/i);
+    const se = title.match(/(?:S(?:eason|taffel)?\s*)(\d+)[^a-zA-Z0-9]*(?:E(?:pisode)?|Folge)\s*(\d+)/i);
     if (se) return `S${String(se[1]).padStart(2, '0')}E${String(se[2]).padStart(2, '0')}`;
+    const alt = title.match(/\b(\d{1,2})x(\d{2,3})\b/i);
+    if (alt) return `S${String(alt[1]).padStart(2, '0')}E${String(alt[2]).padStart(2, '0')}`;
     const ep = title.match(/(?:Episode|Folge|Ep\.?|#)\s*(\d+)/i);
     if (ep) return `EP${String(ep[1]).padStart(3, '0')}`;
+    const eOnly = title.match(/(?:^|\s[-–—:|]\s*)E(\d{1,3})(?=\s|$|[-–—:])/i);
+    if (eOnly) return `EP${String(eOnly[1]).padStart(3, '0')}`;
     return null;
 }
 
@@ -36,8 +40,10 @@ export function sameEpisode(titleA, titleB) {
 function episodeContext(title) {
     if (!title || typeof title !== 'string') return '';
     return title
-        .replace(/S(?:eason\s*)?\d+[^a-zA-Z0-9]*E(?:pisode\s*)?\d+/ig, ' ')
+        .replace(/(?:S(?:eason|taffel)?\s*)\d+[^a-zA-Z0-9]*(?:E(?:pisode)?|Folge)\s*\d+/ig, ' ')
+        .replace(/\b\d{1,2}x\d{2,3}\b/ig, ' ')
         .replace(/(?:Episode|Folge|Ep\.?)\s*\d+|#\s*\d+/ig, ' ')
+        .replace(/(?:^|\s[-–—:|]\s*)E\d{1,3}(?=\s|$|[-–—:])/ig, ' ')
         .normalize('NFKC')
         .toLowerCase()
         .replace(/[^\p{L}\p{N}]+/gu, ' ')
@@ -61,7 +67,14 @@ export function sameEpisodeStrict(titleA, titleB) {
     const [shorter, longer] = contextA.length <= contextB.length
         ? [contextA, contextB]
         : [contextB, contextA];
-    return shorter.length >= 4 && ` ${longer} `.includes(` ${shorter} `);
+    if (shorter.length >= 4 && ` ${longer} `.includes(` ${shorter} `)) return true;
+    // Handle mid-word truncation caused by the 100-char relay clamp.
+    const aClamped = typeof titleA === 'string' && titleA.length > EPISODE_WIRE_TITLE_LENGTH;
+    const bClamped = typeof titleB === 'string' && titleB.length > EPISODE_WIRE_TITLE_LENGTH;
+    if ((aClamped || bClamped) && shorter.length >= 8 && longer.startsWith(shorter)) {
+        return true;
+    }
+    return false;
 }
 
 export function createEpisodeWireIdentity(title) {

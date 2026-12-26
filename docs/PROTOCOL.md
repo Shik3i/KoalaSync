@@ -65,7 +65,7 @@ Behavior:
 - The first peer becomes `hostPeerId`.
 - Rooms may have an optional password hash.
 - Joining with a duplicate `peerId` disconnects the previous socket for that peer.
-- Joining the same room with the same socket and peer is ignored as a no-op.
+- Joining the same room with the same socket and peer cancels any active `episodeSyncV2` transaction (`membership_changed`), updates `clientCapabilities`, and re-emits `room_data`.
 - Switching rooms removes the socket from the old room first.
 
 On success, the joining socket receives `room_data`.
