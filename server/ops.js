@@ -94,6 +94,7 @@ export function buildHealthPayload({
             trackedClients: {
                 connections: rateLimitSizes.connections || 0,
                 events: rateLimitSizes.events || 0,
+                chatMessages: rateLimitSizes.chatMessages || 0,
                 health: rateLimitSizes.health || 0,
                 adminMetricsAuth: rateLimitSizes.adminMetricsAuth || 0,
                 authFailures: rateLimitSizes.authFailures || 0,
@@ -103,6 +104,7 @@ export function buildHealthPayload({
             denied: {
                 connections: rateLimitDenied.connections || 0,
                 events: rateLimitDenied.events || 0,
+                chatMessages: rateLimitDenied.chatMessages || 0,
                 health: rateLimitDenied.health || 0,
                 adminMetricsAuth: rateLimitDenied.adminMetricsAuth || 0,
                 roomList: rateLimitDenied.roomList || 0,

@@ -106,9 +106,10 @@ describe('Episode Sync v2 extension contract', () => {
         expect(stable).toContain('video.paused');
         expect(stable).toContain('!video.seeking');
         expect(stable).toContain('video.readyState >= 3');
-        expect(stable).toContain('Math.abs(current - targetTime) < 1');
+        expect(stable).toContain('Math.abs(current - targetTime) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS');
         expect(stable).toContain('Date.now() - stableSince >= EPISODE_SYNC_V2_STABILITY_MS');
         expect(EPISODE_SYNC_V2_STABILITY_MS).toBe(1000);
+        expect(contentSource).toContain('const EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS = 2.0;');
     });
 
     it('reports prepared only after awaited pause, seek and stable verification', () => {
@@ -164,7 +165,8 @@ describe('Episode Sync v2 extension contract', () => {
             'function v2LoadingEventIsChurn(',
             'function queueEpisodeTransitionEvent('
         );
-        expect(loadingClassifier).toContain("hcmClassifyIntent() === 'deliberate'");
+        expect(loadingClassifier.indexOf('if (!state.loadedReported) return true;'))
+            .toBeLessThan(loadingClassifier.indexOf("return hcmClassifyIntent() !== 'deliberate';"));
 
         const handler = between(
             contentSource,
@@ -188,7 +190,15 @@ describe('Episode Sync v2 extension contract', () => {
         expect(handler).toContain('video.paused');
         expect(handler).toContain('!video.seeking');
         expect(handler).toContain('video.readyState >= 3');
-        expect(handler).toContain('Math.abs(current) < 1');
+        expect(handler).toContain('Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS');
+    });
+
+    it('latches programmatic seeks, pauses lobby waiters, ignores own UI gestures, and watches SPA nav', () => {
+        expect(contentSource).toContain('function isKoalaOwnUiEvent(');
+        expect(contentSource).toContain('programmaticSeekPending');
+        expect(contentSource).toContain("window.addEventListener('hashchange', handleSpaNavigation)");
+        expect(contentSource).toContain("window.addEventListener('popstate', handleSpaNavigation)");
+        expect(contentSource).toContain('legacyPausedByLobby');
     });
 
     it('reports content execute outcome and retains state until relay completion', () => {

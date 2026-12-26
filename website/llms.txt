@@ -53,7 +53,7 @@ The relay forwards synchronization messages between room participants. It never 
 - Room state is removed when participants leave and inactive rooms expire
 - The official relay processes synchronization state, peer identifiers, usernames and optional media metadata while a room is active
 - IP addresses are processed temporarily for connection limits and abuse protection
-- Official relay console events are ephemeral and are not archived as persistent user logs
+- Official relay console events are processed for operational monitoring; their retention depends on the server infrastructure and logging configuration
 - Invitation credentials are placed in the URL fragment, which is not sent to the website server
 - The extension activates its video-control logic only in the tab selected by the user
 - Source code for the extension, relay and website is publicly auditable under the MIT License

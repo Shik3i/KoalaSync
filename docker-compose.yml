@@ -5,8 +5,16 @@ services:
       context: .
       dockerfile: server/Dockerfile
     container_name: koala-sync-server
+    # Bind to localhost by default for reverse-proxy deployments.
+    # For direct LAN exposure, change to "${PORT:-3000}:${PORT:-3000}" and set TRUST_PROXY=0 in server/.env.
     ports:
-      - "${PORT:-3000}:3000"
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
     env_file:
       - server/.env
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 2048
     restart: always

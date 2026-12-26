@@ -1,8 +1,8 @@
 # Privacy Policy
 
-**KoalaSync does not collect, store, or sell any personal data.**
+**KoalaSync minimizes personal data processing and stores no user profiles, watch histories, or persistent room databases.**
 
-*We don't track you. We only track our server* (relying exclusively on aggregated, anonymous, and non-personal system metrics to monitor performance and stability).
+*We don't track you. We only track our server* (relying exclusively on aggregated, anonymous, and non-personal system metrics to monitor performance and stability). Note that IP addresses and room metadata processed temporarily for relay operation, security, and abuse prevention may qualify as personal data under applicable privacy laws (such as GDPR).
 
 KoalaSync is designed with a **Security-First & Volatile** architecture. This means we prioritize keeping your data out of persistent storage, though certain technical data must be processed temporarily to ensure service stability and security.
 
@@ -18,23 +18,25 @@ KoalaSync does not use a database. All active session data exists only in the se
 |:----------|:------------------|:---------------------|
 | Session data (peerId, username, video metadata) | Duration of session | User leaves room or disconnects |
 | Shared video link (opt-in; ciphertext only, never stored by the relay) | Not stored; relayed once | Delivered or dropped immediately |
-| Room state | 2 hours max | Last peer leaves, or inactivity timeout |
-| Auth failure records (lockout after 5 failed attempts) | 15 minutes | Periodic cleanup |
-| Connection rate-limit counters | 60 seconds | Automatic expiry |
-| Event rate-limit counters | 10 seconds | Automatic expiry + periodic cleanup |
+| Room state | 2 hours max (plus cleanup sweep interval) | Last peer leaves, or inactivity timeout |
+| Auth failure records (lockout after 5 failed attempts) | 15 minutes (plus up to 15 min sweep) | Periodic cleanup |
+| Connection / health / admin-auth rate-limit counters | 60 seconds (plus up to 60 s sweep) | Automatic expiry |
+| Event / chat / leave-room rate-limit counters | 10 seconds (plus up to 60 s sweep) | Automatic expiry + periodic cleanup |
+| Public room listing (`get_rooms`) | Duration of active room | Active room IDs, peer counts, and `hasPassword` flags are visible to connected clients via the Public Rooms list until the room closes |
 
 ## 2. Security & Rate Limiting
 To prevent abuse and brute-force attacks, the following data is processed:
 - **Brute-Force Protection**: If multiple failed password attempts are detected, the server stores the `IP address` and `Room ID` in a temporary RAM-based lockout list for a maximum of 15 minutes.
 - **Connection Rate Limiting**: IP addresses are tracked for 60 seconds to prevent connection-flooding (DoS) attacks.
 - **Event Rate Limiting**: Per-socket event counters are tracked for 10-second windows to prevent event-spamming. These are keyed by ephemeral socket IDs and cleaned up periodically.
-- **Console Logging**: The official relay server (`syncserver.koalastuff.net`) outputs connection events (including IP addresses) to the server console for real-time monitoring. These logs are ephemeral and are not archived, sold, or linked to any persistent user identity.
+- **Console Logging**: The official relay server (`syncserver.koalastuff.net`) outputs operational events to the server console. `AUTH` and `SECURITY` events (including client IP addresses and 3-character room ID prefixes) are emitted even when `DEBUG_LOGGING` is disabled; detailed connection/debug events require `DEBUG_LOGGING=1`. Retention depends on the server infrastructure and logging configuration; logs are not sold or linked to persistent user profiles.
+- **Uninstall Feedback Page**: Upon extension removal, browsers may open the optional first-party uninstall survey at `https://bye.koalastuff.net/` with only the browser type (`?browser=chrome` or `?browser=firefox`) appended. No room IDs, URLs, or personal identifiers are passed by the extension.
 
 ## 3. Extension Permissions
 The browser extension requires the following permissions:
 - `storage`: To remember your local preferences (username, server URL, room settings).
-- `tabs` & `scripting`: To detect and control video elements on the pages you choose to sync, and to read tab addresses locally where tab selection and synchronization need them (for example to filter the tab list). Only if you enable *Share video link* is the selected tab's address shared with room participants.
-- `<all_urls>` (host permission): Required to detect `<video>` elements on any website the user chooses to synchronize. The extension only activates on the specific tab the user has actively selected — it does not scan, monitor, or interact with any other tabs or pages.
+- `tabs`, `activeTab` & `scripting`: To detect and control video elements on the pages you choose to sync, and to read tab addresses locally where tab selection and synchronization need them (for example to filter the tab list). Only if you enable *Share video link* is the selected tab's address shared with room participants.
+- `<all_urls>` (host permission): Required to detect `<video>` elements on any website the user chooses to synchronize. The extension only injects its video-control scripts into the specific tab you actively select; additionally, a tiny bridge script (`bridge.js`) runs on `https://sync.koalastuff.net/*` so invitation links can detect the extension and hand off join requests.
 - `alarms`: To keep the background service worker alive during active sync sessions (the extension only stays connected while you are in a room).
 - `notifications`: To display sync status updates (e.g., "Peer joined", "Force Sync initiated").
 - **No History Access**: We do not read, store, or transmit your browsing history. We only interact with the specific tab you have actively selected for synchronization.

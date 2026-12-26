@@ -1119,7 +1119,6 @@ html.theme-light .ksm-avatar-alt {
     font-size: 10px;
     font-weight: 800;
     pointer-events: none;
-    box-shadow: 0 4px 12px var(--ksm-press-ring-clear);
     z-index: 4;
 }
 
@@ -1425,10 +1424,8 @@ html.theme-light .ksm-rate {
         animation: none !important;
     }
 
-    .ksm-tour-fill,
     .ksm-peer-mira,
-    .ksm-toast,
-    .ksm-stream-track i {
+    .ksm-toast {
         transition: none !important;
     }
 }

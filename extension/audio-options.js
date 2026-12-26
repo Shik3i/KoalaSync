@@ -101,12 +101,12 @@ function formatNumber(value, param, isMsInput = false) {
     return value;
 }
 
-function render() {
+function render({ skipInput = null } = {}) {
     isRendering = true;
     elements.audioEnabled.checked = currentSettings.enabled === true;
     const boostDb = normalizeBoostDb(currentSettings.boostDb);
     elements.boostRange.value = boostDb;
-    elements.boostNumber.value = boostDb;
+    if (skipInput !== elements.boostNumber) elements.boostNumber.value = boostDb;
     elements.compressorEnabled.checked = currentSettings.compressor.enabled === true;
 
     const selectedPreset = currentSettings.compressor.preset || 'recommended';
@@ -124,19 +124,19 @@ function render() {
         const number = row.querySelector('input[type="number"]');
         const value = params[param];
         range.value = value;
-        number.value = formatNumber(value, param, number.dataset.msInput === 'true');
+        if (skipInput !== number) number.value = formatNumber(value, param, number.dataset.msInput === 'true');
     });
     isRendering = false;
 }
 
-function setBoostDb(value) {
+function setBoostDb(value, options = {}) {
     currentSettings.boostDb = normalizeBoostDb(value);
     if (currentSettings.boostDb > 0) {
         currentSettings.enabled = true;
     } else if (!currentSettings.compressor.enabled) {
         currentSettings.enabled = false;
     }
-    render();
+    render(options);
     debounceSave();
 }
 
@@ -152,11 +152,16 @@ function setPreset(preset) {
     debounceSave();
 }
 
-function setCustomParam(param, value) {
+function setCustomParam(param, value, options = {}) {
     currentSettings.compressor.preset = 'custom';
     currentSettings.compressor.customParams[param] = getParamValue(param, value);
-    render();
+    render(options);
     debounceSave();
+}
+
+function isIntermediateNumber(raw) {
+    const trimmed = String(raw ?? '').trim();
+    return trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.' || !Number.isFinite(Number(trimmed));
 }
 
 async function init() {
@@ -179,10 +184,23 @@ elements.audioEnabled.addEventListener('change', () => {
     debounceSave();
 });
 
-[elements.boostRange, elements.boostNumber].forEach(input => {
-    input.addEventListener('input', () => {
+elements.boostRange.addEventListener('input', () => {
+    if (isRendering) return;
+    setBoostDb(elements.boostRange.value);
+});
+
+elements.boostNumber.addEventListener('input', () => {
+    if (isRendering || isIntermediateNumber(elements.boostNumber.value)) return;
+    setBoostDb(elements.boostNumber.value, { skipInput: elements.boostNumber });
+});
+
+['change', 'blur'].forEach(eventName => {
+    elements.boostNumber.addEventListener(eventName, () => {
         if (isRendering) return;
-        setBoostDb(input.value);
+        const nextValue = isIntermediateNumber(elements.boostNumber.value)
+            ? currentSettings.boostDb
+            : elements.boostNumber.value;
+        setBoostDb(nextValue);
     });
 });
 
@@ -214,15 +232,27 @@ elements.controlRows.forEach(row => {
     });
 
     number.addEventListener('input', () => {
-        if (isRendering) return;
-        setCustomParam(param, getParamValue(param, number.value, number.dataset.msInput === 'true'));
+        if (isRendering || isIntermediateNumber(number.value)) return;
+        setCustomParam(param, getParamValue(param, number.value, number.dataset.msInput === 'true'), { skipInput: number });
+    });
+
+    ['change', 'blur'].forEach(eventName => {
+        number.addEventListener(eventName, () => {
+            if (isRendering) return;
+            const nextValue = isIntermediateNumber(number.value)
+                ? currentSettings.compressor.customParams[param]
+                : getParamValue(param, number.value, number.dataset.msInput === 'true');
+            setCustomParam(param, nextValue);
+        });
     });
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.audioSettings) return;
     currentSettings = mergeAudioSettings(changes.audioSettings.newValue);
-    render();
+    const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    const skipInput = activeEl?.type === 'number' ? activeEl : null;
+    render({ skipInput });
 });
 
 if (elements.backLink) {

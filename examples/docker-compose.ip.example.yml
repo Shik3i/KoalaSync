@@ -13,6 +13,7 @@ services:                                                                       
       - MAX_PEERS_PER_ROOM=25                                                              # Maximum number of peers allowed per room
       - SERVER_SALT=CHANGE_ME_GENERATE_WITH_OPENSSL_RAND_BASE64_32                         # Required: unique random salt for room-password hashes
       - ADMIN_METRICS_TOKEN=                                                               # Optional: 32+ char random token for aggregate-only /health metrics
+      # WARNING: When clients connect directly without a reverse proxy, set TRUST_PROXY=0 so spoofed X-Forwarded-For headers are ignored.
     pids_limit: 2048                                                                       # Limits the container to 2048 process IDs for safety
     networks:                                                                              # Attaches the service to the networks listed below
       bond0_network:                                                                       # Network name as referenced by the service

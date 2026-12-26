@@ -281,11 +281,13 @@ export const ANIMAL_EMOJI_MAP = {
     'vortex': '🌪️',
 };
 
+const SORTED_ANIMAL_EMOJI_ENTRIES = Object.entries(ANIMAL_EMOJI_MAP)
+    .sort((a, b) => b[0].length - a[0].length);
+
 export function getAvatarForName(username) {
-    if (!username) return '\u{1F464}';
+    if (typeof username !== 'string' || !username) return '\u{1F464}';
     const lower = username.toLowerCase();
-    const sorted = Object.entries(ANIMAL_EMOJI_MAP).sort((a, b) => b[0].length - a[0].length);
-    for (const [key, emoji] of sorted) {
+    for (const [key, emoji] of SORTED_ANIMAL_EMOJI_ENTRIES) {
         if (lower.includes(key)) return emoji;
     }
     return '\u{1F464}';

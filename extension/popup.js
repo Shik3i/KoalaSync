@@ -852,6 +852,7 @@ function updateLastActionUI(state, peers) {
         peerItem.style.cssText = `display:flex; flex-direction:column; align-items:center; opacity: ${isAcked ? 1 : 0.6};`;
         
         const dot = document.createElement('div');
+        if (isAcked) dot.classList.add('ack-dot-acked');
         dot.style.cssText = `width:18px; height:18px; border-radius:50%; background:${color}; color:${isAcked ? 'var(--text-on-green)' : 'var(--text-primary)'}; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:bold; margin-bottom:1px;`;
         dot.textContent = icon;
         
@@ -1116,6 +1117,7 @@ function updatePeerList(peers) {
         url: p.tabUrl,
         media: p.mediaTitle,
         state: p.playbackState,
+        desynced: !!p.desynced,
         vol: p.volume,
         muted: p.muted
     }));
@@ -1155,8 +1157,7 @@ function updatePeerList(peers) {
                 nameSpan.appendChild(u);
                 nameSpan.appendChild(i);
             } else {
-                nameSpan.style.fontWeight = '600';
-                nameSpan.style.cssText = 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;';
+                nameSpan.style.cssText = 'font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px;';
                 nameSpan.textContent = `${avatar} ${pId}`;
             }
 
@@ -1244,7 +1245,7 @@ function updatePeerList(peers) {
                     btn.title = revoke ? (getMessage('BTN_REVOKE_CONTROL') || 'Revoke') : (getMessage('BTN_GIVE_CONTROL') || 'Give control');
                     btn.addEventListener('mouseenter', () => {
                         btn.style.background = revoke ? 'var(--text-muted)' : 'var(--accent)';
-                        btn.style.color = 'var(--text-on-green)';
+                        btn.style.color = revoke ? 'var(--card)' : 'var(--text-on-green)';
                     });
                     btn.addEventListener('mouseleave', () => {
                         btn.style.background = 'transparent';

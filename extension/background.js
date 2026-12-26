@@ -486,6 +486,20 @@ function clearCanonicalMediaRecovery() {
     persistCanonicalMediaRecovery();
 }
 
+const MAX_SEEN_CHAT_CIPHERTEXTS = 500;
+const seenChatCiphertexts = new Set();
+
+function rememberChatCiphertext(ciphertext) {
+    if (typeof ciphertext !== 'string' || !ciphertext) return false;
+    if (seenChatCiphertexts.has(ciphertext)) return false;
+    seenChatCiphertexts.add(ciphertext);
+    if (seenChatCiphertexts.size > MAX_SEEN_CHAT_CIPHERTEXTS) {
+        const oldest = seenChatCiphertexts.values().next().value;
+        seenChatCiphertexts.delete(oldest);
+    }
+    return true;
+}
+
 function invalidateChatSession() {
     chatSessionGeneration++;
     chatReceiveQueue = Promise.resolve();
@@ -1535,6 +1549,7 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
     broadcastControlMode();
     roomIdleSince = null;
     chatSecretGuard = '';
+    seenChatCiphertexts.clear();
     invalidateChatSession();
     // Clear persisted room credentials BEFORE awaiting target-tab teardown so a
     // fast Leave -> Join in the popup can never have its newly written roomId
@@ -1572,6 +1587,7 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
     }).catch(() => {});
     chrome.runtime.sendMessage({ type: 'PEER_UPDATE', peers: [] }).catch(() => {});
     forceDisconnect();
+    chrome.alarms?.clear?.('keepAlive');
     addLog(reason, 'info');
     updateBadgeStatus();
 }
@@ -1618,6 +1634,7 @@ async function connect() {
         }
 
         // --- Phase 2: Connection Guard ---
+        ensureKeepAliveAlarm();
         if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
             if (isNamespaceJoined) {
                 isConnecting = false;
@@ -1652,7 +1669,7 @@ async function connect() {
                     finalUrl = 'ws://' + finalUrl;
                 }
                 const urlObj = new URL(finalUrl);
-                const isLocal = urlObj.hostname === 'localhost' || urlObj.hostname === '127.0.0.1';
+                const isLocal = urlObj.hostname === 'localhost' || urlObj.hostname === '127.0.0.1' || urlObj.hostname === '[::1]';
                 if (urlObj.protocol !== 'wss:' && !isLocal) {
                     urlObj.protocol = 'wss:';
                     finalUrl = urlObj.toString();
@@ -2483,6 +2500,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 return;
             }
             if (currentRoom?.roomId !== data.roomId) {
+                seenChatCiphertexts.clear();
                 invalidateChatSession();
                 clearChatActivity();
             }
@@ -2683,6 +2701,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                         secret: chatKey
                     });
                     if (!isCurrentSession() || chatSecretGuard !== chatKey) return;
+                    if (!rememberChatCiphertext(received.ciphertext)) return;
                     if (received.senderId === peerId) chatEchoTracker.acknowledge(received.ciphertext);
                     const senderPeer = currentRoom.peers?.find(candidate =>
                         (typeof candidate === 'object' ? candidate.peerId : candidate) === received.senderId
@@ -3651,8 +3670,8 @@ async function simulateRemoteSeek(delta, explicitTargetTime = null) {
 }
 
 async function devRemoteToolsAllowed() {
-    const data = await chrome.storage.local.get(['username']);
-    return typeof data.username === 'string' && data.username.toLowerCase().includes('dev');
+    const data = await chrome.storage.local.get(['devToolsEnabled']);
+    return data.devToolsEnabled === true;
 }
 
 function shouldUsePageApiPlayer(url) {
@@ -5054,7 +5073,14 @@ async function _routeToContentInternal(tabId, action, payload, actionTimestamp, 
 }
 
 // --- Keep-Alive Mechanism ---
-chrome.alarms.create('keepAlive', { periodInMinutes: 0.5 });
+function ensureKeepAliveAlarm() {
+    if (!chrome.alarms?.get || !chrome.alarms?.create) return;
+    chrome.alarms.get('keepAlive', (existing) => {
+        if (!existing && (currentRoom || connectIntent)) {
+            chrome.alarms.create('keepAlive', { periodInMinutes: 0.5 });
+        }
+    });
+}
 chrome.alarms.onAlarm.addListener(async (alarm) => {
     await ensureState();
     peerNavigator.resume().catch(() => {});
@@ -5106,6 +5132,7 @@ function leaveOldRoomIfSwitching(newRoomId) {
         hostPeerId = null;
         controllers = [];
         serverCapabilities = [];
+        seenChatCiphertexts.clear();
         invalidateChatSession();
         hcmDesynced = false;
         // Notify content.js/popup so they drop any guest-side HCM state from the
@@ -5194,12 +5221,37 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (changes.shareVideoUrl || changes.chatKey) updatePeerLinks();
     if (!changes.roomId && !changes.chatKey && !changes.chatEnabled) return;
     if (changes.chatKey) chatSecretGuard = validateChatSecret(changes.chatKey.newValue);
+    if (changes.roomId || changes.chatKey) seenChatCiphertexts.clear();
     invalidateChatSession();
     if (currentTabId) sendMessageToChatOverlay({ type: 'CHAT_CONTEXT_UPDATE' }).catch(() => {});
 });
 
+const EXTENSION_ONLY_MESSAGES = new Set([
+    'CONNECT',
+    'RETRY_CONNECT',
+    'LEAVE_ROOM',
+    'CLEAR_LOGS',
+    'GET_LOGS',
+    'GET_HISTORY',
+    'GET_ROOM_LIST',
+    'CREATE_CHAT_KEY',
+    'SET_CONTROL_MODE',
+    'SET_PEER_ROLE',
+    'REGENERATE_ID',
+    'GET_VIDEO_STATE',
+    'DEV_SIMULATE_REMOTE_SEEK',
+    'INJECT_CONTENT_SCRIPT',
+    'SET_TARGET_TAB',
+    'CANCEL_EPISODE_LOBBY',
+    'TITLE_PRIVACY_CHANGED'
+]);
+
 async function handleAsyncMessage(message, sender, sendResponse) {
     if (!message) return;
+    if (EXTENSION_ONLY_MESSAGES.has(message.type) && !isExtensionPageSender(sender)) {
+        sendResponse({ status: 'invalid_sender' });
+        return;
+    }
     await ensureState();
 
     const senderTabId = normalizeTabId(sender?.tab?.id);
@@ -5474,6 +5526,7 @@ async function handleAsyncMessage(message, sender, sendResponse) {
     } else if (message.type === 'CREATE_CHAT_KEY') {
         const chatKey = generateChatSecret();
         chatSecretGuard = chatKey;
+        seenChatCiphertexts.clear();
         invalidateChatSession();
         await chrome.storage.local.set({ chatKey });
         sendResponse({ status: 'ok', chatKey });
@@ -5581,6 +5634,10 @@ async function handleAsyncMessage(message, sender, sendResponse) {
         emit(EVENTS.GET_ROOMS, {});
         sendResponse({ status: 'ok' });
     } else if (message.type === 'WEB_JOIN_REQUEST') {
+        if (!sender?.tab || typeof sender.url !== 'string' || !sender.url.startsWith('https://sync.koalastuff.net/')) {
+            sendResponse({ status: 'invalid_sender' });
+            return;
+        }
         await waitForRoomTeardown();
         const { roomId: rawRoomId, password, chatKey: rawChatKey, useCustomServer, serverUrl } = message;
         const roomId = normalizeRoomId(rawRoomId);
@@ -5590,6 +5647,19 @@ async function handleAsyncMessage(message, sender, sendResponse) {
             await broadcastJoinStatus(errMsg);
             sendResponse({ status: 'invalid_room_id' });
             return;
+        }
+        let validUseCustomServer = false;
+        let validServerUrl = '';
+        if (useCustomServer && typeof serverUrl === 'string') {
+            try {
+                const parsed = new URL(serverUrl.trim());
+                if (parsed.protocol === 'ws:' || parsed.protocol === 'wss:') {
+                    validUseCustomServer = true;
+                    validServerUrl = parsed.toString();
+                }
+            } catch (_) {
+                // Reject malformed custom server URLs and keep official relay.
+            }
         }
         await webJoinCoordinator.run(async isCurrentJoin => {
             if (!isCurrentJoin()) {
@@ -5602,8 +5672,8 @@ async function handleAsyncMessage(message, sender, sendResponse) {
                     roomId,
                     password: typeof password === 'string' ? password : '',
                     chatKey,
-                    useCustomServer: !!useCustomServer,
-                    serverUrl: typeof serverUrl === 'string' ? serverUrl : ''
+                    useCustomServer: validUseCustomServer,
+                    serverUrl: validServerUrl
                 });
                 if (!isCurrentJoin()) {
                     sendResponse({ status: 'superseded' });
@@ -5651,7 +5721,7 @@ async function handleAsyncMessage(message, sender, sendResponse) {
                     const sharedTitles = getSharedTitleFields(settings);
                     emit(EVENTS.JOIN_ROOM, {
                         roomId,
-                        password,
+                        password: settings.password,
                         peerId,
                         username: settings.username,
                         tabTitle: sharedTitles.tabTitle,
@@ -6055,6 +6125,10 @@ async function handleAsyncMessage(message, sender, sendResponse) {
             sendResponse(injectionFailureResponse(error));
         }
     } else if (message.type === 'LOG') {
+        if (!isCurrentContentSender(sender) && !isExtensionPageSender(sender)) {
+            sendResponse({ status: 'invalid_sender' });
+            return;
+        }
         addLog(`[Content] ${message.message}`, message.level || 'info');
         sendResponse({ status: 'ok' });
     } else if (message.type === 'EPISODE_CHANGED') {
@@ -6367,7 +6441,10 @@ initTabManager({
 // Initial Connect — only if user has an active room configuration
 getSettings().then(settings => {
     connectIntent = !!settings.roomId;
-    if (connectIntent) connect();
+    if (connectIntent) {
+        ensureKeepAliveAlarm();
+        connect();
+    }
 }).catch(() => connectIntent = false);
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {

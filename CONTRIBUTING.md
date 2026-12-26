@@ -145,7 +145,7 @@ If you cannot access the Status tab, include as much of the following manually:
 | Field | Example |
 |-------|---------|
 | **Browser** | Chrome 125, Firefox 128 |
-| **Extension Version** | v1.9.3 (visible at bottom of Settings tab) |
+| **Extension Version** | v3.5.0 (visible at bottom of Settings tab) |
 | **Website/Platform** | Netflix, YouTube, Twitch, Jellyfin, etc.
 
 ---

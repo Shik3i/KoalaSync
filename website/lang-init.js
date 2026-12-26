@@ -64,7 +64,7 @@
         var preferredLang = savedLang || langMap[browserLang] || 'en';
 
         if (preferredLang !== 'en') {
-            window.location.replace(preferredLang + '/');
+            window.location.replace(preferredLang + '/' + window.location.search + window.location.hash);
             return;
         }
     }

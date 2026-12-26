@@ -18,6 +18,8 @@ export const HEALTH_RATE_WINDOW_MS = 60000;        // 1 minute
 export const ADMIN_METRICS_AUTH_WINDOW_MS = 60000; // 1 minute
 export const LEAVE_ROOM_RATE_LIMIT = 10;           // max LEAVE_ROOM events per socket per window
 export const LEAVE_ROOM_RATE_WINDOW_MS = 60000;    // 1 minute
+export const MAX_RATE_LIMIT_MAP_SIZE = 50000;      // max tracked entries per bounded rate-limit map
+const RATE_LIMIT_MAP_EVICT_TARGET = 45000;
 
 export const connectionCounts = new Map(); // ip -> { count, resetTime }
 export const failedAuthAttempts = new Map(); // Map<IP+RoomID, {count, lastAttempt}>
@@ -86,15 +88,58 @@ export function recordAuthFailure(ip, roomId) {
     failedAuthAttempts.set(key, record);
 }
 
-export function checkConnectionRate(ip) {
+export function enforceRateLimitMapCap(
+    map,
+    now = Date.now(),
+    maxSize = MAX_RATE_LIMIT_MAP_SIZE,
+    targetSize = RATE_LIMIT_MAP_EVICT_TARGET,
+    label = 'rateLimitMap'
+) {
+    if (map.size < maxSize) return;
+    for (const [key, entry] of map.entries()) {
+        if (now > entry.resetTime) {
+            map.delete(key);
+        } else {
+            break;
+        }
+    }
+    if (map.size >= maxSize) {
+        console.warn(`SECURITY: ${label} size exceeded ${maxSize}. Performing insertion-order eviction.`);
+        const effectiveTarget = Math.min(targetSize, maxSize - 1);
+        for (const [key] of map.entries()) {
+            if (map.size <= effectiveTarget) break;
+            map.delete(key);
+        }
+    }
+}
+
+function recordWindowHit(map, key, windowMs, limit, counterName, label) {
     const now = Date.now();
-    const entry = connectionCounts.get(ip) || { count: 0, resetTime: now + CONNECTION_RATE_WINDOW_MS };
-    if (now > entry.resetTime) { entry.count = 0; entry.resetTime = now + CONNECTION_RATE_WINDOW_MS; }
+    let entry = map.get(key);
+    if (!entry) {
+        enforceRateLimitMapCap(map, now, MAX_RATE_LIMIT_MAP_SIZE, RATE_LIMIT_MAP_EVICT_TARGET, label);
+        entry = { count: 0, resetTime: now + windowMs };
+    } else if (now > entry.resetTime) {
+        entry.count = 0;
+        entry.resetTime = now + windowMs;
+    }
     entry.count++;
-    connectionCounts.set(ip, entry);
-    if (entry.count <= CONNECTION_RATE_LIMIT) return true;
-    rateLimitDenied.connections++;
+    map.delete(key);
+    map.set(key, entry);
+    if (entry.count <= limit) return true;
+    rateLimitDenied[counterName]++;
     return false;
+}
+
+export function checkConnectionRate(ip) {
+    return recordWindowHit(
+        connectionCounts,
+        ip,
+        CONNECTION_RATE_WINDOW_MS,
+        CONNECTION_RATE_LIMIT,
+        'connections',
+        'connectionCounts'
+    );
 }
 
 export function checkEventRate(socketId) {
@@ -109,50 +154,47 @@ export function checkEventRate(socketId) {
 }
 
 export function checkChatMessageRate(socketId) {
-    const now = Date.now();
-    const entry = chatMessageCounts.get(socketId) || { count: 0, resetTime: now + CHAT_MESSAGE_RATE_WINDOW_MS };
-    if (now > entry.resetTime) { entry.count = 0; entry.resetTime = now + CHAT_MESSAGE_RATE_WINDOW_MS; }
-    entry.count++;
-    chatMessageCounts.set(socketId, entry);
-    if (entry.count <= CHAT_MESSAGE_RATE_LIMIT) return true;
-    rateLimitDenied.chatMessages++;
-    return false;
+    return recordWindowHit(
+        chatMessageCounts,
+        socketId,
+        CHAT_MESSAGE_RATE_WINDOW_MS,
+        CHAT_MESSAGE_RATE_LIMIT,
+        'chatMessages',
+        'chatMessageCounts'
+    );
 }
 
 export function checkHealthRate(ip) {
-    const now = Date.now();
-    const entry = healthCounts.get(ip) || { count: 0, resetTime: now + HEALTH_RATE_WINDOW_MS };
-    if (now > entry.resetTime) { entry.count = 0; entry.resetTime = now + HEALTH_RATE_WINDOW_MS; }
-    entry.count++;
-    healthCounts.set(ip, entry);
-    if (entry.count <= HEALTH_RATE_LIMIT_PER_MINUTE) return true;
-    rateLimitDenied.health++;
-    return false;
+    return recordWindowHit(
+        healthCounts,
+        ip,
+        HEALTH_RATE_WINDOW_MS,
+        HEALTH_RATE_LIMIT_PER_MINUTE,
+        'health',
+        'healthCounts'
+    );
 }
 
 export function checkAdminMetricsAuthRate(ip) {
-    const now = Date.now();
-    const entry = adminMetricsAuthCounts.get(ip) || { count: 0, resetTime: now + ADMIN_METRICS_AUTH_WINDOW_MS };
-    if (now > entry.resetTime) { entry.count = 0; entry.resetTime = now + ADMIN_METRICS_AUTH_WINDOW_MS; }
-    entry.count++;
-    adminMetricsAuthCounts.set(ip, entry);
-    if (entry.count <= ADMIN_METRICS_AUTH_RATE_LIMIT_PER_MINUTE) return true;
-    rateLimitDenied.adminMetricsAuth++;
-    return false;
+    return recordWindowHit(
+        adminMetricsAuthCounts,
+        ip,
+        ADMIN_METRICS_AUTH_WINDOW_MS,
+        ADMIN_METRICS_AUTH_RATE_LIMIT_PER_MINUTE,
+        'adminMetricsAuth',
+        'adminMetricsAuthCounts'
+    );
 }
 
 export function checkLeaveRoomRate(socketId) {
-    const now = Date.now();
-    const entry = leaveRoomCounts.get(socketId) || { count: 0, resetTime: now + LEAVE_ROOM_RATE_WINDOW_MS };
-    if (now > entry.resetTime) {
-        entry.count = 0;
-        entry.resetTime = now + LEAVE_ROOM_RATE_WINDOW_MS;
-    }
-    entry.count++;
-    leaveRoomCounts.set(socketId, entry);
-    if (entry.count <= LEAVE_ROOM_RATE_LIMIT) return true;
-    rateLimitDenied.leaveRoom++;
-    return false;
+    return recordWindowHit(
+        leaveRoomCounts,
+        socketId,
+        LEAVE_ROOM_RATE_WINDOW_MS,
+        LEAVE_ROOM_RATE_LIMIT,
+        'leaveRoom',
+        'leaveRoomCounts'
+    );
 }
 
 export function startRateLimitCleanup(io) {

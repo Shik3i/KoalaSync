@@ -67,6 +67,7 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
     'website build and contract checks': Object.freeze([
         'website/app.js',
         'website/build.cjs',
+        'website/datenschutz-redirect.js',
         'website/flag-font-utils.cjs',
         'website/lang-init.js',
         'website/submit-indexnow.cjs',

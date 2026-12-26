@@ -7,6 +7,9 @@
 
     let destroyed = false;
     let notifyTimer = null;
+    let pendingDelayMs = Infinity;
+    let pendingForce = false;
+    let pendingReason = 'media_dom_changed';
     const hookedFrames = new Set();
     let lastCandidateSignature = null;
 
@@ -99,15 +102,35 @@
         }
     }
 
-    function schedule(reason, { force = false } = {}) {
-        if (destroyed || notifyTimer !== null) return;
+    function schedule(reason, { force = false, delayMs = 0 } = {}) {
+        if (destroyed) return;
+        const nextForce = pendingForce || force;
+        const nextDelay = Math.max(0, delayMs);
+        if (notifyTimer !== null) {
+            if (nextDelay < pendingDelayMs) {
+                clearTimeout(notifyTimer);
+            } else if (nextDelay > 0 && !force && pendingDelayMs > 0) {
+                // Trailing debounce for bursts of high-frequency layout/style mutations.
+                clearTimeout(notifyTimer);
+            } else {
+                pendingForce = nextForce;
+                return;
+            }
+        }
+        pendingDelayMs = nextDelay;
+        pendingForce = nextForce;
+        pendingReason = reason;
         notifyTimer = setTimeout(() => {
+            const force = pendingForce;
+            const runReason = pendingReason;
             notifyTimer = null;
+            pendingDelayMs = Infinity;
+            pendingForce = false;
             const nextSignature = candidateSignature();
             if (!force && nextSignature === lastCandidateSignature) return;
             lastCandidateSignature = nextSignature;
-            send(reason);
-        }, 0);
+            send(runReason);
+        }, nextDelay);
     }
 
     function containsAddedMediaNode(node) {
@@ -139,18 +162,35 @@
     }
 
     const observer = new MutationObserver((mutations) => {
-        let relevant = false;
+        let structural = false;
+        let directMediaAttr = false;
+        let ancestorStyleAttr = false;
         for (const mutation of mutations) {
             if (mutation.type === 'attributes') {
-                if (attributeAffectsCandidate(mutation.target)) relevant = true;
+                const target = mutation.target;
+                if (target?.nodeType === 1 && target.matches?.('video, iframe, frame')) {
+                    if (mutation.attributeName === 'src' || mutation.attributeName === 'hidden' || mutation.attributeName === 'controls') {
+                        structural = true;
+                        break;
+                    }
+                    directMediaAttr = true;
+                } else if (attributeAffectsCandidate(target)) {
+                    ancestorStyleAttr = true;
+                }
             } else if ([...mutation.addedNodes, ...mutation.removedNodes].some(containsAddedMediaNode)) {
-                relevant = true;
+                structural = true;
+                break;
             }
-            if (relevant) break;
         }
-        if (!relevant) return;
-        hookFrames();
-        schedule('media_dom_changed');
+        if (!structural && !directMediaAttr && !ancestorStyleAttr) return;
+        if (structural) {
+            hookFrames();
+            schedule('media_dom_changed', { delayMs: 0 });
+        } else if (directMediaAttr) {
+            schedule('media_dom_changed', { delayMs: 50 });
+        } else {
+            schedule('media_dom_changed', { delayMs: 150 });
+        }
     });
 
     function handlePageHide() { send('frame_pagehide'); }

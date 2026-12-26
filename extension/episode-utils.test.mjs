@@ -29,12 +29,17 @@ describe('episode title matching', () => {
         ['Episode 12', 'EP012'],
         ['Ep. 3', 'EP003'],
         ['#42', 'EP042'],
-        ['S01E001', 'S01E001']
+        ['S01E001', 'S01E001'],
+        ['Staffel 1 Folge 5', 'S01E05'],
+        ['1x05', 'S01E05'],
+        ['02x12 - Finale', 'S02E12'],
+        ['E1 - Prologue', 'EP001'],
+        ['Show - E07 - Turning Point', 'EP007']
     ])('extracts %s as %s', (title, expected) => {
         expect(extractEpisodeId(title)).toBe(expected);
     });
 
-    it.each([null, undefined, '', 123, 'Some Movie Title', 'Breaking Bad'])(
+    it.each([null, undefined, '', 123, 'Some Movie Title', 'Breaking Bad', '1920x1080 Trailer'])(
         'returns null for non-episode input %j',
         input => expect(extractEpisodeId(input)).toBeNull()
     );
@@ -67,6 +72,8 @@ describe('episode title matching', () => {
 
     it('keeps transactional matching strict when both titles expose context', () => {
         expect(sameEpisodeStrict('S1:E6 - Visiting Ours', 'S01E06 - Visiting Ours')).toBe(true);
+        expect(sameEpisodeStrict('Staffel 1 Folge 6 - Pilot', 'S01E06 - Pilot')).toBe(true);
+        expect(sameEpisodeStrict('1x06 - Pilot', 'S01E06 - Pilot')).toBe(true);
         expect(sameEpisodeStrict('S1:E6 - Visiting Ours', 'S1:E6 - Another Show')).toBe(false);
         expect(sameEpisodeStrict('S1:E6', 'S01E06 - Visiting Ours')).toBe(true);
         expect(sameEpisodeStrict(
