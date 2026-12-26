@@ -70,6 +70,7 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
         'website/flag-font-utils.cjs',
         'website/lang-init.js',
         'website/submit-indexnow.cjs',
-        'website/tools/subset-flag-font.mjs'
+        'website/tools/subset-flag-font.mjs',
+        'website/tutorial-sandbox.js'
     ])
 });
