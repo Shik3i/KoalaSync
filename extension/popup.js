@@ -19,7 +19,7 @@ import { loadLocale, translateDOM, getMessage, getSystemLanguage } from './i18n.
 import { TITLE_PRIVACY_MODES, normalizeSendTabTitle, normalizeTabTitle } from './title-privacy.js';
 import { normalizeRoomId } from './chat-session.js';
 import './shared/invite-links.js';
-import { normalizeTabId, requestOriginPermission } from './host-access.js';
+import { normalizeTabId, requestOriginPermission, TARGET_TAB_MISSING_STATUS, TARGET_TAB_UNAVAILABLE_STATUS } from './host-access.js';
 import {
     CHANGELOG_SYNC_KEY,
     CHANGELOG_URL,
@@ -662,6 +662,17 @@ function hideSiteAccessNotice() {
 function handleTargetTabResponse(response) {
     if (response?.status === 'host_permission_required') {
         showSiteAccessNotice(response.host, response.originPattern, response.tabId);
+        return false;
+    }
+    if (response?.status === TARGET_TAB_MISSING_STATUS) {
+        // The tab is gone: the browser's raw executeScript message sounds like
+        // a missing permission, so name the real cause and rebuild the list.
+        showToast(getMessage('ERR_TARGET_TAB_MISSING'), 'error', 5000);
+        refreshTargetAccessState();
+        return false;
+    }
+    if (response?.status === TARGET_TAB_UNAVAILABLE_STATUS) {
+        showToast(getMessage('ERR_TARGET_TAB_UNAVAILABLE'), 'error', 5000);
         return false;
     }
     if (response?.status === 'ok') {
@@ -1475,7 +1486,10 @@ async function populateTabs(providedPeers = null, providedTargetTabId = null, au
     }
 
     const filteredTabs = tabs.filter(tab => {
-        if (!tab.url || tab.url.startsWith('chrome://')) return false;
+        // Only web documents can ever be injected into. Browser internals
+        // (chrome://, vivaldi://, edge://, about:) and extension pages used to
+        // stay in the list and then failed with an inaccessible-page error.
+        if (!tab.url || !/^(?:https?|file):/i.test(tab.url)) return false;
         if (isFilterActive && tab.id !== parseInt(currentTargetTabId)) {
             if (isUrlBlacklisted(tab.url, blacklistDomains)) return false;
         }
@@ -1547,9 +1561,9 @@ async function populateTabs(providedPeers = null, providedTargetTabId = null, au
     elements.targetTab.appendChild(placeholder);
     options.forEach(opt => elements.targetTab.appendChild(opt));
 
-    if (currentTargetTabId) {
-        elements.targetTab.value = currentTargetTabId;
-    } else {
+    if (currentTargetTabId && Array.from(elements.targetTab.options).some(opt => opt.value === String(currentTargetTabId))) {
+        elements.targetTab.value = String(currentTargetTabId);
+    } else if (!currentTargetTabId) {
         const matchOpt = options.find(o => o.textContent.includes('⭐ MATCH:'));
         if (autoSelectMatch && matchOpt && elements.targetTab.options.length > 1) {
             elements.targetTab.value = matchOpt.value;
@@ -2543,6 +2557,9 @@ elements.forceSyncBtn.addEventListener('click', async () => {
                                 injectResponse.originPattern,
                                 injectResponse.tabId
                             );
+                        } else if (injectResponse?.status === TARGET_TAB_MISSING_STATUS
+                            || injectResponse?.status === TARGET_TAB_UNAVAILABLE_STATUS) {
+                            handleTargetTabResponse(injectResponse);
                         }
                         failForceSyncTime();
                         return;

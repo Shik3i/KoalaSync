@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "Nenhum participante com posição conhecida. Muda para 'Trazer para a minha posição'.",
   "ERR_NO_VIDEO_TAB": "Não foi possível aceder ao separador do vídeo.",
   "SITE_ACCESS_REQUIRED": "O teu navegador está a bloquear o KoalaSync em {host}. Clica em «Permitir acesso» abaixo. Se não aparecer uma caixa de diálogo, permite o KoalaSync neste site nas permissões da extensão ou do site.",
+  "ERR_TARGET_TAB_MISSING": "O separador de vídeo selecionado foi fechado. Seleciona um vídeo novamente.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "O KoalaSync não consegue aceder a esta página. Seleciona um separador que esteja a reproduzir um vídeo.",
   "BTN_RETRY_ACCESS": "Permitir acesso",
   "ERR_SELECT_VIDEO": "Seleciona primeiro um vídeo.",
   "TOAST_INVITE_COPIED": "Link de convite copiado.",

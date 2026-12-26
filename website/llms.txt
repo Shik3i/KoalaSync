@@ -99,6 +99,7 @@ Compatibility depends on each website's player implementation and can change whe
 
 ## Documentation
 
+- [Step-by-step tutorial](https://sync.koalastuff.net/tutorial)
 - [How KoalaSync works](https://github.com/Shik3i/KoalaSync/blob/main/docs/HOW_IT_WORKS.md)
 - [Architecture](https://github.com/Shik3i/KoalaSync/blob/main/docs/ARCHITECTURE.md)
 - [WebSocket protocol](https://github.com/Shik3i/KoalaSync/blob/main/docs/PROTOCOL.md)

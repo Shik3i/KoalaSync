@@ -74,17 +74,43 @@ html:not(.lang-de) [lang="de"] {
     color: currentColor;
     cursor: pointer;
     /* Padding moved here from the container so the control fills the pill. */
-    padding: 6px 32px 6px 14px;
+    padding: 6px 30px 6px 14px;
     margin: 0;
     width: auto;
-    min-width: 110px;
+    min-width: 104px;
+    white-space: nowrap;
+    line-height: 1.25;
     overflow: hidden;
     border-radius: inherit;
 }
 
 @supports (appearance: base-select) {
+    .lang-dropdown,
     .lang-dropdown::picker(select) {
         appearance: base-select;
+    }
+
+    .lang-dropdown {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .lang-dropdown::picker-icon {
+        display: none;
+    }
+
+    .lang-dropdown selectedcontent {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .lang-dropdown::picker(select) {
         background-color: oklch(0.20 0.025 140);
         border: 1px solid oklch(0.32 0.03 125);
         border-radius: 8px;

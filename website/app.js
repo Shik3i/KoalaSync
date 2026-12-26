@@ -457,6 +457,34 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.location.hash.includes('devfailure') || window.location.search.includes('devfailure')) devMode = 'failure';
         }
         
+        const revealJoinTutorial = (scrollIntoView = false, highlight = false) => {
+            const section = document.getElementById('join-tutorial');
+            const cue = document.getElementById('jtut-cue-btn');
+            if (!section || !cue) return;
+            section.hidden = false;
+            cue.setAttribute('aria-expanded', 'true');
+            if (highlight) cue.classList.add('is-highlighted');
+            if (scrollIntoView && typeof section.scrollIntoView === 'function') {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        const initJoinTutorialCue = () => {
+            const section = document.getElementById('join-tutorial');
+            const cue = document.getElementById('jtut-cue-btn');
+            if (!section || !cue || cue.dataset.ready === '1') return;
+            cue.dataset.ready = '1';
+            cue.addEventListener('click', () => {
+                if (!section.hidden) {
+                    section.hidden = true;
+                    cue.setAttribute('aria-expanded', 'false');
+                } else {
+                    revealJoinTutorial(true, false);
+                }
+            });
+        };
+        initJoinTutorialCue();
+
         if (isJoinPage && devMode) {
             setTimeout(() => {
                 const displayRoom = document.getElementById('display-room-id');
@@ -503,6 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         
                         if (actions) {
                             if (!isInstalled) {
+                                revealJoinTutorial(false, true);
                                 const isFirefox = navigator.userAgent.includes('Firefox');
                                 if (isFirefox) {
                                     actions.innerHTML = `
@@ -622,6 +651,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const isJoinPage = window.location.pathname.includes('join');
         
         if (isJoinPage) {
+            const tutSection = document.getElementById('join-tutorial');
+            const tutCue = document.getElementById('jtut-cue-btn');
+            if (tutSection && tutCue) {
+                tutSection.hidden = false;
+                tutCue.setAttribute('aria-expanded', 'true');
+                tutCue.classList.add('is-highlighted');
+            }
             const icon = document.getElementById('join-status-icon');
             const title = document.getElementById('join-title');
             const actions = document.getElementById('join-actions');
@@ -1464,9 +1500,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const altLinks = document.querySelectorAll('a[href*="alternatives"]');
             altLinks.forEach(link => {
                 const attr = link.getAttribute('href');
-                if (attr === 'alternatives' || attr.startsWith('alternatives/') || attr.endsWith('/alternatives')) {
-                    link.href = (activeLang === 'en') ? attr : `${activeLang}/${attr}`;
+                if (!attr || /^https?:\/\//i.test(attr)) return;
+                const base = attr.replace(/^(?:(?:de|fr|es|it|nl|pl|pt|pt-BR|tr|ru|ja|ko|zh|uk)\/)+/, '');
+                if (base === 'alternatives' || base.startsWith('alternatives/')) {
+                    link.href = (activeLang === 'en') ? base : `${activeLang}/${base}`;
                 }
+            });
+
+            const tutLinks = document.querySelectorAll('a[href="tutorial"], a[href$="/tutorial"]');
+            tutLinks.forEach(link => {
+                link.href = (activeLang === 'en') ? 'tutorial' : `${activeLang}/tutorial`;
             });
         }
     };
@@ -1510,8 +1553,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         const pathSegments = path.split('/');
-        const isAlternative = pathSegments.includes('alternatives');
-        if (isAlternative) {
+        const subPage = pathSegments.includes('alternatives') ? 'alternatives'
+            : (pathSegments.some(seg => seg === 'tutorial' || seg === 'tutorial.html') ? 'tutorial' : null);
+        if (subPage) {
             let target;
             const firstSeg = pathSegments[1];
             const isLangSubdir = ['de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'pt-BR', 'tr', 'ru', 'ja', 'ko', 'zh', 'uk'].includes(firstSeg);
@@ -1629,14 +1673,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Initialize language select elements to show the current preferred language
+    // Initialize language select elements to match the active page locale on
+    // static localized routes (e.g. /uk/tutorial, /es/tutorial), falling back
+    // to saved preference or browser language on root dynamic pages like /join.
     const initLanguageSelectorValue = () => {
+        const knownLangs = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'pt-BR', 'tr', 'ru', 'ja', 'ko', 'zh', 'uk'];
+        const firstSeg = window.location.pathname.split('/')[1];
+        const pathLang = knownLangs.includes(firstSeg) ? firstSeg : null;
+        const isDynamicPage = /\/(join|imprint|privacy|impressum|datenschutz|help|errors|site-access-help)/.test(window.location.pathname);
         const savedLang = safeGetLocalStorage('koala_lang');
         const browserLang = navigator.language.startsWith('de') ? 'de' : 'en';
-        const activePref = savedLang || browserLang;
-        
+        const activePref = pathLang || (isDynamicPage ? (savedLang || browserLang) : (document.documentElement.lang || savedLang || browserLang));
+
         document.querySelectorAll('.lang-dropdown').forEach(select => {
-            select.value = activePref;
+            if ([...select.options].some(opt => opt.value === activePref)) {
+                select.value = activePref;
+            }
         });
         adjustDropdownWidth();
     };

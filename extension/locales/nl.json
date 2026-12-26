@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "Geen andere deelnemers met een bekende tijd. Schakel over naar 'Spring naar mij'.",
   "ERR_NO_VIDEO_TAB": "Kon geen verbinding maken met videotabblad.",
   "SITE_ACCESS_REQUIRED": "Je browser blokkeert KoalaSync op {host}. Klik hieronder op ‘Toegang toestaan’. Als er geen dialoog verschijnt, sta KoalaSync voor deze site toe via de extensie- of siterechten.",
+  "ERR_TARGET_TAB_MISSING": "Het geselecteerde videotabblad is gesloten. Selecteer opnieuw een video.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "KoalaSync heeft geen toegang tot deze pagina. Selecteer een tabblad dat een video afspeelt.",
   "BTN_RETRY_ACCESS": "Toegang toestaan",
   "ERR_SELECT_VIDEO": "Selecteer eerst een video!",
   "TOAST_INVITE_COPIED": "Uitnodigingslink gekopieerd!",

@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "Brak innych uczestników ze znanym czasem. Przełącz na 'Skocz do mnie'.",
   "ERR_NO_VIDEO_TAB": "Nie można połączyć się z kartą wideo.",
   "SITE_ACCESS_REQUIRED": "Przeglądarka blokuje KoalaSync na {host}. Kliknij poniżej „Zezwól na dostęp”. Jeśli nie pojawi się okno, zezwól KoalaSync na tej stronie w uprawnieniach rozszerzenia lub witryny.",
+  "ERR_TARGET_TAB_MISSING": "Wybrana karta wideo została zamknięta. Wybierz ponownie wideo.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "KoalaSync nie ma dostępu do tej strony. Wybierz kartę z odtwarzanym wideo.",
   "BTN_RETRY_ACCESS": "Zezwól na dostęp",
   "ERR_SELECT_VIDEO": "Najpierw wybierz wideo!",
   "TOAST_INVITE_COPIED": "Link zaproszenia skopiowany!",

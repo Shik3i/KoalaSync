@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "No se conoce la posición de los demás. Prueba a usar 'Que los demás se sincronicen conmigo'.",
   "ERR_NO_VIDEO_TAB": "No se pudo conectar a la pestaña del vídeo.",
   "SITE_ACCESS_REQUIRED": "El navegador está bloqueando KoalaSync en {host}. Haz clic en 'Permitir acceso'. Si no ocurre nada, da permisos a la extensión manualmente.",
+  "ERR_TARGET_TAB_MISSING": "La pestaña de vídeo seleccionada se cerró. Vuelve a seleccionar un vídeo.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "KoalaSync no puede acceder a esta página. Selecciona una pestaña que esté reproduciendo un vídeo.",
   "BTN_RETRY_ACCESS": "Permitir acceso",
   "ERR_SELECT_VIDEO": "Primero selecciona un vídeo.",
   "TOAST_INVITE_COPIED": "Enlace de invitación copiado.",

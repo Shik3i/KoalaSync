@@ -24,7 +24,7 @@ import {
     reconcileQueuedRoomIntent,
     reserveLatestMediaIntentSequence
 } from './offline-media-intent.js';
-import { HOST_ACCESS_REQUIRED_STATUS, normalizeTabId, inspectTabHostAccess, isHostAccessError, addTabHostAccessRequest, removeTabHostAccessRequest } from './host-access.js';
+import { HOST_ACCESS_REQUIRED_STATUS, TARGET_TAB_MISSING_STATUS, TARGET_TAB_UNAVAILABLE_STATUS, normalizeTabId, inspectTabHostAccess, isHostAccessError, isMissingTabError, isTabGone, addTabHostAccessRequest, removeTabHostAccessRequest } from './host-access.js';
 import {
     MEDIA_FRAME_ACCESS_REQUIRED,
     listMediaFrameScriptTargets,
@@ -3892,6 +3892,23 @@ function createHostAccessRequiredError(access, requestAdded, cause) {
     return error;
 }
 
+function createTargetTabMissingError(tabId, cause) {
+    const error = new Error('Selected video tab no longer exists');
+    error.code = TARGET_TAB_MISSING_STATUS;
+    error.tabId = tabId;
+    error.cause = cause;
+    return error;
+}
+
+function createTargetTabUnavailableError(access, cause) {
+    const error = new Error('Selected tab does not allow script injection');
+    error.code = TARGET_TAB_UNAVAILABLE_STATUS;
+    error.tabId = access?.tab?.id ?? null;
+    error.url = access?.url || null;
+    error.cause = cause;
+    return error;
+}
+
 function injectionFailureResponse(error) {
     if (error?.code === HOST_ACCESS_REQUIRED_STATUS) {
         return {
@@ -3899,8 +3916,17 @@ function injectionFailureResponse(error) {
             tabId: error.tabId,
             host: error.host,
             originPattern: error.originPattern,
-            requestAdded: error.requestAdded === true
+            requestAdded: error.requestAdded === true,
+            message: error.message
         };
+    }
+    // The popup localizes these two itself; the browser's raw executeScript
+    // text ("Cannot access contents of the page. Extension manifest must
+    // request permission to access the respective host.") reads like a
+    // permission problem and sent users chasing extension settings for a tab
+    // that simply was not there anymore.
+    if (error?.code === TARGET_TAB_MISSING_STATUS || error?.code === TARGET_TAB_UNAVAILABLE_STATUS) {
+        return { status: error.code, tabId: error.tabId ?? null, message: error.message };
     }
     return { status: 'error', message: error?.message || 'Script injection failed' };
 }
@@ -4213,6 +4239,12 @@ async function injectContentScript(tabId, {
         } catch (_inspectionError) {
             access = null;
         }
+        if (!access && (isMissingTabError(error) || await isTabGone(chrome, tabId))) {
+            // The tab vanished between selection and injection. Keep the
+            // browser's rejection as the cause, but hand the popup a status it
+            // can explain instead of a permission-sounding raw message.
+            throw createTargetTabMissingError(tabId, error);
+        }
         const accessIsMissing = access?.granted === false
             || (access?.granted === null && isHostAccessError(error));
         if (access?.originPattern && accessIsMissing) {
@@ -4220,6 +4252,12 @@ async function injectContentScript(tabId, {
                 ? await addTabHostAccessRequest(chrome, tabId, access.originPattern)
                 : false;
             throw createHostAccessRequiredError(access, requestAdded, error);
+        }
+        if (access && !access.originPattern && accessIsMissing) {
+            // The tab exists but hosts no web document (chrome://, vivaldi://,
+            // PDF viewer, store page): no origin permission can ever be asked
+            // for, so this is "pick another tab", not "allow access".
+            throw createTargetTabUnavailableError(access, error);
         }
         throw error;
     }
@@ -4564,6 +4602,12 @@ async function activateTargetTab(tabId, tabTitle, {
                 if (activationGeneration !== targetActivationGeneration) {
                     return { status: 'superseded' };
                 }
+            }
+            if (error?.code === TARGET_TAB_MISSING_STATUS) {
+                // A closed tab leaves the selection with nothing to point at.
+                // Drop it so GET_STATUS stops reporting a ghost target; every
+                // other failure keeps the choice so the popup can explain it.
+                await clearUserSelection(selectedTabId);
             }
             throw error;
         }

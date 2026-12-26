@@ -1,4 +1,11 @@
 export const HOST_ACCESS_REQUIRED_STATUS = 'host_permission_required';
+// The video tab the popup still points at no longer exists (closed, or its id
+// was never valid). Distinct from a missing host permission: no permission
+// prompt can fix it, the user has to pick a video tab again.
+export const TARGET_TAB_MISSING_STATUS = 'target_tab_missing';
+// The tab exists but is not a page scripts may be injected into (browser
+// internals such as chrome:// or vivaldi://, PDF viewer, store pages).
+export const TARGET_TAB_UNAVAILABLE_STATUS = 'target_tab_unavailable';
 
 export function normalizeTabId(value) {
     if (typeof value === 'number') {
@@ -152,7 +159,26 @@ export function requestOriginPermission(chromeApi, originPattern) {
 
 export function isHostAccessError(error) {
     const message = typeof error?.message === 'string' ? error.message : String(error || '');
-    return /host permission|permission to access (?:this|the|respective) host|cannot access contents of/i.test(message);
+    return /host permission|permission to access (?:this|the|respective) host|cannot access contents of|cannot access (?:a )?chrome(?:-extension)?:\/\/ url/i.test(message);
+}
+
+export function isMissingTabError(error) {
+    const message = typeof error?.message === 'string' ? error.message : String(error || '');
+    // Chromium: "No tab with id: 42." / Firefox: "Invalid tab ID: 42".
+    return /no tab with id|invalid tab id|tab .*does not exist/i.test(message);
+}
+
+/**
+ * True only when the browser confirms the tab is gone. A tabs.get() rejection
+ * for any other reason must not discard a selection the user can still use.
+ */
+export async function isTabGone(chromeApi, tabId) {
+    try {
+        await chromeApi.tabs.get(tabId);
+        return false;
+    } catch (error) {
+        return isMissingTabError(error);
+    }
 }
 
 function hostAccessRequestDetails(tabId, originPattern) {

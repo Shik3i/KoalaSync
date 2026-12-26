@@ -1,0 +1,101 @@
+/* Scroll cue CTA below the join card signaling the interactive guide below */
+.jtut-cue-wrap {
+    text-align: center;
+    margin: -0.75rem auto 2.5rem auto;
+}
+
+.jtut-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.58rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border, rgba(255, 255, 255, 0.14));
+    background: var(--card-surface, rgba(255, 255, 255, 0.05));
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jtut-cue:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(1px);
+}
+
+.jtut-cue.is-highlighted {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 0 4px oklch(0.73 0.13 155 / 0.16);
+}
+
+.jtut-cue-arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.jtut-cue[aria-expanded="true"] .jtut-cue-arrow {
+    transform: rotate(180deg);
+}
+
+/* --- Join page tutorial: collapsible single interactive flow + calm CTA --- */
+.join-tutorial {
+    max-width: 980px;
+    margin: 0 auto 4rem auto;
+    padding: 0 1.5rem;
+    text-align: center;
+    animation: jtut-reveal 0.28s ease-out;
+}
+
+.join-tutorial[hidden] {
+    display: none !important;
+}
+
+@keyframes jtut-reveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.jtut-title {
+    font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+    margin-bottom: 0.55rem;
+    color: var(--text);
+}
+
+.jtut-lead {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    max-width: 600px;
+    margin: 0 auto 1.65rem auto;
+}
+
+/* Clear pill CTA linking to the full tutorial with balanced footer rhythm */
+.jtut-more {
+    margin: 1.85rem 0 0 0;
+    text-align: center;
+}
+
+.jtut-more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border, rgba(255, 255, 255, 0.14));
+    background: var(--card-surface, rgba(255, 255, 255, 0.04));
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
+}
+
+.jtut-more a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+}

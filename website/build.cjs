@@ -195,6 +195,9 @@ async function compile() {
         'styles/join-spinner.css',
         'styles/landing-sections.css',
         'styles/join.css',
+        'styles/join-tutorial.css',
+        'styles/addon-mock.css',
+        'styles/tutorial.css',
         'styles/landing-faq.css',
         'styles/alternatives.css',
         'styles/demo.css'
@@ -246,6 +249,12 @@ async function compile() {
     const inviteLinksName = `invite-links.${inviteLinksHash}.min.js`;
     const inviteLinksSRI = sha384(inviteLinksMin);
 
+    const sandboxRaw = fs.readFileSync(path.join(websiteDir, 'tutorial-sandbox.js'), 'utf8');
+    const sandboxMin = await minifyJS(sandboxRaw);
+    const sandboxHash = sha8(sandboxMin);
+    const sandboxName = `tutorial-sandbox.${sandboxHash}.min.js`;
+    const sandboxSRI = sha384(sandboxMin);
+
     const langRaw = fs.readFileSync(path.join(websiteDir, 'lang-init.js'), 'utf8');
     const langMin = await minifyJS(langRaw);
     const langHash = sha8(langMin);
@@ -261,6 +270,7 @@ async function compile() {
     }
     console.log(`  App: ${appName} (${(appMin.length/1024).toFixed(1)} KB, -${appPct}%)`);
     console.log(`  Invite links: ${inviteLinksName} (${(inviteLinksMin.length/1024).toFixed(1)} KB)`);
+    console.log(`  Tutorial sandbox: ${sandboxName} (${(sandboxMin.length/1024).toFixed(1)} KB)`);
     console.log(`  Lang: ${langName} (${(langMin.length/1024).toFixed(1)} KB, -${langPct}%)`);
 
     // ── 2. Clean stale minified output ──
@@ -278,6 +288,7 @@ async function compile() {
     }
     fs.writeFileSync(path.join(wwwDir, appName), appMin);
     fs.writeFileSync(path.join(wwwDir, inviteLinksName), inviteLinksMin);
+    fs.writeFileSync(path.join(wwwDir, sandboxName), sandboxMin);
     fs.writeFileSync(path.join(wwwDir, langName), langMin);
 
     // ── 3. Compile HTML templates ──
@@ -320,6 +331,8 @@ async function compile() {
     const kosmiTemplatePath = path.join(websiteDir, 'alternatives/kosmi.html');
     const twosevenTemplatePath = path.join(websiteDir, 'alternatives/twoseven.html');
     const overviewTemplatePath = path.join(websiteDir, 'alternatives/index.html');
+    const tutorialTemplatePath = path.join(websiteDir, 'tutorial.html');
+    const hasTutorialTemplate = fs.existsSync(tutorialTemplatePath);
     const hasTelepartyTemplate = fs.existsSync(telepartyTemplatePath);
     const hasScreenSharingTemplate = fs.existsSync(screenSharingTemplatePath);
     const hasWatch2getherTemplate = fs.existsSync(watch2getherTemplatePath);
@@ -334,6 +347,7 @@ async function compile() {
     const kosmiTemplate = hasKosmiTemplate ? fs.readFileSync(kosmiTemplatePath, 'utf8') : '';
     const twosevenTemplate = hasTwosevenTemplate ? fs.readFileSync(twosevenTemplatePath, 'utf8') : '';
     const overviewTemplate = hasOverviewTemplate ? fs.readFileSync(overviewTemplatePath, 'utf8') : '';
+    const tutorialTemplate = hasTutorialTemplate ? fs.readFileSync(tutorialTemplatePath, 'utf8') : '';
 
     // Preload English locale for fallback
     const englishLocalePath = path.join(localesDir, 'en.json');
@@ -354,9 +368,58 @@ async function compile() {
             zh: 'zh_CN', uk: 'uk_UA', pt: 'pt_PT'
         };
         compiled = compiled.replace(/\{\{OG_LOCALE\}\}/g, ogLocales[lang] || 'en_US');
+        // Only the active language keeps the "selected" marker in the picker
+        languages.forEach(l => {
+            compiled = compiled.replace(new RegExp(`\\{\\{SELECTED_${l.toUpperCase()}\\}\\}`, 'g'), l === lang ? 'selected' : '');
+        });
 
         // Merge locale with English fallback for keys not present in current locale
         const mergedLocale = { ...englishLocale, ...locale };
+        if (compiled.includes('{{KSM_STRINGS_JSON}}')) {
+            const ksmMap = {
+                'auto-stop': mergedLocale.TUT_S_AUTO_STOP,
+                'copied-short': mergedLocale.TUT_S_COPIED,
+                'waiting': mergedLocale.TUT_EXT_NO_COMMANDS,
+                'waiting-peer': mergedLocale.TUT_S_WAITING_PEER,
+                'in-sync': mergedLocale.TUT_S_IN_SYNC,
+                'status-online': mergedLocale.TUT_S_ONLINE,
+                'status-idle': mergedLocale.TUT_S_OFFLINE,
+                'created-toast': mergedLocale.TUT_S_CREATED,
+                'joined-toast': mergedLocale.TUT_S_JOINED,
+                'mira-joined': mergedLocale.TUT_S_MIRA_JOINED,
+                'tab-linked': mergedLocale.TUT_S_TAB_LINKED,
+                'non-video-toast': mergedLocale.TUT_S_NON_VIDEO,
+                'synced-toast': mergedLocale.TUT_S_SYNCED,
+                'jumped-toast': mergedLocale.TUT_S_JUMPED,
+                'drift-toast': mergedLocale.TUT_S_DRIFT_TOAST,
+                'host-blocked': mergedLocale.TUT_S_HOST_BLOCKED,
+                'setting-saved': mergedLocale.TUT_S_SETTING_SAVED,
+                'coach-1-host': mergedLocale.TUT_S_COACH_1_HOST,
+                'coach-icon': mergedLocale.TUT_S_COACH_ICON,
+                'coach-1-guest': mergedLocale.TUT_S_COACH_1_GUEST,
+                'coach-2-host': mergedLocale.TUT_S_COACH_2_HOST,
+                'coach-2-sync': mergedLocale.TUT_S_COACH_2_SYNC,
+                'coach-3': mergedLocale.TUT_S_COACH_3,
+                'coach-4': mergedLocale.TUT_S_COACH_4,
+                'coach-drift': mergedLocale.TUT_S_COACH_DRIFT,
+                'coach-done': mergedLocale.TUT_S_COACH_DONE,
+                'created-evt': mergedLocale.TUT_S_EVT_CREATED,
+                'joined-evt': mergedLocale.TUT_S_EVT_JOINED,
+                'seek': mergedLocale.TUT_S_EVT_SEEK,
+                'drift-evt': mergedLocale.TUT_S_EVT_DRIFT,
+                'jump': mergedLocale.TUT_S_EVT_JUMP,
+                'synced-pill': mergedLocale.TUT_S_SYNCED_PILL,
+                'paused-mira': mergedLocale.TUT_S_PAUSED_MIRA,
+                'copied-toast': mergedLocale.TUT_M_COPIED,
+                'you': mergedLocale.TUT_M_YOU,
+                'play': mergedLocale.TUT_M_PLAY,
+                'pause': mergedLocale.TUT_M_PAUSE,
+                'sync': mergedLocale.TUT_M_SYNC,
+                'pick-placeholder': mergedLocale.TUT_M_SELECT
+            };
+            const safeJson = JSON.stringify(ksmMap).replace(/</g, '\\u003c');
+            compiled = compiled.replace('{{KSM_STRINGS_JSON}}', () => safeJson);
+        }
         for (const [key, value] of Object.entries(mergedLocale)) {
             compiled = compiled.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), () => value);
         }
@@ -373,6 +436,11 @@ async function compile() {
             const html = compilePage(locale, '', lang);
             fs.writeFileSync(path.join(wwwDir, 'index.html'), html);
             englishHtml[''] = html;
+
+            if (hasTutorialTemplate) {
+                const tutCompiled = compileAlternativePage(tutorialTemplate, locale, lang, '', '');
+                fs.writeFileSync(path.join(wwwDir, 'tutorial.html'), tutCompiled);
+            }
 
             // Compile alternatives for English (assets resolved using '../' prefix)
             if (hasTelepartyTemplate) {
@@ -424,6 +492,11 @@ async function compile() {
             const html = compilePage(locale, '../', lang);
             fs.writeFileSync(path.join(langDir, 'index.html'), html);
             englishHtml[lang] = html;
+
+            if (hasTutorialTemplate) {
+                const tutCompiled = compileAlternativePage(tutorialTemplate, locale, lang, '../', lang + '/');
+                fs.writeFileSync(path.join(langDir, 'tutorial.html'), tutCompiled);
+            }
 
             // Compile alternatives for other languages (assets resolved using '../../' prefix)
             if (hasTelepartyTemplate) {
@@ -492,7 +565,12 @@ async function compile() {
         const dest = path.join(wwwDir, mapping.dest);
         if (fs.existsSync(src)) {
             fs.mkdirSync(path.dirname(dest), { recursive: true });
-            fs.copyFileSync(src, dest);
+            if (mapping.src === 'join.html') {
+                const html = fs.readFileSync(src, 'utf8').replace(/\{\{VERSION\}\}/g, buildVersion);
+                fs.writeFileSync(dest, html);
+            } else {
+                fs.copyFileSync(src, dest);
+            }
             console.log(`  Copied: ${mapping.src} → ${mapping.dest}`);
         }
     }
@@ -680,6 +758,9 @@ async function compile() {
         html = html.replace(/(<script\b[^>]*?\bsrc=")((?:\.\.\/)*\/?)invite-links\.min\.js"/g, (m, before, prefix) => {
             return `${before}${prefix}${inviteLinksName}" integrity="${inviteLinksSRI}" crossorigin="anonymous"`;
         });
+        html = html.replace(/(<script\b[^>]*?\bsrc=")((?:\.\.\/)*\/?)tutorial-sandbox\.min\.js"/g, (m, before, prefix) => {
+            return `${before}${prefix}${sandboxName}" integrity="${sandboxSRI}" crossorigin="anonymous"`;
+        });
         html = html.replace(/(<script\b[^>]*?\bsrc=")((?:\.\.\/)*\/?)lang-init\.min\.js"/g, (m, before, prefix) => {
             return `${before}${prefix}${langName}" integrity="${langSRI}" crossorigin="anonymous"`;
         });
@@ -844,6 +925,7 @@ function generateSitemap(websiteDir, wwwDir) {
 
     addPage('', 'website/template.html');
     addPage('alternatives', 'website/alternatives/index.html');
+    if (fs.existsSync(path.join(websiteDir, 'tutorial.html'))) addPage('tutorial', 'website/tutorial.html');
 
     const subpages = [
       ['alternatives/teleparty', 'website/alternatives/teleparty.html'],

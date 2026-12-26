@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "Nessun altro partecipante con posizione nota. Passa a 'Portali alla mia posizione'.",
   "ERR_NO_VIDEO_TAB": "Impossibile connettersi alla scheda del video.",
   "SITE_ACCESS_REQUIRED": "Il browser sta bloccando KoalaSync su {host}. Fai clic su «Consenti accesso». Se non appare alcuna finestra, consenti KoalaSync su questo sito nelle autorizzazioni dell'estensione o del sito.",
+  "ERR_TARGET_TAB_MISSING": "La scheda video selezionata è stata chiusa. Seleziona di nuovo un video.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "KoalaSync non può accedere a questa pagina. Seleziona una scheda con un video in riproduzione.",
   "BTN_RETRY_ACCESS": "Consenti accesso",
   "ERR_SELECT_VIDEO": "Seleziona prima un video.",
   "TOAST_INVITE_COPIED": "Link di invito copiato.",

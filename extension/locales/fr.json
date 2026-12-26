@@ -160,6 +160,8 @@
   "ERR_NO_PEERS_TIME": "Aucun autre membre avec une position connue. Basculez sur 'Les amener à moi'.",
   "ERR_NO_VIDEO_TAB": "Impossible de se connecter à l'onglet vidéo.",
   "SITE_ACCESS_REQUIRED": "Votre navigateur bloque KoalaSync sur {host}. Cliquez sur « Autoriser l’accès ». Si aucune boîte de dialogue n’apparaît, autorisez KoalaSync sur ce site dans les permissions des extensions ou du site.",
+  "ERR_TARGET_TAB_MISSING": "L’onglet vidéo sélectionné a été fermé. Sélectionne à nouveau une vidéo.",
+  "ERR_TARGET_TAB_UNAVAILABLE": "KoalaSync ne peut pas accéder à cette page. Sélectionne un onglet qui lit une vidéo.",
   "BTN_RETRY_ACCESS": "Autoriser l’accès",
   "ERR_SELECT_VIDEO": "Veuillez d'abord sélectionner une vidéo !",
   "TOAST_INVITE_COPIED": "Lien d'invitation copié !",
