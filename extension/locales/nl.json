@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Binnenkort beschikbaar",
   "BTN_RESTART_TOUR": "Tutorial opnieuw starten",
   "BTN_RESTART_TOUR_TOOLTIP": "Start de introductie-tutorial opnieuw",
+  "BTN_TUTORIAL": "Uitleg",
+  "BTN_TUTORIAL_TOOLTIP": "Open de stap-voor-stap uitleg",
   "HINT_SELECT_VIDEO": "Selecteer hier je video!",
   "OPTION_TITLE_PRIVACY_FULL": "Volledige titel verzenden",
   "OPTION_TITLE_PRIVACY_EPISODE": "Afleverings-ID verzenden",

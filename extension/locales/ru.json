@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "Скоро",
   "BTN_RESTART_TOUR": "Перезапустить обучение",
   "BTN_RESTART_TOUR_TOOLTIP": "Запустить приветственное руководство заново",
+  "BTN_TUTORIAL": "Инструкция",
+  "BTN_TUTORIAL_TOOLTIP": "Открыть пошаговую инструкцию",
   "HINT_SELECT_VIDEO": "Выберите ваше видео здесь!",
   "OPTION_TITLE_PRIVACY_FULL": "Отправлять полное название",
   "OPTION_TITLE_PRIVACY_EPISODE": "Отправлять ID эпизода",

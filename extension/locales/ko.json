@@ -251,6 +251,8 @@
   "AUDIO_COMING_SOON": "출시 예정",
   "BTN_RESTART_TOUR": "튜토리얼 다시 시작",
   "BTN_RESTART_TOUR_TOOLTIP": "온보딩 튜토리얼을 다시 시작합니다",
+  "BTN_TUTORIAL": "튜토리얼",
+  "BTN_TUTORIAL_TOOLTIP": "단계별 튜토리얼 열기",
   "HINT_SELECT_VIDEO": "여기에서 비디오를 선택하세요!",
   "OPTION_TITLE_PRIVACY_FULL": "전체 제목 보내기",
   "OPTION_TITLE_PRIVACY_EPISODE": "에피소드 ID 보내기",

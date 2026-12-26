@@ -121,6 +121,7 @@ const elements = {
     audioSettingsLink: document.getElementById('audioSettingsLink'),
     settingsSupportLink: document.getElementById('settingsSupportLink'),
     settingsReviewLink: document.getElementById('settingsReviewLink'),
+    popupTutorialLink: document.getElementById('popupTutorialLink'),
     devSupportLink: document.getElementById('devSupportLink'),
     devReviewLink: document.getElementById('devReviewLink'),
     syncTabCopyInvite: document.getElementById('syncTabCopyInvite'),
@@ -184,6 +185,13 @@ function configureFooterLinks() {
     [elements.settingsReviewLink, elements.devReviewLink].forEach(link => {
         if (link) link.href = reviewUrl;
     });
+    if (elements.popupTutorialLink) {
+        // The website ships one tutorial page per locale; keep the extension's
+        // active language so the guide opens in the same language as the UI.
+        const lang = document.documentElement.lang || 'en';
+        const prefix = lang && lang !== 'en' ? `/${lang}` : '';
+        elements.popupTutorialLink.href = `${OFFICIAL_LANDING_PAGE_URL}${prefix}/tutorial`;
+    }
 }
 
 function openAudioSettingsPage() {
