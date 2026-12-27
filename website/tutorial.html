@@ -62,6 +62,46 @@
     }
     </script>
 
+    <!-- Structured Data: FAQPage -->
+    <script type="application/ld+json" id="schema-faq">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "{{TUT_FAQ1_Q}}",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{TUT_FAQ1_A}}" }
+        },
+        {
+          "@type": "Question",
+          "name": "{{TUT_FAQ2_Q}}",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{TUT_FAQ2_A}}" }
+        },
+        {
+          "@type": "Question",
+          "name": "{{TUT_FAQ3_Q}}",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{TUT_FAQ3_A}}" }
+        },
+        {
+          "@type": "Question",
+          "name": "{{TUT_FAQ4_Q}}",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{TUT_FAQ4_A}}" }
+        },
+        {
+          "@type": "Question",
+          "name": "{{TUT_FAQ5_Q}}",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{TUT_FAQ5_A}}" }
+        },
+        {
+          "@type": "Question",
+          "name": "{{TUT_FAQ6_Q}}",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{TUT_FAQ6_A}}" }
+        }
+      ]
+    }
+    </script>
+
     <meta name="theme-color" content="#10190e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -461,6 +501,33 @@
             <p>{{TUT_WHY_BODY}}</p>
         </section>
 
+        <section class="tut-chat" id="chat" aria-labelledby="tut-chat-heading" data-reveal>
+            <div class="tut-chat-header">
+                <span class="tut-chat-badge" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                    <h2 id="tut-chat-heading">{{TUT_CHAT_TITLE}}</h2>
+                    <p class="tut-chat-lead">{{TUT_CHAT_BODY}}</p>
+                </div>
+            </div>
+            <div class="tut-chat-grid">
+                <article class="tut-chat-card">
+                    <h3>{{TUT_CHAT_1_TITLE}}</h3>
+                    <p>{{TUT_CHAT_1}}</p>
+                </article>
+                <article class="tut-chat-card">
+                    <h3>{{TUT_CHAT_2_TITLE}}</h3>
+                    <p>{{TUT_CHAT_2}}</p>
+                </article>
+                <article class="tut-chat-card">
+                    <h3>{{TUT_CHAT_3_TITLE}}</h3>
+                    <p>{{TUT_CHAT_3}}</p>
+                </article>
+            </div>
+            <p class="tut-chat-footer"><a href="{{ASSET_PATH}}{{FOOTER_PRIVACY_LINK}}">{{TUT_CHAT_PRIVACY_LINK}} →</a></p>
+        </section>
+
         <section class="tut-faq" data-reveal>
             <h2>{{TUT_TROUBLE_TITLE}}</h2>
             <details>
@@ -479,6 +546,14 @@
                 <summary>{{TUT_FAQ4_Q}}</summary>
                 <p>{{TUT_FAQ4_A}}</p>
                 <p class="tut-faq-link"><a href="{{ASSET_PATH}}site-access-help">{{TUT_FAQ4_LINK}} →</a></p>
+            </details>
+            <details>
+                <summary>{{TUT_FAQ5_Q}}</summary>
+                <p>{{TUT_FAQ5_A}}</p>
+            </details>
+            <details>
+                <summary>{{TUT_FAQ6_Q}}</summary>
+                <p>{{TUT_FAQ6_A}}</p>
             </details>
         </section>
 
