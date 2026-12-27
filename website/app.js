@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Never run on /join or while an invite/dev fragment is active, or we
     // would overwrite #j2:/#join:/#dev before checkInvite() reads it.
     const isJoinRoute = window.location.pathname.includes('join');
-    const trackedSections = isJoinRoute ? [] : [...document.querySelectorAll('section[id], header[id]')];
+    const trackedSections = isJoinRoute ? [] : [...document.querySelectorAll('section[id]:not([data-hash-track="false"]), header[id]:not([data-hash-track="false"])')];
     if (trackedSections.length > 0) {
         let hashUpdateFrame = null;
         let hashNavigationTimer = null;
@@ -1829,7 +1829,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     detectBrowserAndElevateBadge();
     if ('IntersectionObserver' in window) {
-        const animTargets = document.querySelectorAll('.hero-demo, .demo-stage, .step-illustration-3');
+        const animTargets = document.querySelectorAll('#hero-demo, .hero-demo-scene, .demo-stage, .step-illustration-3');
         if (animTargets.length > 0) {
             const animObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {

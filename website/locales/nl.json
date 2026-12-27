@@ -304,7 +304,7 @@
   "TUT_STEP2_TITLE": "Open de video die je wilt kijken",
   "TUT_STEP2_BODY": "Open de streamingpagina in een normaal tabblad en start de video één keer. KoalaSync zoekt alleen het video-element in dat tabblad — er wordt niets geüpload of opgenomen.",
   "TUT_STEP3_TITLE": "Maak een kamer en kopieer de link",
-  "TUT_STEP3_BODY": "Klik op het KoalaSync-pictogram en kies ‚Nieuwe kamer‘. De link lijkt op sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90 — het deel na # bevat de kamer-ID, het wachtwoord en de chatsleutel alleen in je browser. Geen account, geen e-mail.",
+  "TUT_STEP3_BODY": "Klik op het KoalaSync-pictogram en kies ‚Nieuwe kamer‘. De link lijkt op sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90 — het #-fragment wordt niet meegestuurd bij paginaverzoeken; het bevat kamer-ID en wachtwoord om deel te nemen, plus een chatsleutel die in je browser blijft. Geen account, geen e-mail.",
   "TUT_STEP4_TITLE": "Je vrienden openen de link",
   "TUT_STEP4_BODY": "De join-pagina herkent de uitnodiging en de extensie betreedt de kamer automatisch. De kamer-ID op de pagina moet gelijk zijn aan de ID die je hebt gestuurd.",
   "TUT_STEP5_TITLE": "Iedereen kiest het eigen videotabblad",
@@ -424,7 +424,7 @@
   "TUT_CHAT_TITLE": "Optionele versleutelde kamerchat",
   "TUT_CHAT_BODY": "KoalaSync heeft een live chat als overlay direct op het gekozen videotabblad. Hij staat standaard uit zodat niets je afleidt.",
   "TUT_CHAT_1_TITLE": "Zo zet je hem aan",
-  "TUT_CHAT_1": "Open de extensie → Instellingen → Kamerchat inschakelen. Iedereen die wil chatten schakelt hem lokaal zelf in. Kamers via ‚Nieuwe kamer‘ ondersteunen chat automatisch; de chat verschijnt op het videotabblad (links/rechts vastgezet, los of als bubbel).",
+  "TUT_CHAT_1": "Open de extensie → Instellingen → Kamerchat → Kamerchat inschakelen. Iedereen die wil chatten schakelt hem lokaal zelf in. Kamers via ‚Nieuwe kamer‘ ondersteunen chat automatisch; de chat verschijnt op het videotabblad (links/rechts vastgezet, los of als bubbel).",
   "TUT_CHAT_2_TITLE": "End-to-end versleuteld",
   "TUT_CHAT_2": "Berichten worden in je browser versleuteld met AES-256-GCM met een sleutel uit het linkfragment. De relay stuurt alleen onleesbare cijfertekst door en kan je berichten niet lezen. Tijdstip, kamer-ID, afzender-ID en berichtgrootte blijven zichtbaar voor de relay, en iedereen met de uitnodigingslink heeft de sleutel.",
   "TUT_CHAT_3_TITLE": "Alleen live, geen geschiedenis",
@@ -433,5 +433,5 @@
   "TUT_FAQ5_Q": "Is de kamerchat versleuteld — kan de server meelezen?",
   "TUT_FAQ5_A": "Ja, berichten worden in je browser end-to-end versleuteld met AES-256-GCM. De server stuurt alleen onleesbare cijfertekst door, ontvangt nooit het chatgeheim en kan niets meelezen. Basisgegevens zoals tijdstip, kamer-ID en grootte zijn wel zichtbaar voor de relay.",
   "TUT_FAQ6_Q": "Waarom zie ik de chat of oudere berichten niet?",
-  "TUT_FAQ6_A": "Schakel ‚Kamerchat inschakelen‘ in onder Instellingen en neem deel via een link uit ‚Nieuwe kamer‘ (oudere #join:-links en handmatig deelnemen bevatten geen chatsleutel). De chat is alleen live, zonder geschiedenis op de server."
+  "TUT_FAQ6_A": "Open Instellingen → Kamerchat, schakel ‚Kamerchat inschakelen‘ in en neem deel via een link uit ‚Nieuwe kamer‘ (oudere #join:-links en handmatig deelnemen bevatten geen chatsleutel). De chat is alleen live, zonder geschiedenis op de server."
 }

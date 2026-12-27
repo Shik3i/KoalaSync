@@ -1171,6 +1171,12 @@ html.theme-light .hero-demo-scene .demo-video::after {
     animation: scrollFore 3s linear infinite !important;
 }
 
+.step-illustration-3.perf-paused .film-mtn-scroll,
+.step-illustration-3.perf-paused .film-mid-scroll,
+.step-illustration-3.perf-paused .film-fore-scroll {
+    animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .step-illustration-3 .film-mtn-scroll,
     .step-illustration-3 .film-mid-scroll,

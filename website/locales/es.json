@@ -304,7 +304,7 @@
   "TUT_STEP2_TITLE": "Abre el vídeo que quieres ver",
   "TUT_STEP2_BODY": "Abre la página de streaming en una pestaña normal y pulsa reproducir una vez. KoalaSync solo busca el elemento de vídeo en esa pestaña: no se sube ni se graba nada.",
   "TUT_STEP3_TITLE": "Crea una sala y copia el enlace de invitación",
-  "TUT_STEP3_BODY": "Haz clic en el icono de KoalaSync y elige «Nueva sala». El enlace se parece a sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90: la parte tras # guarda el ID de la sala, la contraseña y la clave del chat solo en tu navegador. Sin cuenta ni correo.",
+  "TUT_STEP3_BODY": "Haz clic en el icono de KoalaSync y elige «Nueva sala». El enlace se parece a sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90: el fragmento # no se envía al cargar la página; incluye el ID de sala y la contraseña para unirse, además de una clave de chat que se queda solo en tu navegador. Sin cuenta ni correo.",
   "TUT_STEP4_TITLE": "Tus amigos abren el enlace",
   "TUT_STEP4_BODY": "La página detecta la invitación y la extensión entra en la sala automáticamente. El ID que muestra la página debe coincidir con el que enviaste.",
   "TUT_STEP5_TITLE": "Cada uno elige su propia pestaña de vídeo",
@@ -424,7 +424,7 @@
   "TUT_CHAT_TITLE": "Chat de sala cifrado opcional",
   "TUT_CHAT_BODY": "KoalaSync incluye un chat solo en vivo superpuesto en la pestaña del vídeo seleccionada. Está desactivado por defecto para no distraerte.",
   "TUT_CHAT_1_TITLE": "Cómo activarlo",
-  "TUT_CHAT_1": "Abre el popup de la extensión → Configuración → Activar chat de la sala. Cada persona que quiera chatear lo activa localmente. Las salas creadas con «Nueva sala» lo admiten automáticamente; el chat aparece sobre el vídeo (acoplado, separado o como burbuja).",
+  "TUT_CHAT_1": "Abre el popup de la extensión → Configuración → Chat de la sala → Activar chat de la sala. Cada persona que quiera chatear lo activa localmente. Las salas creadas con «Nueva sala» lo admiten automáticamente; el chat aparece sobre el vídeo (acoplado, separado o como burbuja).",
   "TUT_CHAT_2_TITLE": "Cifrado de extremo a extremo",
   "TUT_CHAT_2": "Los mensajes se cifran en tu navegador con AES-256-GCM usando una clave derivada del fragmento del enlace. El relay solo reenvía texto cifrado ilegible y no puede leer tus mensajes. La hora, el ID de sala, el remitente y el tamaño siguen siendo visibles para el relay, y quien tenga el enlace posee la clave.",
   "TUT_CHAT_3_TITLE": "Solo en vivo, sin historial",
@@ -433,5 +433,5 @@
   "TUT_FAQ5_Q": "¿El chat de sala está cifrado? ¿Puede leerlo el servidor?",
   "TUT_FAQ5_A": "Sí, está cifrado de extremo a extremo en tu navegador con AES-256-GCM. El servidor solo reenvía texto cifrado ilegible, nunca recibe el secreto y no puede leer tus mensajes. Los metadatos básicos (hora, ID de sala y tamaño) sí son visibles para el relay.",
   "TUT_FAQ6_Q": "¿Por qué no veo el chat o los mensajes anteriores?",
-  "TUT_FAQ6_A": "Activa «Activar chat de la sala» en Configuración y entra con un enlace creado mediante «Nueva sala» (los enlaces antiguos #join: o el acceso manual no incluyen clave). El chat es solo en vivo, sin historial en el servidor."
+  "TUT_FAQ6_A": "Abre Configuración → Chat de la sala, activa «Activar chat de la sala» y entra con un enlace creado mediante «Nueva sala» (los enlaces antiguos #join: o el acceso manual no incluyen clave). El chat es solo en vivo, sin historial en el servidor."
 }

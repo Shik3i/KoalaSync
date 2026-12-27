@@ -304,7 +304,7 @@
   "TUT_STEP2_TITLE": "Ouvrir la vidéo que tu veux regarder",
   "TUT_STEP2_BODY": "Ouvre la page de streaming dans un onglet normal et lance la vidéo une fois. KoalaSync cherche seulement l'élément vidéo dans cet onglet — rien n'est envoyé ni enregistré.",
   "TUT_STEP3_TITLE": "Créer un salon et copier le lien d'invitation",
-  "TUT_STEP3_BODY": "Clique sur l’icône KoalaSync et choisis « Nouveau salon ». Le lien ressemble à sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90 : la partie après # contient l’ID du salon, le mot de passe et la clé du chat uniquement dans le navigateur — sans compte ni e-mail.",
+  "TUT_STEP3_BODY": "Clique sur l’icône KoalaSync et choisis « Nouveau salon ». Le lien ressemble à sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90 : le fragment # n’est pas envoyé avec la requête de la page ; il contient l’ID du salon et le mot de passe pour rejoindre, ainsi qu’une clé de chat qui reste dans ton navigateur — sans compte ni e-mail.",
   "TUT_STEP4_TITLE": "Tes amis ouvrent le lien",
   "TUT_STEP4_BODY": "La page détecte l'invitation et l'extension entre automatiquement dans le salon. L'identifiant affiché sur la page doit correspondre à celui que tu as envoyé.",
   "TUT_STEP5_TITLE": "Chacun choisit son propre onglet vidéo",
@@ -424,7 +424,7 @@
   "TUT_CHAT_TITLE": "Chat de salon chiffré en option",
   "TUT_CHAT_BODY": "KoalaSync intègre un chat en direct sous forme de panneau superposé sur l’onglet vidéo sélectionné. Il est désactivé par défaut pour ne pas te distraire.",
   "TUT_CHAT_1_TITLE": "Comment l’activer",
-  "TUT_CHAT_1": "Ouvre le popup de l’extension → Options → Activer le chat du salon. Chaque personne qui veut discuter l’active de son côté. Les salons créés via « Nouveau salon » le prennent en charge automatiquement ; le chat s’affiche sur l’onglet vidéo (ancré à gauche/droite, détaché ou en bulle).",
+  "TUT_CHAT_1": "Ouvre le popup de l’extension → Options → Chat du salon → Activer le chat du salon. Chaque personne qui veut discuter l’active de son côté. Les salons créés via « Nouveau salon » le prennent en charge automatiquement ; le chat s’affiche sur l’onglet vidéo (ancré à gauche/droite, détaché ou en bulle).",
   "TUT_CHAT_2_TITLE": "Chiffrement de bout en bout",
   "TUT_CHAT_2": "Les messages sont chiffrés dans ton navigateur avec AES-256-GCM grâce à une clé issue du fragment du lien. Le relais ne transmet que du texte chiffré illisible et ne peut pas lire tes messages. L’horodatage, l’ID du salon, l’ID de l’expéditeur et la taille restent visibles par le relais, et toute personne ayant le lien possède la clé.",
   "TUT_CHAT_3_TITLE": "En direct, sans historique",
@@ -433,5 +433,5 @@
   "TUT_FAQ5_Q": "Le chat du salon est-il chiffré ? Le serveur peut-il le lire ?",
   "TUT_FAQ5_A": "Oui, il est chiffré de bout en bout dans ton navigateur en AES-256-GCM. Le serveur ne transmet que du texte chiffré illisible, ne reçoit jamais le secret et ne peut pas lire tes messages. Seules les métadonnées techniques (heure, ID du salon, taille) lui sont visibles.",
   "TUT_FAQ6_Q": "Pourquoi je ne vois pas le chat ni les anciens messages ?",
-  "TUT_FAQ6_A": "Active « Activer le chat du salon » dans Options et rejoins avec un lien d’invitation créé via « Nouveau salon » (les anciens liens #join: et l’accès manuel n’incluent pas la clé). Le chat est uniquement en direct, sans historique sur le serveur."
+  "TUT_FAQ6_A": "Ouvre Options → Chat du salon, active « Activer le chat du salon » et rejoins avec un lien d’invitation créé via « Nouveau salon » (les anciens liens #join: et l’accès manuel n’incluent pas la clé). Le chat est uniquement en direct, sans historique sur le serveur."
 }

@@ -304,7 +304,7 @@
   "TUT_STEP2_TITLE": "İzlemek istediğin videoyu aç",
   "TUT_STEP2_BODY": "Yayın sayfasını normal bir sekmede aç ve videoyu bir kez başlat. KoalaSync yalnızca o sekmedeki video öğesini arar — hiçbir şey yüklenmez veya kaydedilmez.",
   "TUT_STEP3_TITLE": "Oda oluştur ve davet bağlantısını kopyala",
-  "TUT_STEP3_BODY": "KoalaSync simgesine tıkla ve “Yeni oda” seç. Bağlantı sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90 gibi görünür; # sonrasındaki kısım oda kimliğini, parolayı ve sohbet anahtarını yalnızca tarayıcıda tutar. Hesap yok, e-posta yok.",
+  "TUT_STEP3_BODY": "KoalaSync simgesine tıkla ve “Yeni oda” seç. Bağlantı sync.koalastuff.net/join#j2:r=SILENT-EAGLE-90 gibi görünür; # parçası sayfa isteğinde gönderilmez; katılmak için oda kimliği ve parolayı, ayrıca yalnızca tarayıcında kalan bir sohbet anahtarını taşır. Hesap yok, e-posta yok.",
   "TUT_STEP4_TITLE": "Arkadaşların bağlantıyı açar",
   "TUT_STEP4_BODY": "Katılma sayfası daveti algılar ve eklenti odaya otomatik girer. Sayfadaki oda kimliği gönderdiğin kimlikle aynı olmalı.",
   "TUT_STEP5_TITLE": "Herkes kendi video sekmesini seçer",
@@ -424,7 +424,7 @@
   "TUT_CHAT_TITLE": "İsteğe bağlı şifreli oda sohbeti",
   "TUT_CHAT_BODY": "KoalaSync, seçilen video sekmesinin üzerinde yalnızca canlı çalışan bir sohbet katmanı içerir. Dikkat dağıtmaması için varsayılan olarak kapalıdır.",
   "TUT_CHAT_1_TITLE": "Nasıl açılır",
-  "TUT_CHAT_1": "Uzantıyı aç → Ayarlar → Oda sohbetini etkinleştir. Yazışmak isteyen herkes bunu kendi tarafında açar. “Yeni oda” ile oluşturulan odalar sohbeti otomatik destekler; sohbet video sekmesinde görünür (sola/sağa sabitlenir, ayrılır veya baloncuk olur).",
+  "TUT_CHAT_1": "Uzantıyı aç → Ayarlar → Oda Sohbeti → Oda sohbetini etkinleştir. Yazışmak isteyen herkes bunu kendi tarafında açar. “Yeni oda” ile oluşturulan odalar sohbeti otomatik destekler; sohbet video sekmesinde görünür (sola/sağa sabitlenir, ayrılır veya baloncuk olur).",
   "TUT_CHAT_2_TITLE": "Uçtan uca şifreli",
   "TUT_CHAT_2": "Mesajlar tarayıcında bağlantı parçasından türetilen anahtarla AES-256-GCM kullanılarak şifrelenir. Relay yalnızca okunamayan şifreli metin iletir ve mesajlarını okuyamaz. Zaman, oda kimliği, gönderen ve boyut relay tarafından görülebilir; davet bağlantısına sahip herkes anahtara sahiptir.",
   "TUT_CHAT_3_TITLE": "Yalnızca canlı, geçmiş yok",
@@ -433,5 +433,5 @@
   "TUT_FAQ5_Q": "Oda sohbeti şifreli mi, sunucu okuyabilir mi?",
   "TUT_FAQ5_A": "Evet, mesajlar tarayıcında AES-256-GCM ile uçtan uca şifrelenir. Sunucu yalnızca okunamayan şifreli metin iletir, gizli anahtarı asla almaz ve içeriği okuyamaz. Zaman, oda kimliği ve mesaj boyutu gibi temel üstveriler relay tarafından görülür.",
   "TUT_FAQ6_Q": "Sohbeti veya eski mesajları neden göremiyorum?",
-  "TUT_FAQ6_A": "Ayarlar bölümünden “Oda sohbetini etkinleştir” seçeneğini aç ve “Yeni oda” ile oluşturulan bir davet bağlantısıyla katıl (eski #join: bağlantıları ve manuel katılımlar anahtar taşımaz). Sohbet yalnızca canlıdır; sunucuda geçmiş tutulmaz."
+  "TUT_FAQ6_A": "Ayarlar → Oda Sohbeti bölümünden “Oda sohbetini etkinleştir” seçeneğini aç ve “Yeni oda” ile oluşturulan bir davet bağlantısıyla katıl (eski #join: bağlantıları ve manuel katılımlar anahtar taşımaz). Sohbet yalnızca canlıdır; sunucuda geçmiş tutulmaz."
 }
