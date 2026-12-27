@@ -24,6 +24,7 @@
     <link rel="alternate" hreflang="uk" href="https://sync.koalastuff.net/uk/tutorial">
     <link rel="alternate" hreflang="pt" href="https://sync.koalastuff.net/pt/tutorial">
     <link rel="alternate" hreflang="x-default" href="https://sync.koalastuff.net/tutorial">
+    <link rel="alternate" type="text/markdown" href="https://sync.koalastuff.net/llms.txt" title="KoalaSync information for AI assistants">
 
     <meta name="description" content="{{TUT_META_DESC}}">
     <meta name="robots" content="index, follow">
@@ -34,6 +35,7 @@
     <meta property="og:title" content="{{TUT_META_TITLE}}">
     <meta property="og:description" content="{{TUT_META_DESC}}">
     <meta property="og:image" content="https://sync.koalastuff.net/assets/og-image.png">
+    <meta property="og:image:alt" content="KoalaSync browser extension">
     <meta property="og:locale" content="{{OG_LOCALE}}">
 
     <!-- Twitter / X -->
@@ -41,6 +43,7 @@
     <meta name="twitter:title" content="{{TUT_META_TITLE}}">
     <meta name="twitter:description" content="{{TUT_META_DESC}}">
     <meta name="twitter:image" content="https://sync.koalastuff.net/assets/og-image.png">
+    <meta name="twitter:image:alt" content="KoalaSync browser extension">
 
     <!-- Structured Data: HowTo -->
     <script type="application/ld+json">
@@ -271,6 +274,7 @@
                 <button type="button" class="ksm-tour-btn" data-ksm-action="reset" title="{{TUT_S_RESET}}">↺ {{TUT_S_RESET}}</button>
             </div>
         </div>
+        <p class="ksm-step-hint">{{TUT_S_STEP_HINT}}</p>
 
         <div class="ksm-frame">
             <div class="ksm-chrome">
@@ -456,6 +460,18 @@
                     <span>{{TUT_M_FOOTER_GITHUB}}</span>
                     <span>{{TUT_M_SUPPORT}}</span>
                     <span class="ksm-rate">{{TUT_M_REVIEW}}</span>
+                </div>
+            </div>
+            <div class="ksm-cursor" data-ksm-cursor aria-hidden="true">
+                <span class="ksm-cursor-ring"></span>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="ksm-done-cta" data-ksm-done-cta role="status" aria-live="polite" hidden>
+                <h3>{{TUT_S_TRY_TITLE}}</h3>
+                <p>{{TUT_S_TRY_BODY}}</p>
+                <div class="ksm-done-cta-actions">
+                    <button type="button" class="ksm-cta-primary" data-ksm-action="try-now">{{TUT_S_TRY_BTN}}</button>
+                    <button type="button" class="ksm-cta-secondary" data-ksm-action="replay">↺ {{TUT_S_REPLAY}}</button>
                 </div>
             </div>
         </div>

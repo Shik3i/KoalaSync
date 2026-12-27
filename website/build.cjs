@@ -378,6 +378,11 @@ async function compile() {
         if (compiled.includes('{{KSM_STRINGS_JSON}}')) {
             const ksmMap = {
                 'auto-stop': mergedLocale.TUT_S_AUTO_STOP,
+                'replay': mergedLocale.TUT_S_REPLAY,
+                'try-title': mergedLocale.TUT_S_TRY_TITLE,
+                'try-body': mergedLocale.TUT_S_TRY_BODY,
+                'try-btn': mergedLocale.TUT_S_TRY_BTN,
+                'step-hint': mergedLocale.TUT_S_STEP_HINT,
                 'copied-short': mergedLocale.TUT_S_COPIED,
                 'waiting': mergedLocale.TUT_EXT_NO_COMMANDS,
                 'waiting-peer': mergedLocale.TUT_S_WAITING_PEER,

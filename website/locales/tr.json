@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "Katılma sayfası eklentinin bulunmadığını söylüyor",
   "TUT_FAQ1_A": "KoalaSync'in kullandığın tarayıcı profilinde kurulu ve etkin olduğunu kontrol et, sonra sayfayı yenile. Gizli pencerelerde eklentiye genellikle açıkça izin verilmesi gerekir.",
   "TUT_FAQ2_Q": "Pencerede hiç video sekmesi görünmüyor",
-  "TUT_FAQ2_A": "Video normal bir sekmede çalışmalı. Oynatıcı etkin olsun diye videoyu bir kez başlat, sonra pencereyi yeniden aç.",
+  "TUT_FAQ2_A": "Videonun normal bir sekmede oynatılması gerekir. Oynatıcıyı etkinleştirmek için bir kez oynat ve açılır pencereyi tekrar aç. Sekme yine de görünmüyorsa Ayarlar → Oynatma ve Eşitleme bölümünü açıp “Gereksiz Sekmeleri Gizle” seçeneğini kapat veya “Listeyi düzenle” üzerinden sitenin gizli listede olup olmadığını kontrol et.",
   "TUT_FAQ3_Q": "Oynatma birbirinden ayrılıyor",
   "TUT_FAQ3_A": "Farklı reklam araları veya kalite seviyeleri küçük kaymalar yaratır. Kısa bir duraklatma ve devam herkesi yeniden senkronlar. Aynı bölümde kal ve diğer taraf hâlâ yüklenirken sarma yapma.",
   "TUT_FAQ4_Q": "Katıl'a tıklayınca hiçbir şey olmuyor",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "Oda sohbeti şifreli mi, sunucu okuyabilir mi?",
   "TUT_FAQ5_A": "Evet, mesajlar tarayıcında AES-256-GCM ile uçtan uca şifrelenir. Sunucu yalnızca okunamayan şifreli metin iletir, gizli anahtarı asla almaz ve içeriği okuyamaz. Zaman, oda kimliği ve mesaj boyutu gibi temel üstveriler relay tarafından görülür.",
   "TUT_FAQ6_Q": "Sohbeti veya eski mesajları neden göremiyorum?",
-  "TUT_FAQ6_A": "Ayarlar → Oda Sohbeti bölümünden “Oda sohbetini etkinleştir” seçeneğini aç ve “Yeni oda” ile oluşturulan bir davet bağlantısıyla katıl (eski #join: bağlantıları ve manuel katılımlar anahtar taşımaz). Sohbet yalnızca canlıdır; sunucuda geçmiş tutulmaz."
+  "TUT_FAQ6_A": "Ayarlar → Oda Sohbeti bölümünden “Oda sohbetini etkinleştir” seçeneğini aç ve “Yeni oda” ile oluşturulan bir davet bağlantısıyla katıl (eski #join: bağlantıları ve manuel katılımlar anahtar taşımaz). Sohbet yalnızca canlıdır; sunucuda geçmiş tutulmaz.",
+  "TUT_S_REPLAY": "Turu tekrar oynat",
+  "TUT_S_TRY_TITLE": "Sıra sende — kendin dene!",
+  "TUT_S_TRY_BODY": "Bu tarayıcıda özgürce tıkla, Host/Misafir arasında geçiş yap veya yukarıdaki 1–4 adımlarına tıkla.",
+  "TUT_S_TRY_BTN": "Şimdi dene",
+  "TUT_S_STEP_HINT": "Etkileşimli adımlar — atlamak için yukarıda 1–4’e tıkla"
 }

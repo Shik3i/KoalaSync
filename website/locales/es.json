@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "La página de unión dice que no se detecta la extensión",
   "TUT_FAQ1_A": "Comprueba que KoalaSync está instalada y activada en el perfil del navegador que usas y recarga la página. En ventanas privadas suele haber que permitir la extensión explícitamente.",
   "TUT_FAQ2_Q": "La ventana no muestra ninguna pestaña de vídeo",
-  "TUT_FAQ2_A": "El vídeo tiene que reproducirse en una pestaña normal. Pulsa reproducir una vez para activar el reproductor y vuelve a abrir la ventana.",
+  "TUT_FAQ2_A": "El vídeo debe reproducirse en una pestaña normal. Pulsa reproducir una vez para activar el reproductor y vuelve a abrir el popup. Si la pestaña sigue sin aparecer, abre Configuración → Reproducción y sincronización y desactiva «Ocultar pestañas sin vídeo» o pulsa «Editar lista» para comprobar si el dominio está oculto.",
   "TUT_FAQ3_Q": "La reproducción se desincroniza",
   "TUT_FAQ3_A": "Distintos cortes publicitarios o calidades provocan pequeños desfases. Una pausa corta y continuar vuelve a sincronizar a todos. Mantén el mismo episodio y no avances mientras el otro lado sigue cargando.",
   "TUT_FAQ4_Q": "No pasa nada al pulsar Unirse",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "¿El chat de sala está cifrado? ¿Puede leerlo el servidor?",
   "TUT_FAQ5_A": "Sí, está cifrado de extremo a extremo en tu navegador con AES-256-GCM. El servidor solo reenvía texto cifrado ilegible, nunca recibe el secreto y no puede leer tus mensajes. Los metadatos básicos (hora, ID de sala y tamaño) sí son visibles para el relay.",
   "TUT_FAQ6_Q": "¿Por qué no veo el chat o los mensajes anteriores?",
-  "TUT_FAQ6_A": "Abre Configuración → Chat de la sala, activa «Activar chat de la sala» y entra con un enlace creado mediante «Nueva sala» (los enlaces antiguos #join: o el acceso manual no incluyen clave). El chat es solo en vivo, sin historial en el servidor."
+  "TUT_FAQ6_A": "Abre Configuración → Chat de la sala, activa «Activar chat de la sala» y entra con un enlace creado mediante «Nueva sala» (los enlaces antiguos #join: o el acceso manual no incluyen clave). El chat es solo en vivo, sin historial en el servidor.",
+  "TUT_S_REPLAY": "Repetir recorrido",
+  "TUT_S_TRY_TITLE": "¡Tu turno — pruébalo tú!",
+  "TUT_S_TRY_BODY": "Haz clic libremente en este navegador, cambia entre Anfitrión/Invitado o pulsa los pasos 1–4 arriba.",
+  "TUT_S_TRY_BTN": "Probar ahora",
+  "TUT_S_STEP_HINT": "Pasos interactivos: pulsa 1–4 arriba para saltar cuando quieras"
 }

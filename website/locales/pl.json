@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "Strona dołączania informuje, że nie wykryto rozszerzenia",
   "TUT_FAQ1_A": "Sprawdź, czy KoalaSync jest zainstalowany i włączony w profilu przeglądarki, którego używasz, i odśwież stronę. W oknach prywatnych rozszerzenie trzeba zwykle włączyć osobno.",
   "TUT_FAQ2_Q": "W okienku nie ma żadnej karty wideo",
-  "TUT_FAQ2_A": "Wideo musi działać w zwykłej karcie. Uruchom je raz, aby odtwarzacz był aktywny, i otwórz okienko ponownie.",
+  "TUT_FAQ2_A": "Wideo musi działać w zwykłej karcie. Uruchom je raz, aby odtwarzacz był aktywny, i otwórz popup ponownie. Jeśli karty nadal nie widać, przejdź do Ustawienia → Odtwarzanie i Sync i wyłącz „Ukryj zbędne karty” lub kliknij „Edytuj listę”, aby sprawdzić, czy domena nie jest ukryta.",
   "TUT_FAQ3_Q": "Odtwarzanie się rozjeżdża",
   "TUT_FAQ3_A": "Różne bloki reklamowe lub jakości powodują małe przesunięcia. Krótka pauza i wznowienie synchronizuje wszystkich. Trzymaj się tego samego odcinka i nie przewijaj, gdy druga osoba jeszcze wczytuje.",
   "TUT_FAQ4_Q": "Kliknięcie Dołącz nic nie robi",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "Czy czat pokoju jest szyfrowany i czy serwer może go czytać?",
   "TUT_FAQ5_A": "Tak, jest szyfrowany end-to-end w przeglądarce algorytmem AES-256-GCM. Serwer przekazuje wyłącznie nieczytelny szyfrogram, nigdy nie otrzymuje sekretu i nie może odczytać wiadomości. Podstawowe metadane (czas, ID pokoju, rozmiar) są widoczne dla serwera.",
   "TUT_FAQ6_Q": "Dlaczego nie widzę czatu lub starszych wiadomości?",
-  "TUT_FAQ6_A": "Otwórz Ustawienia → Czat pokoju, włącz „Włącz czat pokoju” i dołącz przez link utworzony opcją „Nowy pokój” (starsze linki #join: i ręczne dołączanie nie zawierają klucza). Czat działa tylko na żywo, bez historii na serwerze."
+  "TUT_FAQ6_A": "Otwórz Ustawienia → Czat pokoju, włącz „Włącz czat pokoju” i dołącz przez link utworzony opcją „Nowy pokój” (starsze linki #join: i ręczne dołączanie nie zawierają klucza). Czat działa tylko na żywo, bez historii na serwerze.",
+  "TUT_S_REPLAY": "Odtwórz ponownie",
+  "TUT_S_TRY_TITLE": "Twoja kolej — wypróbuj!",
+  "TUT_S_TRY_BODY": "Klikaj swobodnie w tej przeglądarce, przełączaj Host/Gość albo kliknij kroki 1–4 powyżej.",
+  "TUT_S_TRY_BTN": "Wypróbuj teraz",
+  "TUT_S_STEP_HINT": "Interaktywne kroki — kliknij 1–4 powyżej, aby przejść"
 }

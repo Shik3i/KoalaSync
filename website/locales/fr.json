@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "La page de connexion indique que l'extension n'est pas détectée",
   "TUT_FAQ1_A": "Vérifie que KoalaSync est installée et activée dans le profil de navigateur utilisé, puis recharge la page. En navigation privée, l'extension doit souvent être autorisée explicitement.",
   "TUT_FAQ2_Q": "La fenêtre n'affiche aucun onglet vidéo",
-  "TUT_FAQ2_A": "La vidéo doit tourner dans un onglet normal. Lance-la une fois pour activer le lecteur, puis rouvre la fenêtre de l'extension.",
+  "TUT_FAQ2_A": "La vidéo doit tourner dans un onglet normal. Lance la lecture une fois pour activer le lecteur, puis rouvre le popup. Si l’onglet n’apparaît toujours pas, ouvre Options → Lecture & Sync et désactive « Liste d’onglets épurée » ou clique sur « Modifier la liste » pour vérifier si le site est masqué.",
   "TUT_FAQ3_Q": "La lecture se désynchronise",
   "TUT_FAQ3_A": "Des coupures publicitaires ou des qualités différentes créent de petits décalages. Une courte pause puis reprise resynchronise tout le monde. Garde le même épisode et n'avance pas pendant que l'autre côté charge encore.",
   "TUT_FAQ4_Q": "Rien ne se passe quand je clique sur Rejoindre",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "Le chat du salon est-il chiffré ? Le serveur peut-il le lire ?",
   "TUT_FAQ5_A": "Oui, il est chiffré de bout en bout dans ton navigateur en AES-256-GCM. Le serveur ne transmet que du texte chiffré illisible, ne reçoit jamais le secret et ne peut pas lire tes messages. Seules les métadonnées techniques (heure, ID du salon, taille) lui sont visibles.",
   "TUT_FAQ6_Q": "Pourquoi je ne vois pas le chat ni les anciens messages ?",
-  "TUT_FAQ6_A": "Ouvre Options → Chat du salon, active « Activer le chat du salon » et rejoins avec un lien d’invitation créé via « Nouveau salon » (les anciens liens #join: et l’accès manuel n’incluent pas la clé). Le chat est uniquement en direct, sans historique sur le serveur."
+  "TUT_FAQ6_A": "Ouvre Options → Chat du salon, active « Activer le chat du salon » et rejoins avec un lien d’invitation créé via « Nouveau salon » (les anciens liens #join: et l’accès manuel n’incluent pas la clé). Le chat est uniquement en direct, sans historique sur le serveur.",
+  "TUT_S_REPLAY": "Rejouer le guide",
+  "TUT_S_TRY_TITLE": "À toi de jouer !",
+  "TUT_S_TRY_BODY": "Clique librement dans ce navigateur, change entre Hôte/Invité ou clique sur les étapes 1–4 ci-dessus.",
+  "TUT_S_TRY_BTN": "Essayer maintenant",
+  "TUT_S_STEP_HINT": "Étapes interactives — clique sur 1–4 ci-dessus pour y accéder"
 }

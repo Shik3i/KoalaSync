@@ -1415,17 +1415,198 @@ html.theme-light .ksm-rate {
     flex: 0 0 auto;
 }
 
+/* --- Interactive Step Hint --- */
+.ksm-step-hint {
+    margin: -0.35rem 0 0.7rem 0;
+    text-align: center;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--ksm-ink-muted);
+    letter-spacing: 0.01em;
+}
+
+.ksm-step-pill {
+    cursor: pointer;
+    position: relative;
+}
+
+.ksm-step-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px oklch(0 0 0 / 0.14);
+}
+
+/* --- Mockup Auto-Tour Cursor --- */
+.ksm-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    will-change: transform, opacity;
+}
+
+.ksm-cursor.is-visible {
+    opacity: 1;
+}
+
+.ksm-cursor svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    transform-origin: 3px 2px;
+    transition: transform 0.14s ease;
+    filter: drop-shadow(0 3px 8px oklch(0 0 0 / 0.45));
+}
+
+.ksm-cursor.is-clicking svg {
+    transform: scale(0.82);
+}
+
+.ksm-cursor-ring {
+    position: absolute;
+    left: -10px;
+    top: -10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--ksm-accent);
+    background: color-mix(in oklch, var(--ksm-accent) 22%, transparent);
+    opacity: 0;
+    transform: scale(0.35);
+    pointer-events: none;
+}
+
+.ksm-cursor.is-clicking .ksm-cursor-ring {
+    animation: ksmCursorRipple 0.46s ease-out forwards;
+}
+
+@keyframes ksmCursorRipple {
+    0% { opacity: 0.95; transform: scale(0.35); }
+    100% { opacity: 0; transform: scale(1.9); }
+}
+
+/* --- Post-Tour "Try it yourself" CTA --- */
+.ksm-done-cta {
+    position: absolute;
+    left: 50%;
+    bottom: 1.15rem;
+    transform: translate(-50%, 10px);
+    width: min(92%, 440px);
+    z-index: 35;
+    padding: 1rem 1.2rem;
+    border-radius: 16px;
+    border: 1px solid var(--ksm-badge-border);
+    background: color-mix(in oklch, var(--ksm-card) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 18px 40px oklch(0 0 0 / 0.42);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ksm-done-cta[hidden] {
+    display: none !important;
+}
+
+.ksm-done-cta.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Keep the desktop CTA cleanly inside the free video space when the popup is open
+   so neither the popup nor the player seek bar is covered. */
+@media (min-width: 721px) {
+    .ksm[data-popup="1"] .ksm-done-cta {
+        left: 1.5rem;
+        bottom: 4.6rem;
+        width: min(calc(100% - 390px), 440px);
+        transform: translate(0, 10px);
+        text-align: left;
+    }
+
+    .ksm[data-popup="1"] .ksm-done-cta.is-visible {
+        transform: translate(0, 0);
+    }
+
+    .ksm[data-popup="1"] .ksm-done-cta-actions {
+        justify-content: flex-start;
+    }
+}
+
+.ksm-done-cta h3 {
+    margin: 0 0 0.3rem 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--ksm-ink);
+}
+
+.ksm-done-cta p {
+    margin: 0 0 0.85rem 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ksm-ink-soft);
+}
+
+.ksm-done-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.ksm-done-cta .ksm-cta-primary,
+.ksm-done-cta .ksm-cta-secondary {
+    font: inherit;
+    font-size: 0.79rem;
+    font-weight: 700;
+    padding: 0.46rem 0.95rem;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.ksm-done-cta .ksm-cta-primary {
+    background: var(--ksm-accent);
+    color: var(--ksm-accent-ink);
+}
+
+.ksm-done-cta .ksm-cta-secondary {
+    background: var(--ksm-field);
+    color: var(--ksm-ink);
+    border-color: var(--ksm-card-border);
+}
+
+.ksm-done-cta .ksm-cta-primary:hover,
+.ksm-done-cta .ksm-cta-secondary:hover {
+    transform: translateY(-1px);
+    border-color: var(--ksm-accent);
+}
+
+html.theme-light .ksm-done-cta {
+    box-shadow: 0 16px 34px oklch(0.20 0.025 140 / 0.18);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ksm-player.is-playing .ksm-player-ambient,
     .is-spotlight,
     .ksm.is-pulsing .ksm-player-ripple,
     .ksm.is-pulsing-reverse .ksm-player-ripple,
-    .ksm-popup {
+    .ksm-popup,
+    .ksm-cursor.is-clicking .ksm-cursor-ring {
         animation: none !important;
     }
 
     .ksm-peer-mira,
-    .ksm-toast {
+    .ksm-toast,
+    .ksm-cursor,
+    .ksm-done-cta {
         transition: none !important;
     }
 }
@@ -1449,6 +1630,21 @@ html.theme-light .ksm-rate {
 
     .ksm-popup-caret {
         display: none !important;
+    }
+
+    .ksm-done-cta {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        transform: none;
+        width: 100%;
+        border-radius: 0 0 14px 14px;
+        border-width: 1px 0 0 0;
+        box-shadow: none;
+    }
+
+    .ksm-done-cta.is-visible {
+        transform: none;
     }
 
     .ksm-step-pill span {

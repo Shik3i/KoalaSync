@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "Die Join-Seite meldet, dass die Erweiterung nicht erkannt wird",
   "TUT_FAQ1_A": "Prüfe, ob KoalaSync im verwendeten Browser-Profil installiert und aktiviert ist, und lade die Seite neu. In privaten Fenstern muss die Erweiterung meist ausdrücklich erlaubt werden.",
   "TUT_FAQ2_Q": "Im Popup erscheint kein Video-Tab",
-  "TUT_FAQ2_A": "Das Video muss in einem normalen Tab laufen. Starte es einmal, damit der Player aktiv ist, und öffne das Popup danach erneut.",
+  "TUT_FAQ2_A": "Das Video muss in einem normalen Tab laufen. Starte es einmal, damit der Player aktiv ist, und öffne das Popup danach erneut. Taucht der Tab trotzdem nicht auf, öffne Optionen → Wiedergabe & Sync und schalte „Aufgeräumte Tab-Liste“ testweise aus oder prüfe über „Liste bearbeiten“, ob die Domain ausgeblendet wird.",
   "TUT_FAQ3_Q": "Die Wiedergabe läuft auseinander",
   "TUT_FAQ3_A": "Unterschiedliche Werbeunterbrechungen oder Qualitätsstufen verursachen kleine Versätze. Kurz pausieren und fortsetzen synchronisiert alle neu. Bleib bei derselben Folge und spule nicht, während die andere Seite noch lädt.",
   "TUT_FAQ4_Q": "Beim Klick auf Beitreten passiert nichts",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "Ist der Raum-Chat verschlüsselt – kann der Server mitlesen?",
   "TUT_FAQ5_A": "Ja, er wird direkt im Browser mit AES-256-GCM Ende-zu-Ende-verschlüsselt. Der Server leitet nur unlesbaren Ciphertext weiter, erhält das Chat-Secret nie und kann keine Inhalte mitlesen. Technische Metadaten wie Zeitpunkt, Raum-ID und Nachrichtenlänge bleiben für das Relay sichtbar.",
   "TUT_FAQ6_Q": "Warum sehe ich keinen Chat oder keine alten Nachrichten?",
-  "TUT_FAQ6_A": "Öffne in der Erweiterung Optionen → Raum-Chat, schalte „Raum-Chat aktivieren“ ein und nutze einen aktuellen Einladungslink aus „Neuer Raum“ (ältere #join:-Links und manuelles Beitreten enthalten keinen Chat-Key). Der Chat ist rein live ohne Server-Historie – späte Gäste sehen nur neue Nachrichten."
+  "TUT_FAQ6_A": "Öffne in der Erweiterung Optionen → Raum-Chat, schalte „Raum-Chat aktivieren“ ein und nutze einen aktuellen Einladungslink aus „Neuer Raum“ (ältere #join:-Links und manuelles Beitreten enthalten keinen Chat-Key). Der Chat ist rein live ohne Server-Historie – späte Gäste sehen nur neue Nachrichten.",
+  "TUT_S_REPLAY": "Nochmal abspielen",
+  "TUT_S_TRY_TITLE": "Jetzt bist du dran – probier’s aus!",
+  "TUT_S_TRY_BODY": "Klick dich frei durch diesen Browser, wechsle zwischen Host/Gast oder klick oben jederzeit auf Schritt 1–4.",
+  "TUT_S_TRY_BTN": "Jetzt ausprobieren",
+  "TUT_S_STEP_HINT": "Interaktive Schritte – oben jederzeit auf 1–4 klicken"
 }

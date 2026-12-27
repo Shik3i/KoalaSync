@@ -66,6 +66,10 @@
             hostOnly: false,
             autoSyncMs: '1500',
             autoTour: false,
+            tourStartedOnce: false,
+            tourCompleted: false,
+            userInteracted: false,
+            tourRunId: 0,
             activity: [],
             toastTimer: null,
             miraTimer: null,
@@ -95,6 +99,11 @@
         };
 
         const ui = {
+            frame: root.querySelector('.ksm-frame'),
+            cursor: root.querySelector('[data-ksm-cursor]'),
+            doneCta: root.querySelector('[data-ksm-done-cta]'),
+            tryNowBtn: root.querySelector('[data-ksm-action="try-now"]'),
+            replayBtn: root.querySelector('[data-ksm-action="replay"]'),
             roleBtns: root.querySelectorAll('[data-ksm-role]'),
             stepBtns: root.querySelectorAll('[data-ksm-step]'),
             autoBtn: root.querySelector('[data-ksm-action="auto"]'),
@@ -489,8 +498,20 @@
                     }
                     const de = document.documentElement.classList.contains('lang-de');
                     const origAuto = lbl.dataset.origEn ? (de ? lbl.dataset.origDe : lbl.dataset.origEn) : lbl.dataset.origLabel;
-                    lbl.textContent = state.autoTour ? t('auto-stop', ['Stop', 'Stopp']) : (origAuto || 'Auto-tour');
+                    if (state.autoTour) {
+                        lbl.textContent = t('auto-stop', ['Stop', 'Stopp']);
+                    } else if (state.tourCompleted) {
+                        lbl.textContent = t('replay', ['Replay tour', 'Nochmal abspielen']);
+                    } else {
+                        lbl.textContent = origAuto || 'Auto-tour';
+                    }
                 }
+            }
+
+            if (ui.doneCta) {
+                const showCta = state.tourCompleted && !state.autoTour;
+                ui.doneCta.hidden = !showCta;
+                ui.doneCta.classList.toggle('is-visible', showCta);
             }
 
             renderTimeline();
@@ -604,10 +625,61 @@
             render();
         };
 
-        const stopAutoTour = () => {
+        const hideCursor = () => {
+            if (!ui.cursor) return;
+            ui.cursor.classList.remove('is-visible', 'is-clicking');
+        };
+
+        const moveCursorTo = (el) => {
+            if (!ui.cursor || !ui.frame || !el || isReducedMotion) {
+                hideCursor();
+                return false;
+            }
+            const rect = el.getBoundingClientRect();
+            const frameRect = ui.frame.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0 || frameRect.width <= 0 || frameRect.height <= 0) {
+                hideCursor();
+                return false;
+            }
+            const x = rect.left - frameRect.left + Math.min(rect.width * 0.52, rect.width - 6);
+            const y = rect.top - frameRect.top + Math.min(rect.height * 0.56, rect.height - 6);
+            ui.cursor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+            ui.cursor.classList.add('is-visible');
+            return true;
+        };
+
+        const sleepTour = (ms, runId) => new Promise(resolve => {
+            window.clearTimeout(state.autoTimer);
+            state.autoTimer = window.setTimeout(() => {
+                resolve(state.autoTour && state.tourRunId === runId);
+            }, ms);
+        });
+
+        const cursorClick = async (getTarget, action, runId, travelMs = 700, afterMs = 680) => {
+            if (!state.autoTour || state.tourRunId !== runId) return false;
+            const target = typeof getTarget === 'function' ? getTarget() : getTarget;
+            if (target && moveCursorTo(target)) {
+                if (!await sleepTour(travelMs, runId)) return false;
+                if (ui.cursor) {
+                    ui.cursor.classList.remove('is-clicking');
+                    void ui.cursor.offsetWidth;
+                    ui.cursor.classList.add('is-clicking');
+                }
+                if (!await sleepTour(190, runId)) return false;
+            }
+            action();
+            if (ui.cursor) ui.cursor.classList.remove('is-clicking');
+            return sleepTour(afterMs, runId);
+        };
+
+        const stopAutoTour = ({ markUser = false, hideCta = false } = {}) => {
+            state.tourRunId++;
             state.autoTour = false;
-            window.clearInterval(state.autoTimer);
+            window.clearTimeout(state.autoTimer);
             state.autoTimer = null;
+            hideCursor();
+            if (markUser) state.userInteracted = true;
+            if (hideCta) state.tourCompleted = false;
         };
 
         const jumpToStep = (step) => {
@@ -659,7 +731,7 @@
         };
 
         const reset = (keepRole = true) => {
-            stopAutoTour();
+            stopAutoTour({ markUser: true, hideCta: true });
             window.clearTimeout(state.miraTimer);
             if (!keepRole) state.role = 'host';
             state.hostOnly = false;
@@ -667,59 +739,74 @@
             jumpToStep(1);
         };
 
+        const startAutoTour = async () => {
+            stopAutoTour({ hideCta: true });
+            const runId = state.tourRunId;
+            state.tourStartedOnce = true;
+            state.autoTour = true;
+            state.hostOnly = false;
+            if (ui.hostOnlyToggle) ui.hostOnlyToggle.checked = false;
+            jumpToStep(1);
+
+            if (!await sleepTour(520, runId)) return;
+
+            if (state.role === 'guest') {
+                if (!await cursorClick(() => ui.joinBtn, doJoinRoom, runId, 720, 700)) return;
+            } else {
+                if (!await cursorClick(() => ui.toolbarBtn, () => { state.popupOpen = true; render(); }, runId, 680, 620)) return;
+                if (!await cursorClick(() => ui.createBtns[0], doJoinRoom, runId, 680, 700)) return;
+                if (!await cursorClick(() => ui.copyBtns[0], doCopyInvite, runId, 650, 980)) return;
+            }
+
+            if (!await cursorClick(() => root.querySelector('[data-ksm-tab="sync"]'), () => {
+                state.activeTab = 'sync';
+                render();
+            }, runId, 620, 560)) return;
+
+            if (!await cursorClick(() => ui.selectTrigger, () => {
+                state.selectOpen = true;
+                render();
+            }, runId, 650, 520)) return;
+
+            if (!await cursorClick(() => root.querySelector('[data-ksm-pick-video="netflix"]'), () => {
+                doPickVideo('netflix');
+            }, runId, 620, 680)) return;
+
+            if (!await cursorClick(() => ui.playBtn, () => {
+                doPlayPause(true);
+            }, runId, 640, 1200)) return;
+
+            // Show brief drift recovery once so visitors see live sync snap back
+            if (state.role === 'host') {
+                state.miraTime = Math.max(0, state.youTime - 6);
+                pushActivity('drift-evt', ['Buffered', 'Buffering'], 'Mira', state.miraTime);
+                render();
+                if (!await sleepTour(1050, runId)) return;
+                if (!await cursorClick(() => ui.syncBtn, doSync, runId, 640, 820)) return;
+            }
+
+            // Complete cleanly (NO loop) and show the "Try it yourself!" CTA
+            if (!state.autoTour || state.tourRunId !== runId) return;
+            state.autoTour = false;
+            state.tourCompleted = true;
+            hideCursor();
+            render();
+        };
+
         const toggleAutoTour = () => {
             if (state.autoTour) {
-                stopAutoTour();
+                stopAutoTour({ markUser: true });
                 render();
                 return;
             }
-            state.autoTour = true;
-            let cursor = state.popupOpen ? state.step : 0;
-            const advance = () => {
-                if (!state.autoTour) return;
-                if (cursor === 0) {
-                    state.popupOpen = true;
-                    render();
-                    cursor = 1;
-                } else if (cursor === 1) {
-                    doJoinRoom();
-                    cursor = 2;
-                } else if (cursor === 2) {
-                    if (state.role === 'host') doCopyInvite();
-                    else {
-                        state.activeTab = 'sync';
-                        render();
-                    }
-                    cursor = 3;
-                } else if (cursor === 3) {
-                    doPickVideo('netflix');
-                    cursor = 4;
-                } else if (cursor === 4) {
-                    if (!state.playing) {
-                        doPlayPause(true);
-                    } else {
-                        state.miraTime = Math.max(0, state.youTime - 6);
-                        pushActivity('drift-evt', ['Buffered', 'Buffering'], 'Mira', state.miraTime);
-                        render();
-                        window.setTimeout(() => {
-                            if (state.autoTour) doSync();
-                        }, 1000);
-                        cursor = 5;
-                    }
-                } else {
-                    jumpToStep(1);
-                    cursor = 0;
-                }
-            };
-            render();
-            state.autoTimer = window.setInterval(advance, 2200);
+            startAutoTour();
         };
 
         // Wire toolbar icon toggle (REAL extension behavior!)
         if (ui.toolbarBtn) {
             ui.toolbarBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.popupOpen = !state.popupOpen;
                 state.selectOpen = false;
                 render();
@@ -740,17 +827,35 @@
         // Clicking outside popup on the webpage closes the popup (just like Chrome/Firefox!)
         if (ui.viewport) {
             ui.viewport.addEventListener('click', (e) => {
+                if (e.target.closest('[data-ksm-done-cta]')) return;
                 if (!state.popupOpen) return;
                 if (e.target.closest('[data-ksm-action="player-overlay"], [data-ksm-action="player-toggle"], [data-ksm-scrub], [data-ksm-action="join-from-page"]')) return;
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.popupOpen = false;
                 state.selectOpen = false;
                 render();
             });
         }
 
+        if (ui.tryNowBtn) {
+            ui.tryNowBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                stopAutoTour({ markUser: true, hideCta: true });
+                render();
+                if (ui.toolbarBtn) ui.toolbarBtn.focus();
+            });
+        }
+
+        if (ui.replayBtn) {
+            ui.replayBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startAutoTour();
+            });
+        }
+
         ui.roleBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.role = btn.getAttribute('data-ksm-role') === 'guest' ? 'guest' : 'host';
                 reset(true);
             });
@@ -758,7 +863,7 @@
 
         ui.stepBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 jumpToStep(Number(btn.getAttribute('data-ksm-step')));
             });
         });
@@ -768,19 +873,20 @@
 
         ui.browserTabs.forEach(btn => {
             btn.addEventListener('click', () => {
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.browserTab = btn.getAttribute('data-ksm-btab');
                 render();
             });
         });
 
-        if (ui.joinBtn) ui.joinBtn.addEventListener('click', () => { stopAutoTour(); doJoinRoom(); });
-        ui.createBtns.forEach(btn => btn.addEventListener('click', () => { stopAutoTour(); doJoinRoom(); }));
-        if (ui.leaveBtn) ui.leaveBtn.addEventListener('click', () => { stopAutoTour(); doLeaveRoom(); });
-        ui.copyBtns.forEach(btn => btn.addEventListener('click', () => { stopAutoTour(); doCopyInvite(); }));
+        if (ui.joinBtn) ui.joinBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doJoinRoom(); });
+        ui.createBtns.forEach(btn => btn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doJoinRoom(); }));
+        if (ui.leaveBtn) ui.leaveBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doLeaveRoom(); });
+        ui.copyBtns.forEach(btn => btn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doCopyInvite(); }));
 
         ui.tabs.forEach(btn => {
             btn.addEventListener('click', () => {
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.activeTab = btn.getAttribute('data-ksm-tab');
                 state.selectOpen = false;
                 render();
@@ -790,7 +896,7 @@
         if (ui.selectTrigger) {
             ui.selectTrigger.addEventListener('click', (e) => {
                 e.stopPropagation();
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.selectOpen = !state.selectOpen;
                 render();
             });
@@ -799,13 +905,14 @@
         ui.selectOpts.forEach(opt => {
             opt.addEventListener('click', (e) => {
                 e.stopPropagation();
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 doPickVideo(opt.getAttribute('data-ksm-pick-video'));
             });
         });
 
         root.addEventListener('keydown', (e) => {
-            if (e.code === 'Escape' && state.popupOpen) {
+            if (e.code === 'Escape' && (state.popupOpen || state.tourCompleted || state.autoTour)) {
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.popupOpen = false;
                 render();
                 if (ui.toolbarBtn) ui.toolbarBtn.focus();
@@ -815,21 +922,21 @@
             const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
             if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'a') return;
             e.preventDefault();
-            stopAutoTour();
+            stopAutoTour({ markUser: true, hideCta: true });
             doPlayPause(!state.playing);
         });
 
-        if (ui.playBtn) ui.playBtn.addEventListener('click', () => { stopAutoTour(); doPlayPause(true); });
-        if (ui.pauseBtn) ui.pauseBtn.addEventListener('click', () => { stopAutoTour(); doPlayPause(false); });
-        if (ui.syncBtn) ui.syncBtn.addEventListener('click', () => { stopAutoTour(); doSync(); });
-        if (ui.jumpBtn) ui.jumpBtn.addEventListener('click', () => { stopAutoTour(); doJump(); });
+        if (ui.playBtn) ui.playBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doPlayPause(true); });
+        if (ui.pauseBtn) ui.pauseBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doPlayPause(false); });
+        if (ui.syncBtn) ui.syncBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doSync(); });
+        if (ui.jumpBtn) ui.jumpBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doJump(); });
 
-        if (ui.playerPlayBtn) ui.playerPlayBtn.addEventListener('click', () => { stopAutoTour(); doPlayPause(!state.playing); });
-        if (ui.playerOverlayBtn) ui.playerOverlayBtn.addEventListener('click', () => { stopAutoTour(); doPlayPause(!state.playing); });
+        if (ui.playerPlayBtn) ui.playerPlayBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doPlayPause(!state.playing); });
+        if (ui.playerOverlayBtn) ui.playerOverlayBtn.addEventListener('click', () => { stopAutoTour({ markUser: true, hideCta: true }); doPlayPause(!state.playing); });
 
         if (ui.playerScrub) {
             ui.playerScrub.addEventListener('input', () => {
-                stopAutoTour();
+                stopAutoTour({ markUser: true, hideCta: true });
                 state.youTime = Number(ui.playerScrub.value);
                 if (state.videoPicked && state.miraJoined && canControl()) {
                     state.miraTime = state.youTime;
@@ -895,6 +1002,25 @@
 
         root.classList.add('is-interactive');
         render();
+
+        // Auto-start the guided tour once when scrolled into view (never loops; skips reduced motion)
+        if (!isReducedMotion) {
+            const triggerInitialTour = () => {
+                if (state.tourStartedOnce || state.userInteracted || state.autoTour) return;
+                startAutoTour();
+            };
+            if ('IntersectionObserver' in window) {
+                const startObs = new window.IntersectionObserver((entries) => {
+                    if (entries.some(entry => entry.isIntersecting)) {
+                        startObs.disconnect();
+                        window.setTimeout(triggerInitialTour, 450);
+                    }
+                }, { threshold: 0.25 });
+                startObs.observe(root);
+            } else {
+                window.setTimeout(triggerInitialTour, 500);
+            }
+        }
     };
 
     const boot = () => {

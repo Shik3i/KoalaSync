@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "La pagina dice che l'estensione non viene rilevata",
   "TUT_FAQ1_A": "Verifica che KoalaSync sia installata e attiva nel profilo del browser che usi, poi ricarica la pagina. Nelle finestre private di solito l'estensione va autorizzata esplicitamente.",
   "TUT_FAQ2_Q": "Nel popup non compare nessuna scheda video",
-  "TUT_FAQ2_A": "Il video deve girare in una scheda normale. Avvialo una volta perché il player sia attivo, poi riapri il popup.",
+  "TUT_FAQ2_A": "Il video deve essere riprodotto in una scheda normale. Avvialo una volta per attivare il lettore, poi riapri il popup. Se la scheda non compare ancora, apri Impostazioni → Riproduzione e sincronizzazione e disattiva «Nascondi schede senza video» oppure clicca «Modifica elenco» per controllare se il sito è nascosto.",
   "TUT_FAQ3_Q": "La riproduzione si disallinea",
   "TUT_FAQ3_A": "Interruzioni pubblicitarie o qualità diverse causano piccoli scarti. Una breve pausa e ripresa risincronizza tutti. Resta sullo stesso episodio e non saltare mentre l'altra persona sta ancora caricando.",
   "TUT_FAQ4_Q": "Non succede nulla cliccando su Entra",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "La chat della stanza è crittografata? Il server può leggerla?",
   "TUT_FAQ5_A": "Sì, è crittografata end-to-end nel browser con AES-256-GCM. Il server inoltra solo testo cifrato illeggibile, non riceve mai il segreto e non può leggere i messaggi. I metadati di base (orario, ID stanza e dimensione) restano visibili al relay.",
   "TUT_FAQ6_Q": "Perché non vedo la chat o i messaggi precedenti?",
-  "TUT_FAQ6_A": "Apri Impostazioni → Chat della stanza, attiva «Attiva chat della stanza» e accedi con un link creato tramite «Nuova stanza» (i vecchi link #join: e gli accessi manuali non includono la chiave). La chat è solo live e senza cronologia sul server."
+  "TUT_FAQ6_A": "Apri Impostazioni → Chat della stanza, attiva «Attiva chat della stanza» e accedi con un link creato tramite «Nuova stanza» (i vecchi link #join: e gli accessi manuali non includono la chiave). La chat è solo live e senza cronologia sul server.",
+  "TUT_S_REPLAY": "Riproduci tour",
+  "TUT_S_TRY_TITLE": "Tocca a te — provalo!",
+  "TUT_S_TRY_BODY": "Clicca liberamente in questo browser, passa da Host a Ospite o clicca i passaggi 1–4 qui sopra.",
+  "TUT_S_TRY_BTN": "Prova ora",
+  "TUT_S_STEP_HINT": "Passaggi interattivi — clicca 1–4 qui sopra per saltare"
 }

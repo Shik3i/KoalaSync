@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "De join-pagina meldt dat de extensie niet wordt gevonden",
   "TUT_FAQ1_A": "Controleer of KoalaSync is geïnstalleerd en ingeschakeld in het browserprofiel dat je gebruikt en herlaad de pagina. In privévensters moet de extensie meestal expliciet worden toegestaan.",
   "TUT_FAQ2_Q": "De popup toont geen videotabblad",
-  "TUT_FAQ2_A": "De video moet in een normaal tabblad spelen. Start hem één keer zodat de speler actief is en open de popup daarna opnieuw.",
+  "TUT_FAQ2_A": "De video moet in een gewoon tabblad spelen. Start hem één keer zodat de speler actief is en open de popup daarna opnieuw. Verschijnt het tabblad nog steeds niet, open dan Instellingen → Afspelen & Sync en zet ‚Overbodige tabbladen verbergen‘ uit of kijk via ‚Lijst bewerken‘ of de site op de verborgen lijst staat.",
   "TUT_FAQ3_Q": "Het afspelen loopt uit elkaar",
   "TUT_FAQ3_A": "Verschillende reclamemomenten of kwaliteitsniveaus veroorzaken kleine verschillen. Kort pauzeren en doorgaan synchroniseert iedereen opnieuw. Blijf bij dezelfde aflevering en spoel niet terwijl de ander nog laadt.",
   "TUT_FAQ4_Q": "Er gebeurt niets als ik op Deelnemen klik",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "Is de kamerchat versleuteld — kan de server meelezen?",
   "TUT_FAQ5_A": "Ja, berichten worden in je browser end-to-end versleuteld met AES-256-GCM. De server stuurt alleen onleesbare cijfertekst door, ontvangt nooit het chatgeheim en kan niets meelezen. Basisgegevens zoals tijdstip, kamer-ID en grootte zijn wel zichtbaar voor de relay.",
   "TUT_FAQ6_Q": "Waarom zie ik de chat of oudere berichten niet?",
-  "TUT_FAQ6_A": "Open Instellingen → Kamerchat, schakel ‚Kamerchat inschakelen‘ in en neem deel via een link uit ‚Nieuwe kamer‘ (oudere #join:-links en handmatig deelnemen bevatten geen chatsleutel). De chat is alleen live, zonder geschiedenis op de server."
+  "TUT_FAQ6_A": "Open Instellingen → Kamerchat, schakel ‚Kamerchat inschakelen‘ in en neem deel via een link uit ‚Nieuwe kamer‘ (oudere #join:-links en handmatig deelnemen bevatten geen chatsleutel). De chat is alleen live, zonder geschiedenis op de server.",
+  "TUT_S_REPLAY": "Tour opnieuw afspelen",
+  "TUT_S_TRY_TITLE": "Jouw beurt — probeer het zelf!",
+  "TUT_S_TRY_BODY": "Klik vrij rond in deze browser, wissel tussen Host/Gast of klik bovenaan op stap 1–4.",
+  "TUT_S_TRY_BTN": "Nu uitproberen",
+  "TUT_S_STEP_HINT": "Interactieve stappen — klik bovenaan op 1–4 om te springen"
 }

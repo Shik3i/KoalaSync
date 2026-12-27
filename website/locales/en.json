@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "The join page says the extension is not detected",
   "TUT_FAQ1_A": "Check that KoalaSync is installed and enabled in the browser profile you use, then reload the page. Private windows usually need the extension to be allowed explicitly.",
   "TUT_FAQ2_Q": "The popup shows no video tab",
-  "TUT_FAQ2_A": "The video has to run in a normal tab. Press play once so the player is active, then open the popup again.",
+  "TUT_FAQ2_A": "The video has to run in a normal tab. Press play once so the player is active, then open the popup again. If the tab still does not appear, open Settings → Playback & Sync and either turn off Hide Clutter Tabs or click Edit list to check whether the site is on the hidden-domains list.",
   "TUT_FAQ3_Q": "Playback drifts apart",
   "TUT_FAQ3_A": "Different ad breaks or quality levels cause small offsets. A short pause and continue re-syncs everyone. Keep the same episode and do not seek while the other side is still loading.",
   "TUT_FAQ4_Q": "Nothing happens when I click Join",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "Is the room chat encrypted — can the server read it?",
   "TUT_FAQ5_A": "Yes, it is end-to-end encrypted in your browser with AES-256-GCM. The server only relays unreadable ciphertext and never receives the chat secret, so it cannot read your messages. Basic delivery metadata such as timing, room ID and message size are still visible to the relay.",
   "TUT_FAQ6_Q": "Why do I not see the chat or older messages?",
-  "TUT_FAQ6_A": "Open Settings → Room Chat in the extension popup, turn on Enable Room Chat, and make sure you joined with a current invite link created via “New room” (older #join: links and manual joins do not carry a chat key). Chat is live only with no server history, so late joiners only see new messages."
+  "TUT_FAQ6_A": "Open Settings → Room Chat in the extension popup, turn on Enable Room Chat, and make sure you joined with a current invite link created via “New room” (older #join: links and manual joins do not carry a chat key). Chat is live only with no server history, so late joiners only see new messages.",
+  "TUT_S_REPLAY": "Replay tour",
+  "TUT_S_TRY_TITLE": "Your turn — try it yourself!",
+  "TUT_S_TRY_BODY": "Click around freely inside this browser, switch Host/Guest, or click steps 1–4 above to jump anytime.",
+  "TUT_S_TRY_BTN": "Try it now",
+  "TUT_S_STEP_HINT": "Interactive steps — click 1–4 above to jump anytime"
 }

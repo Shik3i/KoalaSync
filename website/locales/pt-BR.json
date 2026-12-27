@@ -317,7 +317,7 @@
   "TUT_FAQ1_Q": "A página de entrada diz que a extensão não foi detectada",
   "TUT_FAQ1_A": "Verifique se o KoalaSync está instalado e ativo no perfil do navegador que você usa e recarregue a página. Em janelas anônimas a extensão geralmente precisa ser permitida explicitamente.",
   "TUT_FAQ2_Q": "A janela não mostra nenhuma aba de vídeo",
-  "TUT_FAQ2_A": "O vídeo precisa rodar em uma aba normal. Dê play uma vez para o player ficar ativo e abra a janela de novo.",
+  "TUT_FAQ2_A": "O vídeo precisa rodar em uma aba normal. Dê play uma vez para ativar o player e abra o popup novamente. Se a aba ainda não aparecer, abra Configurações → Reprodução e sincronização e desative “Ocultar abas sem vídeo” ou clique em “Editar lista” para verificar se o domínio está oculto.",
   "TUT_FAQ3_Q": "A reprodução sai de sincronia",
   "TUT_FAQ3_A": "Intervalos comerciais ou qualidades diferentes causam pequenos desvios. Uma pausa curta e continuar ressincroniza todos. Fique no mesmo episódio e não avance enquanto o outro lado ainda carrega.",
   "TUT_FAQ4_Q": "Nada acontece ao clicar em Entrar",
@@ -433,5 +433,10 @@
   "TUT_FAQ5_Q": "O chat da sala é criptografado? O servidor pode ler?",
   "TUT_FAQ5_A": "Sim, ele é criptografado ponta a ponta no navegador com AES-256-GCM. O servidor apenas encaminha texto cifrado ilegível, nunca recebe o segredo e não pode ler suas mensagens. Metadados básicos (horário, ID da sala e tamanho) continuam visíveis ao relay.",
   "TUT_FAQ6_Q": "Por que não vejo o chat ou mensagens anteriores?",
-  "TUT_FAQ6_A": "Abra Configurações → Chat da sala, ative “Ativar chat da sala” e entre com um link criado via “Nova sala” (links antigos #join: e entrada manual não trazem a chave). O chat é somente ao vivo, sem histórico no servidor."
+  "TUT_FAQ6_A": "Abra Configurações → Chat da sala, ative “Ativar chat da sala” e entre com um link criado via “Nova sala” (links antigos #join: e entrada manual não trazem a chave). O chat é somente ao vivo, sem histórico no servidor.",
+  "TUT_S_REPLAY": "Repetir tour",
+  "TUT_S_TRY_TITLE": "Sua vez — teste agora!",
+  "TUT_S_TRY_BODY": "Clique livremente neste navegador, alterne entre Host/Convidado ou clique nos passos 1–4 acima.",
+  "TUT_S_TRY_BTN": "Testar agora",
+  "TUT_S_STEP_HINT": "Passos interativos — clique em 1–4 acima para pular"
 }

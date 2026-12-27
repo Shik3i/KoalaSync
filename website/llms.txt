@@ -36,6 +36,8 @@ The relay forwards synchronization messages between room participants. It never 
 ## Main features
 
 - Synchronized play, pause and seeking
+- Optional end-to-end encrypted, live-only room text chat (off by default; AES-256-GCM with HKDF-SHA-256 key derived from the `#j2:` invite link fragment, no server/RAM history)
+- Emby Web Client Next Episode support (DOM-detected, Jellyfin excluded) with manual click quarantine, lobby auto-follow, and an opt-in 1-second auto-skip setting (off by default under `Playback & Sync`)
 - Host-only control mode and assignable co-host roles
 - Episode auto-sync with a lobby that waits until participants are ready
 - Video-title matching to help users select corresponding tabs
@@ -43,7 +45,7 @@ The relay forwards synchronization messages between room participants. It never 
 - Local audio compressor for balancing quiet dialogue and loud scenes
 - Invitation links that can configure official or custom relay servers
 - Interface translations in 15 languages
-- Self-hostable Node.js WebSocket relay
+- Self-hostable Node.js WebSocket relay (configure `TRUST_PROXY` to match proxy hops: `0` direct, `1` single proxy, `2` two-hop chains such as Cloudflare → Caddy → Node)
 
 ## Privacy and security
 
@@ -51,6 +53,7 @@ The relay forwards synchronization messages between room participants. It never 
 - No advertising, analytics, tracking pixels or third-party telemetry
 - No persistent room database; active room and peer state exists in relay memory only
 - Room state is removed when participants leave and inactive rooms expire
+- Optional room text chat is encrypted in the browser before transmission; the relay forwards ciphertext only, never receives the chat secret, cannot read message contents, and stores no chat history in RAM or on disk (delivery metadata such as timing, room ID, sender ID and ciphertext size remains visible to the relay; anyone with the full `#j2:` invite link holds the key)
 - The official relay processes synchronization state, peer identifiers, usernames and optional media metadata while a room is active
 - IP addresses are processed temporarily for connection limits and abuse protection
 - Official relay console events are processed for operational monitoring; their retention depends on the server infrastructure and logging configuration
@@ -80,8 +83,9 @@ Compatibility depends on each website's player implementation and can change whe
 
 - [Help Center](https://sync.koalastuff.net/help): Browser permissions, missing tabs, video detection, synchronization checks and safe bug reports
 - [Error messages](https://sync.koalastuff.net/errors): What each relay and extension error means ("Room no longer exists", "Invalid password", "Room full", "Incompatible protocol version", "Duplicate Identity") and how to fix it
+- [Step-by-step tutorial & encrypted chat guide](https://sync.koalastuff.net/tutorial#chat): How to enable the optional room chat under `Settings → Room Chat → Enable Room Chat`
 - [Website access guide](https://sync.koalastuff.net/site-access-help): Restore access when Chrome, Edge, Brave, Opera or Vivaldi blocks KoalaSync on a video site
-- If a video tab is missing, disable `Hide Clutter Tabs` temporarily. If the tab then appears, report the affected domain so the filter can be corrected.
+- If a video tab is missing, open `Settings → Playback & Sync` and temporarily turn off `Hide Clutter Tabs` or click `Edit list` to check whether the domain is on the hidden-domains list. If the tab then appears, report the affected domain so the filter can be corrected.
 - If a listed tab has no detected video, start playback once and inspect `Status` → `Video Debug Info`.
 - GitHub issues are public. Remove private page URLs, titles, room or peer identifiers, participant names, custom server URLs, credentials and session parameters before publishing logs.
 - [GitHub bug report](https://github.com/Shik3i/KoalaSync/issues/new?template=bug_report.md): Include reproducible steps, browser, operating system, KoalaSync version and sanitized debug output
@@ -100,7 +104,9 @@ Compatibility depends on each website's player implementation and can change whe
 ## Documentation
 
 - [Step-by-step tutorial](https://sync.koalastuff.net/tutorial)
+- [Encrypted room chat guide](https://sync.koalastuff.net/tutorial#chat)
 - [How KoalaSync works](https://github.com/Shik3i/KoalaSync/blob/main/docs/HOW_IT_WORKS.md)
+- [Encrypted chat technical documentation](https://github.com/Shik3i/KoalaSync/blob/main/docs/CHAT.md)
 - [Architecture](https://github.com/Shik3i/KoalaSync/blob/main/docs/ARCHITECTURE.md)
 - [WebSocket protocol](https://github.com/Shik3i/KoalaSync/blob/main/docs/PROTOCOL.md)
 - [Privacy](https://github.com/Shik3i/KoalaSync/blob/main/docs/PRIVACY.md)
