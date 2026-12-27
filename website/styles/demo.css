@@ -373,8 +373,8 @@ html.theme-light .hero-demo-scene .demo-video::after {
 }
 
 @keyframes demoArtShift {
-    from { filter: hue-rotate(0deg) brightness(1); }
-    to { filter: hue-rotate(40deg) brightness(1.15); }
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(1.06); opacity: 1; }
 }
 
 @keyframes demoGlowDrift {
@@ -742,20 +742,29 @@ html.theme-light .hero-demo-scene .demo-video::after {
 }
 
 @keyframes filmMoonGlow {
-    from { filter: drop-shadow(0 0 4px oklch(0.95 0.01 100 / 0.5)); }
-    to { filter: drop-shadow(0 0 10px oklch(0.95 0.01 100 / 0.95)); }
+    from { opacity: 0.85; }
+    to { opacity: 1; }
 }
 
 .film-moon {
     transform-box: fill-box;
     transform-origin: center;
+    filter: drop-shadow(0 0 6px oklch(0.95 0.01 100 / 0.72));
     animation: filmMoon 6s ease-in-out infinite alternate;
     animation-play-state: paused;
 }
 
 @keyframes filmMoon {
-    from { transform: translate(0, 0); filter: drop-shadow(0 0 4px oklch(0.95 0.01 100 / 0.5)); }
-    to { transform: translate(-6px, 3px); filter: drop-shadow(0 0 10px oklch(0.95 0.01 100 / 0.95)); }
+    from { transform: translate(0, 0); opacity: 0.88; }
+    to { transform: translate(-6px, 3px); opacity: 1; }
+}
+
+/* Pause offscreen demo loops via IntersectionObserver (saves mobile & desktop GPU/CPU) */
+.perf-paused,
+.perf-paused *,
+.perf-paused *::before,
+.perf-paused *::after {
+    animation-play-state: paused !important;
 }
 
 .film-mtn-scroll {

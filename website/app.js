@@ -260,9 +260,12 @@ document.addEventListener('DOMContentLoaded', () => {
         let hashUpdateFrame = null;
         let hashNavigationTimer = null;
         let hashNavigationInProgress = false;
+        let lastHashScrollY = -9999;
         const updateSectionHash = () => {
             hashUpdateFrame = null;
             if (isReservedAppHash(window.location.hash)) return;
+            if (lastHashScrollY !== -9999 && Math.abs(window.scrollY - lastHashScrollY) < 24) return;
+            lastHashScrollY = window.scrollY;
             const readingLine = 112;
             const activeSection = trackedSections.reduce((closest, section) => {
                 const distance = Math.abs(section.getBoundingClientRect().top - readingLine);
@@ -286,6 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const finishHashNavigation = () => {
             hashNavigationTimer = null;
             hashNavigationInProgress = false;
+            lastHashScrollY = -9999;
             scheduleSectionHashUpdate();
         };
         const beginHashNavigation = () => {
@@ -323,7 +327,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const bambooMid = document.getElementById('bamboo-mid');
     const bambooNear = document.getElementById('bamboo-near');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (bambooFar && bambooNear && !prefersReducedMotion) {
+    const canHoverForest = window.matchMedia('(hover: hover)').matches;
+    if (bambooFar && bambooNear && !prefersReducedMotion && canHoverForest && window.innerWidth > 768) {
         const depthDay = document.querySelector('.bg-depth-day');
         const fireflies = Array.from(document.querySelectorAll('.firefly-wrap'), (el) => ({ el, x: 0, y: 0 }));
         const canHover = window.matchMedia('(hover: hover)').matches;
@@ -1800,19 +1805,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // Pulse main hero CTA buttons via Web Animations API
-            // (respects prefers-reduced-motion; WAAPI is not covered by CSS kill-switches)
+            // Pulse main hero CTA buttons via GPU-composited transform only
+            // (avoids per-frame box-shadow repaints and respects prefers-reduced-motion)
             if (!isInstalled && !prefersReducedMotion) {
                 const heroSelector = isFirefox ? '.btn-firefox' : (isChrome ? '.btn-primary' : null);
                 const heroBtns = heroSelector ? scopedBtns(heroSelector) : [];
                 if (heroBtns.length > 0) {
                     heroBtns.forEach(btn => {
-                        const isFF = btn.classList.contains('btn-firefox');
-                        const glowColor = isFF ? 'rgba(201, 103, 54, ' : 'rgba(86, 174, 108, ';
                         btn.animate([
-                            { transform: 'scale(1)', boxShadow: `0 0 15px ${glowColor}0.2)` },
-                            { transform: 'scale(1.05)', boxShadow: `0 0 25px ${glowColor}0.5)` },
-                            { transform: 'scale(1)', boxShadow: `0 0 15px ${glowColor}0.2)` }
+                            { transform: 'scale(1)' },
+                            { transform: 'scale(1.035)' },
+                            { transform: 'scale(1)' }
                         ], {
                             duration: 2500,
                             iterations: Infinity,
@@ -1825,6 +1828,17 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     detectBrowserAndElevateBadge();
+    if ('IntersectionObserver' in window) {
+        const animTargets = document.querySelectorAll('.hero-demo, .demo-stage, .step-illustration-3');
+        if (animTargets.length > 0) {
+            const animObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    entry.target.classList.toggle('perf-paused', !entry.isIntersecting);
+                });
+            }, { rootMargin: '120px 0px' });
+            animTargets.forEach(el => animObserver.observe(el));
+        }
+    }
     checkInvite();
     updateDynamicVersion();
     localizeHomeLinks();

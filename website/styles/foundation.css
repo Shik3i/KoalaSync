@@ -501,8 +501,9 @@ body {
     position: absolute;
     top: 0;
     height: 115%;
-    background: linear-gradient(180deg, oklch(0.85 0.06 130 / 0.10), transparent 78%);
-    filter: blur(10px);
+    background:
+        linear-gradient(90deg, transparent, oklch(0.85 0.06 130 / 0.09) 35%, oklch(0.85 0.06 130 / 0.09) 65%, transparent),
+        linear-gradient(180deg, oklch(0.85 0.06 130 / 0.06), transparent 78%);
     transform: rotate(14deg);
     transform-origin: top center;
     animation: rayShimmer 9s ease-in-out infinite alternate;
@@ -574,8 +575,7 @@ body {
 .bg-mist {
     position: absolute;
     bottom: -40px;
-    height: 130px;
-    filter: blur(19px);
+    height: 160px;
     will-change: transform;
 }
 
@@ -799,13 +799,13 @@ html.theme-light .bg-nature::after {
     background: radial-gradient(ellipse 120% 90% at 50% 38%, transparent 62%, oklch(0.78 0.03 120 / 0.3) 100%);
 }
 
-/* (k) Film grain (SVG feTurbulence, no external assets) */
+/* (k) Film grain (static 64x64 grayscale noise PNG — avoids live SVG feTurbulence filter cost) */
 .bg-grain {
     position: absolute;
     inset: 0;
     opacity: 0.05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 160px 160px;
+    background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEULCwsfHx9lZWWIiIgyMjJUVFR3d3dDQ0OXl5fDw8Pf39+mpqbR0dH6+vq1tbXs7OzNCMxYAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAIS0lEQVRIxwFACL/3ANoQJ44yw+BeUmuRl7xnZHUdnzaxTgdlUOutIWJBCTYuAPHzAiZ+d+SwyZGfmGmJHQ9TOYtgbHhvEm2Ffq8GEwRNACQgNISrqYZBxRd4XWUtTKDQRQwEAJmGx1mJtCio3aezAIaFL2K1FQsS75P59f5A9FVKExOfxhC7BVyOciVFUZmuAHZAHBRiiJbutmlAhxKAijWZbiH4BAZ0ZQQCQRnsUrMGAFwj8NQDX9wb8o8OY0pI1ljWisJhfoKocxYVZlz8oAcCAFFHvMoaCJXQbxmjJwgRxwAm8FyEv/eUtGetFtETbhJCAFUf8xpX7WdAzkT8WxUAtYNFrOYANLuNLjwxg0E5CipzAEAUhmEkFWkeQjHmVT1DkHAEl6EXm+dekBQwsguaoYwkABauibgogotsGmmcBgpY5xAe1wJyHzFv1vp7VjDTb1aUACYRuOCFRenQ7RFsUzLhwxY3AOzyzqwwI7F1sqNKkcAiAIGC0K1NAC0qo/LoeWG1WO2mD02cDs3sduZLXGziKhmqALE2ECYtKXcNR9J6sfdHWZMfIDGvoMvEnL1SN2ljJBllALeo0E/h5O9CnRsncPbQcabyA1Ac/kMqSflOdd+esTRDAPTTcKLgoSSwMy7HUuGEFZpZMdO5A7eH5DHHIHjsVR+nAFrtL+VuC/QoAmVT1FDRddHcgX2VSGMTrt02AXrAa4NYAHEReR9MU7FIoLy+B3ZuBPfNCHyr8BZ3fkDbAROkH19/AKDhayPCkUBW7u8bzu979u4bQr0wsVjzNQzDL1sUVezBAM46DEGAh5Hkllo/E0YTwC+V1Q5wBCg1FmDyUZzzsKQsAAf84vG1lgTzTPIVlYmbNznWj8j1AIH39Y2jJCtUFAQMAO6H0HAiAjvdBrCroUAqMRLl8EjxshpD5xFnMjYgsmsCAD9BTrFCAD6ucnqmpoSwWL5X22hWI8paSFPUDGPLhqlxAMsSfP4BQCp2pcpvH6mVrEgw2uvtD1w1PxRzkuFTE2YOAELMTWEHA0Siz0SGpwBdl6mQjZeAw0NFksNOsKplVQ8UAG1nwW0sWyg9aAXU6dBI71DTmU1g+sWy9iBvM9WJbjjjAEeLqHWEPSu9XdJJcrAqhodzjjNtwAD0ohattY1T2i4NAAGuJ2NeT47r+PyFGQXWS0JrH7EoC0NJOUFGb0aG8b5YAJ0yWf9FDrDoQaeZ9Mxwd2/wOXd/xKBJ1y7WbtC51SjlANAUDIRDyA9VhwtFaxxddSbSZfFAMjF6UgQH3qQAY1WXADpxBiCAB9lYMA5rK1n3YOqSZmLjx+YJPJS6BAybyShIAADSZgq/sxc4Mu/gpwFeDv7bDhYX2TM5DZM2FANttaZAAHSV8vKlQreX1HotMb1n5bSiv+ihqXQSkcNZDPJcf1hVAEJuMAmdD8MCSyYIhAgGBEGFSEzMcZjsa8I8zQNJYrYrADni1hOBPy4sOEosVlSHVGw3gegUsRzSKsUYsuoogsGBAHMlQ2BFsylTFDRNkYABMelxJVE9EVLAN+/fQOZB2dufAG4gdveh7DBQlAIDElA/wMXGYVumQO5kSmWGjsc4OWYeAAErwVEyYum1WXNMAGawhSmL2uANEoES7z8qCH4wlfSjAOmQGMyH5DCPmVuFhD+9UreyNqUkwWT4Fg4LUhVxweEDAEXIN0DPFmASVWPrHwdoDG31xSvO3wa6KxqkfBCGGtWhAC2IfOnNhHrRcFzP8QFh9i6U1ugKabLtlaxYwgqV1WSQACLRArGLuNbV61ccYXExSIasEidtJkSRA1B9laOdwYYsALUxjgUtktaBoNnuRv6z37oSDmh/ZK7rusK/BlqavEtUANVZ4nIsy/w3hSI6gwWJV0QlFMDRMKhU0xNpSXBBBKQxAD8Aw1EXzwfQ9Yq8jdkYJTh6gyBQoAq4fz56eJ2ovYAzAOBBeJPUaDQofkgGIIZA/f2YZ47TY7a2fPixMgmlB5WdAFLTlXdWEE+SicGvn9NPuqe3EhN3ernBDeoRgGOR6qRNAAt//ELu6WywoUEb2wGDSpEKxrDSqCkQjFA95k4wmlEdAAraGGDhlzSbq7ThkU+SvkP7KLQ3NycLl8FQM6clPwcbAI7f7RX9VlwNW5ehHXsylscrdXZPWkx+ODkSlwyLuUqfACZ3TDvpootVwgUiPcGu8DcuYg5AqIpQBYBUTENi1DpiAIGS5GBDH4PrbNhMtmxnv4D27GS3LwLNxAPe+KslRN4BAMIhUsgR48MxhlLpHFylZ6aUB9suoWS5fyFXuLzAHM+lALBEs3FN83+nP9QO6y35gokkEwt7dxOTJINxIQNK9NOFACG8U3MRJEgzLqWVFmvODNhvpcDTemT28pd+eajtpIXaAOE7akl2xxGWIJQKkQEMvhXaI1nFMWTdrQhUjBeWFIn+AMnEAruBcaTD6W3zMejDhE2T7FOslqaUgKMSYWI0663YACFmAyVAly+JlOrB6QKV4J04ZC4YTic1fI7zkF00AX10AGgvRdmPl6EpqBL1tFFbyqj8fwWXQL9U68rHo/LwyCtnABONIzzBdryJ8657YSi15yGk0994UeYkpxi2kCtIIPNcAAjwUfcybi4QY/l5BSSfenlm4Bz9jq5/rhQEPCmAcSLbABzwLK5LRqFDJMTw1JrIt8C2crC5fGeV5ABCw4DrOfMiAOCatyZhESgzMNiH2j1wWj8McicDm27wWRAND4vaQhp2ADoK5qP/OChePNcH/k5oHwodIC2WRWvVf7iA0EGl8FGGAIC6cJbhDgn7BXOZug+Q7oVrV+L+G5jn5EA8qiPHl7lxIt6pkMwwNKgAAAAASUVORK5CYII=");
+    background-size: 64px 64px;
 }
 
 /* --- Responsive calm-down ------------------------------------------------
@@ -871,6 +871,31 @@ html.theme-light .bg-nature::after {
     #bamboo-far,
     #bamboo-near {
         opacity: 0.45;
+        animation: none !important;
+        will-change: auto;
+    }
+
+    #bamboo-far .bamboo-stalk,
+    #bamboo-near .bamboo-stalk,
+    .bg-depth-day,
+    .bg-depth-dusk,
+    .bg-dusk-tint {
+        animation: none !important;
+        will-change: auto;
+    }
+
+    /* Lighter backdrop blur radius on phones keeps the glass look without
+       saturating mobile GPU fill-rate while scrolling. */
+    .feature-card,
+    .illus-popup-card,
+    .illus-player-card,
+    .mockup-panel,
+    .demo-stage,
+    .faq-item,
+    .guide-card,
+    .legal-card {
+        backdrop-filter: blur(8px) !important;
+        -webkit-backdrop-filter: blur(8px) !important;
     }
 }
 
@@ -882,7 +907,7 @@ html {
 }
 
 body {
-    text-rendering: optimizeLegibility;
+    text-rendering: auto;
 }
 
 .footer-disclaimer {
@@ -1589,16 +1614,6 @@ html.theme-light .compat-logo {
     from { opacity: 0; }
     to { opacity: 0.85; }
 }
-@keyframes blurFar {
-    0%, 33% { filter: blur(4.5px); }
-    34%, 66% { filter: blur(5.5px); }
-    67%, 100% { filter: blur(6.5px); }
-}
-@keyframes blurMid {
-    0%, 33% { filter: blur(2px); }
-    34%, 66% { filter: blur(3px); }
-    67%, 100% { filter: blur(4px); }
-}
 
 #bamboo-far {
     animation: scrollParallaxFar linear;
@@ -1625,12 +1640,6 @@ html.theme-light .compat-logo {
     animation-timeline: scroll(root);
 }
 
-#bamboo-far .bamboo-stalk {
-    animation: blurFar linear;
-    animation-timeline: scroll(root);
-}
-#bamboo-mid .bamboo-stalk {
-    animation: blurMid linear;
-    animation-timeline: scroll(root);
-}
+/* Static depth blur on bamboo stalks avoids expensive per-scroll-pixel
+   offscreen filter re-rasterization on both mobile and desktop GPUs. */
 

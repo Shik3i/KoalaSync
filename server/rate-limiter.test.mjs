@@ -260,6 +260,20 @@ describe('Rate Limit Map Bounding (SRV-07)', () => {
         expect(warnSpy).toHaveBeenCalledTimes(1);
         warnSpy.mockRestore();
     });
+
+    it('prunes expired entries even when they sit behind a live entry after LRU refresh', () => {
+        // Exact scenario: A(60), B(70), then A refreshed inside window -> [B(70), A(60)].
+        // At t=65, A is expired while B is live; A must be pruned without evicting B.
+        const map = new Map([
+            ['live-B', { count: 1, resetTime: 70 }],
+            ['expired-A', { count: 2, resetTime: 60 }]
+        ]);
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        enforceRateLimitMapCap(map, 65, 2, 1, 'testMap');
+        expect([...map.keys()]).toEqual(['live-B']);
+        expect(warnSpy).not.toHaveBeenCalled();
+        warnSpy.mockRestore();
+    });
 });
 
 describe('Rate Limit Constants', () => {
