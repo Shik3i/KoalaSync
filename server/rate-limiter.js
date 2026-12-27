@@ -96,11 +96,13 @@ export function enforceRateLimitMapCap(
     label = 'rateLimitMap'
 ) {
     if (map.size < maxSize) return;
+    // Because recordWindowHit refreshes entries in LRU order (keeping hot
+    // attackers at the back while leaving their fixed resetTime unchanged),
+    // entries are NOT strictly sorted by resetTime — scan the full map so
+    // expired entries behind a refreshed live entry are always pruned first.
     for (const [key, entry] of map.entries()) {
         if (now > entry.resetTime) {
             map.delete(key);
-        } else {
-            break;
         }
     }
     if (map.size >= maxSize) {

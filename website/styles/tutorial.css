@@ -218,6 +218,109 @@ html.theme-light .tut-clarity-card.is-dont li::before {
     color: var(--text-muted);
 }
 
+.tut-chat {
+    margin: 2rem 0 0 0;
+    padding: 1.75rem;
+    border-radius: 22px;
+    border: 1px solid color-mix(in oklch, var(--accent-green) 36%, var(--card-border));
+    background: color-mix(in oklch, var(--accent-green) 6%, var(--card-surface));
+    scroll-margin-top: 5.5rem;
+}
+
+.tut-chat-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+}
+
+.tut-chat-badge {
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklch, var(--accent-green) 16%, transparent);
+    border: 1px solid color-mix(in oklch, var(--accent-green) 34%, transparent);
+    color: var(--accent-green);
+}
+
+.tut-chat-header h2 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.tut-chat-lead {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.tut-chat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.tut-chat-card {
+    padding: 1.1rem 1.15rem;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    background: var(--card-surface);
+}
+
+.tut-chat-card h3 {
+    margin: 0 0 0.45rem 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+}
+
+.tut-chat-card p {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.58;
+    color: var(--text-muted);
+}
+
+.tut-chat-footer {
+    margin: 1.1rem 0 0 0;
+    font-size: 0.88rem;
+}
+
+.tut-chat-footer a {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tut-chat-footer a:hover {
+    color: var(--text);
+    border-bottom-color: currentColor;
+}
+
+html.theme-light .tut-chat,
+html.theme-light .tut-chat-card {
+    box-shadow: 0 10px 24px oklch(0.20 0.025 140 / 0.06);
+}
+
+@media (max-width: 780px) {
+    .tut-chat {
+        padding: 1.35rem 1.15rem;
+    }
+
+    .tut-chat-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 .tut-faq {
     margin-top: 3rem;
 }
