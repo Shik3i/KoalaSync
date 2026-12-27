@@ -27,6 +27,8 @@ ADMIN_METRICS_TOKEN=""
 
 # Optional: number of trusted reverse-proxy hops in front of this server (default "1").
 # Set to "0" when exposed directly without a reverse proxy so X-Forwarded-For is ignored.
+# For 2-hop chains (e.g. Cloudflare -> Caddy -> Node), set "2" when the inner proxy
+# trusts the outer proxy and forwards its X-Forwarded-For entry.
 TRUST_PROXY="1"
 
 # Optional: set to "1" to enable verbose connection, room-join/leave, and CORS logs in the console. Default is "0" (disabled).
@@ -103,7 +105,7 @@ and `server/rate-limiter.test.mjs`, or use `scripts/test-server-routes.mjs` and
 - **Password Hash Salt**: Set `SERVER_SALT` in every deployment so room-password hashes are not derived with the public fallback salt.
 - **Single Source of Truth**: The server imports constants directly from the root `shared/` directory.
 - **In-Memory**: Rooms are automatically pruned after 2 hours of inactivity.
-- **Reverse Proxy Boundary**: Configure `TRUST_PROXY` to match the number of trusted reverse proxy hops in front of the relay (default `1`). Set `TRUST_PROXY=0` when exposing the server directly without a proxy so `X-Forwarded-For` headers are ignored. Keep the Node port private/firewalled when running behind Caddy or another trusted proxy.
+- **Reverse Proxy Boundary**: Configure `TRUST_PROXY` to match the number of trusted reverse proxy hops in front of the relay (default `1`). Set `TRUST_PROXY=0` when exposing the server directly without a proxy so `X-Forwarded-For` headers are ignored. For two-hop setups such as Cloudflare → Caddy → Node, set `TRUST_PROXY=2` (and configure the inner proxy to trust the outer proxy so it preserves `X-Forwarded-For`). Keep the Node port private/firewalled when running behind Caddy or another trusted proxy.
 
 ## Module Structure
 
