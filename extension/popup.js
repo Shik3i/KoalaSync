@@ -98,6 +98,7 @@ const elements = {
     playBtn: document.getElementById('playBtn'),
     pauseBtn: document.getElementById('pauseBtn'),
     autoSyncNextEpisode: document.getElementById('autoSyncNextEpisode'),
+    autoSkipEmbyNextEpisode: document.getElementById('autoSkipEmbyNextEpisode'),
     chatEnabled: document.getElementById('chatEnabled'),
     chatNotifications: document.getElementById('chatNotifications'),
     chatPosition: document.getElementById('chatPosition'),
@@ -121,6 +122,7 @@ const elements = {
     audioSettingsLink: document.getElementById('audioSettingsLink'),
     settingsSupportLink: document.getElementById('settingsSupportLink'),
     settingsReviewLink: document.getElementById('settingsReviewLink'),
+    popupTutorialLink: document.getElementById('popupTutorialLink'),
     devSupportLink: document.getElementById('devSupportLink'),
     devReviewLink: document.getElementById('devReviewLink'),
     syncTabCopyInvite: document.getElementById('syncTabCopyInvite'),
@@ -184,6 +186,13 @@ function configureFooterLinks() {
     [elements.settingsReviewLink, elements.devReviewLink].forEach(link => {
         if (link) link.href = reviewUrl;
     });
+    if (elements.popupTutorialLink) {
+        // The website ships one tutorial page per locale; keep the extension's
+        // active language so the guide opens in the same language as the UI.
+        const lang = document.documentElement.lang || 'en';
+        const prefix = lang && lang !== 'en' ? `/${lang}` : '';
+        elements.popupTutorialLink.href = `${OFFICIAL_LANDING_PAGE_URL}${prefix}/tutorial`;
+    }
 }
 
 function openAudioSettingsPage() {
@@ -374,7 +383,7 @@ function setRoomRefreshCooldown() {
 async function init() {
     // Local-only by design — settings and room credentials never come from
     // storage.sync (only onboardingComplete, dismissedHints, and lastReadChangelogVersion live there).
-    const localData = await chrome.storage.local.get(['serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey', 'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username', 'filterNoise', 'autoSyncNextEpisode', 'sendTabTitle', 'shareVideoUrl', 'mediaTitlePrivacyMode', 'titlePrivacyMode', 'forceSyncMode', 'browserNotifications', 'autoCopyInvite', 'locale', 'audioSettings', 'activeTab', 'themeMode', 'themePalette']);
+    const localData = await chrome.storage.local.get(['serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey', 'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username', 'filterNoise', 'autoSyncNextEpisode', 'autoSkipEmbyNextEpisode', 'sendTabTitle', 'shareVideoUrl', 'mediaTitlePrivacyMode', 'titlePrivacyMode', 'forceSyncMode', 'browserNotifications', 'autoCopyInvite', 'locale', 'audioSettings', 'activeTab', 'themeMode', 'themePalette']);
 
     let activeLang = localData.locale;
     if (!activeLang) {
@@ -407,6 +416,10 @@ async function init() {
     if (elements.filterNoise) elements.filterNoise.checked = localData.filterNoise !== false;
     renderBlacklistEditor(await readBlacklistOverrides());
     if (elements.autoSyncNextEpisode) elements.autoSyncNextEpisode.checked = localData.autoSyncNextEpisode !== false;
+    if (elements.autoSkipEmbyNextEpisode) {
+        elements.autoSkipEmbyNextEpisode.checked = localData.autoSkipEmbyNextEpisode === true;
+        elements.autoSkipEmbyNextEpisode.disabled = localData.autoSyncNextEpisode === false;
+    }
     if (elements.chatEnabled) elements.chatEnabled.checked = localData.chatEnabled === true;
     if (elements.chatNotifications) elements.chatNotifications.checked = localData.chatNotifications !== false;
     if (elements.chatPosition) elements.chatPosition.value = ['left', 'detached'].includes(localData.chatPosition) ? localData.chatPosition : 'right';
@@ -1863,8 +1876,16 @@ if (elements.blacklistReset) {
 }
 
 elements.autoSyncNextEpisode.addEventListener('change', () => {
-    chrome.storage.local.set({ autoSyncNextEpisode: elements.autoSyncNextEpisode.checked });
+    const enabled = elements.autoSyncNextEpisode.checked;
+    chrome.storage.local.set({ autoSyncNextEpisode: enabled });
+    if (elements.autoSkipEmbyNextEpisode) elements.autoSkipEmbyNextEpisode.disabled = !enabled;
 });
+
+if (elements.autoSkipEmbyNextEpisode) {
+    elements.autoSkipEmbyNextEpisode.addEventListener('change', () => {
+        chrome.storage.local.set({ autoSkipEmbyNextEpisode: elements.autoSkipEmbyNextEpisode.checked });
+    });
+}
 
 function syncChatSettingsState() {
     const enabled = elements.chatEnabled?.checked === true;
@@ -2115,6 +2136,7 @@ elements.tabs.forEach(btn => {
             if (elements.logList) elements.logList.scrollTop = elements.logList.scrollHeight;
             refreshLogs({ forceScrollToBottom: true });
         }
+        if (btn.dataset.tab === 'tab-devtools') refreshDevEmbyDiagnostics();
         if (btn.dataset.tab === 'tab-sync') refreshHistory();
         
         chrome.storage.local.set({ activeTab: btn.dataset.tab });
@@ -3222,6 +3244,11 @@ function refreshDebugInfo() {
                     addField('Video Tags', String(state.videoCount || 0));
                     addField('Shadow DOM', state.inShadowDom ? getMessage('DEBUG_YES_CHECKED') : getMessage('DEBUG_NO'));
 
+                    if (state.emby) {
+                        addSection('Emby Detection');
+                        appendEmbyDiagnosticRows(elements.videoDebug, state.emby);
+                    }
+
                     if (state.metadata) {
                         addSection(getMessage('DEBUG_SECTION_MEDIA_SESSION'));
                         addField('Title', state.metadata.title || getMessage('DEBUG_NA'));
@@ -3286,6 +3313,11 @@ function refreshDebugInfo() {
                 addField('Video Count', String(state.videoCount || 0));
                 addField('Shadow DOM', state.inShadowDom ? getMessage('DEBUG_YES') : getMessage('DEBUG_NO'));
 
+                if (state.emby) {
+                    addSection('Emby Detection');
+                    appendEmbyDiagnosticRows(elements.videoDebug, state.emby);
+                }
+
                 addSection(getMessage('DEBUG_SECTION_IDENTIFICATION'));
                 addField('URL', state.url);
                 addField('ID', state.id);
@@ -3313,9 +3345,73 @@ function refreshDebugInfo() {
     });
 }
 
+function appendEmbyDiagnosticRows(container, emby) {
+    const addRow = (label, value, color = null) => {
+        const row = document.createElement('div');
+        row.style.marginBottom = '3px';
+        if (color) row.style.color = color;
+        const b = document.createElement('b');
+        b.textContent = `${label}: `;
+        b.style.color = 'var(--text-muted)';
+        const span = document.createElement('span');
+        span.textContent = value;
+        span.style.wordBreak = 'break-all';
+        row.appendChild(b);
+        row.appendChild(span);
+        container.appendChild(row);
+    };
+    const detectedColor = emby.detected
+        ? 'var(--status-success-text)'
+        : (emby.jellyfinExcluded ? 'var(--status-warning-text)' : 'var(--text-muted)');
+    addRow('Emby detected', String(!!emby.detected), detectedColor);
+    addRow('Reason', emby.reason || 'none');
+    if (emby.appVersion) addRow('App version', emby.appVersion);
+    if (emby.markers) {
+        const m = emby.markers;
+        addRow(
+            'Markers',
+            `accent-emby=${!!m.accentEmby}, apploader.js=${!!m.appLoaderScript}, data-appversion=${!!m.hasAppVersion}, emby-dom=${!!m.embyElement}`
+        );
+    }
+    const upNextText = emby.upNextButtonVisible
+        ? 'visible'
+        : (emby.upNextButtonFound ? 'in DOM (hidden)' : 'not found');
+    addRow('Up-Next button', upNextText, emby.upNextButtonVisible ? 'var(--status-success-text)' : null);
+    addRow('Auto-Sync Next', String(!!emby.autoSyncEnabled));
+    addRow('Auto-Skip Emby', `${!!emby.autoSkipEnabled} (${emby.autoSkipStatus || 'idle'})`);
+    if (emby.lastAutoNextKey) addRow('Last auto-click', emby.lastAutoNextKey);
+}
+
+function refreshDevEmbyDiagnostics() {
+    const container = document.getElementById('devEmbyStatus');
+    const devToolsTab = document.getElementById('tab-devtools');
+    if (!container || !devToolsTab || !devToolsTab.classList.contains('active')) return;
+    chrome.runtime.sendMessage({ type: 'GET_STATUS' }, (res) => {
+        if (!res || !res.targetTabId) {
+            container.textContent = 'No video tab selected.';
+            return;
+        }
+        if (res.targetReady === false) {
+            container.textContent = res.targetActivationError || `${res.targetActivationState || 'pending'}…`;
+            return;
+        }
+        chrome.runtime.sendMessage({ type: 'GET_VIDEO_STATE', tabId: res.targetTabId }, (state) => {
+            if (!state || !state.emby) {
+                container.textContent = state?.error ? `Unavailable (${state.error})` : 'Unavailable on this tab.';
+                return;
+            }
+            container.innerHTML = '';
+            appendEmbyDiagnosticRows(container, state.emby);
+        });
+    });
+}
+
+document.getElementById('refreshEmbyDiagBtn')?.addEventListener('click', refreshDevEmbyDiagnostics);
+
 init();
 popupIntervals.push(setInterval(() => {
     if (isDevTabVisible) refreshLogs();
+    if (document.getElementById('tab-devtools')?.classList.contains('active')) refreshDevEmbyDiagnostics();
 }, 5000));
 
 window.addEventListener('unload', () => {
