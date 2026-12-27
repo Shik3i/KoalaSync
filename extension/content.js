@@ -350,6 +350,178 @@
     let episodeUnmountGraceTimer = null;
     let legacyPausedByLobby = false;
     let legacyLobbyVideo = null;
+    let embyAutoNextClickedKey = null;
+    let embyProgrammaticNextClickAt = 0;
+
+    // --- Emby-only Up-Next / "Next Episode" Support ---
+    // Detected strictly via Emby Web Client DOM markers so it works on any
+    // self-hosted domain/IP/port without affecting Jellyfin or other players.
+    function getEmbyDetectionDiagnostics() {
+        const empty = {
+            detected: false,
+            reason: 'no-document',
+            jellyfinExcluded: false,
+            appVersion: null,
+            markers: {
+                accentEmby: false,
+                appLoaderScript: false,
+                hasAppVersion: false,
+                embyElement: false
+            },
+            upNextButtonFound: false,
+            upNextButtonVisible: false,
+            autoSyncEnabled: !!_autoSyncEnabled,
+            lastAutoNextKey: embyAutoNextClickedKey || null
+        };
+        if (typeof document === 'undefined' || !document.documentElement) return empty;
+        const appMeta = document.querySelector('meta[name="application-name"]');
+        const metaContent = appMeta?.getAttribute?.('content') || '';
+        const appVersion = document.documentElement.getAttribute?.('data-appversion') || null;
+        const markers = {
+            accentEmby: !!document.documentElement.classList?.contains?.('accent-emby'),
+            appLoaderScript: !!document.querySelector('script[src*="apploader.js"]'),
+            hasAppVersion: !!document.documentElement.hasAttribute?.('data-appversion'),
+            embyElement: !!document.querySelector('.view-videoosd-videoosd, .btnPlayNextFromUpNext, [is="emby-scroller"], [is="emby-button"]')
+        };
+        const rawUpNextBtn = document.querySelector('.upNextContainer button.btnPlayNextFromUpNext');
+        const upNextButtonFound = !!rawUpNextBtn;
+        let reason = 'none';
+        let detected = false;
+        let jellyfinExcluded = false;
+        if (appMeta && /jellyfin/i.test(metaContent)) {
+            jellyfinExcluded = true;
+            reason = 'rejected:jellyfin-meta';
+        } else if (/\bjellyfin\b/i.test(document.title || '')) {
+            jellyfinExcluded = true;
+            reason = 'rejected:jellyfin-title';
+        } else if (markers.accentEmby) {
+            detected = true;
+            reason = 'accent-emby';
+        } else if (markers.appLoaderScript) {
+            detected = true;
+            reason = 'apploader.js';
+        } else if (markers.hasAppVersion && markers.embyElement) {
+            detected = true;
+            reason = 'data-appversion+emby-dom';
+        }
+        const upNextButtonVisible = detected && !!findVisibleEmbyNextEpisodeButton();
+        return {
+            detected,
+            reason,
+            jellyfinExcluded,
+            appVersion,
+            markers,
+            upNextButtonFound,
+            upNextButtonVisible,
+            autoSyncEnabled: !!_autoSyncEnabled,
+            lastAutoNextKey: embyAutoNextClickedKey || null
+        };
+    }
+
+    function isEmbyWebClient() {
+        return getEmbyDetectionDiagnostics().detected;
+    }
+
+    function isEmbyUpNextEvent(event) {
+        if (!event || !isEmbyWebClient()) return false;
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+        const nodes = path.length > 0 ? path : (event.target ? [event.target] : []);
+        for (const node of nodes) {
+            if (!node || typeof node !== 'object') continue;
+            if (node.classList?.contains?.('btnPlayNextFromUpNext') || node.classList?.contains?.('upNextContainer')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function findVisibleEmbyNextEpisodeButton() {
+        const btn = document.querySelector('.upNextContainer button.btnPlayNextFromUpNext');
+        if (!btn || btn.disabled) return null;
+        const container = btn.closest('.upNextContainer');
+        if (container && container.classList.contains('hide')) return null;
+        const style = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+            ? window.getComputedStyle(btn)
+            : null;
+        if (style && (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0)) {
+            return null;
+        }
+        const rect = typeof btn.getBoundingClientRect === 'function' ? btn.getBoundingClientRect() : null;
+        if (rect && (rect.width <= 0 || rect.height <= 0)) return null;
+        return btn;
+    }
+
+    function findEmbyNextEpisodeButton() {
+        if (!isEmbyWebClient()) return null;
+        return findVisibleEmbyNextEpisodeButton();
+    }
+
+    function parseCanonicalEpisodeTuple(episodeId) {
+        if (typeof episodeId !== 'string') return null;
+        const se = episodeId.match(/^S(\d+)E(\d+)$/i);
+        if (se) return { kind: 'SE', season: Number(se[1]), episode: Number(se[2]) };
+        const ep = episodeId.match(/^EP(\d+)$/i);
+        if (ep) return { kind: 'EP', season: null, episode: Number(ep[1]) };
+        return null;
+    }
+
+    function isEmbyFollowableNextEpisode(localTitle, expectedTitle, expectedEpisodeId = null) {
+        if (!expectedTitle) return false;
+        if (localTitle && (sameEpisode(localTitle, expectedTitle) || sameEpisodeIdentity(localTitle, expectedTitle, expectedEpisodeId))) {
+            return false;
+        }
+        const localTuple = parseCanonicalEpisodeTuple(extractEpisodeId(localTitle));
+        const targetTuple = parseCanonicalEpisodeTuple(
+            (typeof expectedEpisodeId === 'string' && expectedEpisodeId) || extractEpisodeId(expectedTitle)
+        );
+        if (!localTuple || !targetTuple || localTuple.kind !== targetTuple.kind) return false;
+        if (targetTuple.kind === 'EP') {
+            return targetTuple.episode === localTuple.episode + 1;
+        }
+        return (targetTuple.season === localTuple.season && targetTuple.episode === localTuple.episode + 1)
+            || (targetTuple.season === localTuple.season + 1 && targetTuple.episode === 1);
+    }
+
+    function maybeAutoAdvanceEmbyUpNext(expectedTitle, expectedEpisodeId = null, transactionKey = expectedTitle) {
+        if (!isEmbyWebClient() || !_autoSyncEnabled || hcmDesynced || !transactionKey) return false;
+        if (embyAutoNextClickedKey === transactionKey) return false;
+        if (!isEmbyFollowableNextEpisode(getMediaTitle(), expectedTitle, expectedEpisodeId)) return false;
+        const nextBtn = findEmbyNextEpisodeButton();
+        if (!nextBtn) return false;
+        const video = findVideo();
+        embyAutoNextClickedKey = transactionKey;
+        embyProgrammaticNextClickAt = Date.now();
+        if (video) {
+            ensureEpisodeTransitionCandidate(video, 'emby_auto_next', {
+                nearBoundary: true,
+                transitionLike: true,
+                quarantineEvents: true
+            });
+        }
+        reportLog(`Emby: Auto-clicking Next Episode button for "${expectedTitle}"`, 'info');
+        nextBtn.click();
+        return true;
+    }
+
+    const handleEmbyNextEpisodeClick = (event) => {
+        if (!isEmbyWebClient() || !_autoSyncEnabled) return;
+        const path = typeof event?.composedPath === 'function' ? event.composedPath() : [];
+        const target = event?.target;
+        const clickedNext = path.some(node => node?.classList?.contains?.('btnPlayNextFromUpNext'))
+            || !!target?.closest?.('button.btnPlayNextFromUpNext');
+        if (!clickedNext) return;
+        if (Date.now() - embyProgrammaticNextClickAt < 1500) return;
+        const video = findVideo();
+        if (video) {
+            ensureEpisodeTransitionCandidate(video, 'emby_next_episode', {
+                nearBoundary: true,
+                transitionLike: true,
+                quarantineEvents: true
+            });
+        }
+        reportLog('Emby: Next Episode button clicked — quarantining transition events', 'info');
+    };
+    document.addEventListener('click', handleEmbyNextEpisodeClick, { capture: true, passive: true });
     let _pendingLobbyTitle = null; // Title we're waiting to match (from remote lobby)
     let lobbyPollTimer = null;
     let episodeSyncV2State = null;
@@ -432,7 +604,7 @@
         return false;
     }
     const _hcmGesture = (event) => {
-        if (isKoalaOwnUiEvent(event)) return;
+        if (isKoalaOwnUiEvent(event) || isEmbyUpNextEvent(event)) return;
         hcmLastUserGestureAt = Date.now();
     };
     document.addEventListener('keydown', _hcmGesture, { capture: true, passive: true });
@@ -1485,16 +1657,21 @@
 
         // Check immediately
         if (checkAndReportLobbyReady(expectedTitle)) return;
+        maybeAutoAdvanceEmbyUpNext(expectedTitle, null, `legacy:${expectedTitle}`);
 
         // Poll every 2 seconds — no log spam, internal only
         lobbyPollTimer = setInterval(() => {
-            checkAndReportLobbyReady(expectedTitle);
+            if (checkAndReportLobbyReady(expectedTitle)) return;
+            maybeAutoAdvanceEmbyUpNext(expectedTitle, null, `legacy:${expectedTitle}`);
         }, 2000);
     }
 
 
     function stopLobbyPoll() {
         _pendingLobbyTitle = null;
+        if (embyAutoNextClickedKey?.startsWith('legacy:')) {
+            embyAutoNextClickedKey = null;
+        }
         if (lobbyPollTimer) {
             clearInterval(lobbyPollTimer);
             lobbyPollTimer = null;
@@ -1584,6 +1761,7 @@
         if (!matches) {
             state.loadCandidateVideo = null;
             state.loadCandidateAt = 0;
+            maybeAutoAdvanceEmbyUpNext(state.expectedTitle, state.expectedEpisodeId, `v2:${state.transactionId}`);
             return;
         }
         if (state.loadCandidateVideo !== video) {
@@ -2667,7 +2845,9 @@
         if (message.type === 'GET_VIDEO_STATE') {
             const video = findVideo();
 
+            const emby = getEmbyDetectionDiagnostics();
             const platform = (() => {
+                if (emby.detected) return 'Emby';
                 const h = window.location.hostname.toLowerCase();
                 if (h === 'youtube.com' || h.endsWith('.youtube.com')) return 'YouTube';
                 if (h === 'youtube.googleapis.com'
@@ -2785,6 +2965,7 @@
                     inShadowDom,
                     inIframe,
                     platform,
+                    emby,
                     siteQuirk: getSiteQuirkDebug(video),
                     allVideos
                 });
@@ -2795,6 +2976,7 @@
                     inShadowDom,
                     inIframe,
                     platform,
+                    emby,
                     allVideos,
                     url: window.location.href,
                     pageTitle: document.title,
@@ -3665,6 +3847,7 @@
 
         document.removeEventListener('keydown', _hcmGesture, true);
         document.removeEventListener('pointerdown', _hcmGesture, true);
+        document.removeEventListener('click', handleEmbyNextEpisodeClick, true);
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         window.removeEventListener('pagehide', handlePageHide);
         window.removeEventListener('pageshow', handlePageShow);
