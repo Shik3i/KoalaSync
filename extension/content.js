@@ -581,7 +581,7 @@
                     embyAutoSkipLastStatus = 'idle';
                     return;
                 }
-                if (!res || res.status !== 'connected' || !res.roomId || res.episodeLobby?.active) {
+                if (!res || res.status !== 'connected' || !res.roomId || res.episodeLobby) {
                     embyAutoSkipLastStatus = 'idle';
                     return;
                 }
@@ -3746,6 +3746,7 @@
         if (destroyed) return;
         lastMutate = Date.now();
         observeSameOriginFrames();
+        if (_autoSkipEmbyEnabled) evaluateEmbyAutoSkip();
         const video = findVideo();
 
         if (!video && lastVideoSrc !== undefined) {
@@ -3837,7 +3838,6 @@
             if (observerTimeout) clearTimeout(observerTimeout);
             observerTimeout = setTimeout(checkVideo, 1000 - (now - lastMutate));
         }
-        if (_autoSkipEmbyEnabled) evaluateEmbyAutoSkip();
     });
     observer.observe(document.documentElement, {
         childList: true,
