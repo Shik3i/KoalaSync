@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { extractEpisodeId, sameEpisode, sameEpisodeIdentity } from './episode-utils.js';
 
 const extensionDir = path.dirname(fileURLToPath(import.meta.url));
 const contentSource = fs.readFileSync(path.join(extensionDir, 'content.js'), 'utf8');
@@ -113,16 +114,6 @@ describe('Emby-only Next Episode integration', () => {
     it('only auto-advances when the lobby targets the immediately following episode', () => {
         const tupleSrc = extractFunction('parseCanonicalEpisodeTuple');
         const followSrc = extractFunction('isEmbyFollowableNextEpisode');
-        const extractEpisodeId = (title) => {
-            if (!title) return null;
-            const se = title.match(/(?:S(?:eason|taffel)?\s*)(\d+)[^a-zA-Z0-9]*(?:E(?:pisode)?|Folge)\s*(\d+)/i);
-            if (se) return `S${String(se[1]).padStart(2, '0')}E${String(se[2]).padStart(2, '0')}`;
-            const ep = title.match(/(?:Episode|Folge|Ep\.?|#)\s*(\d+)/i);
-            if (ep) return `EP${String(ep[1]).padStart(3, '0')}`;
-            return null;
-        };
-        const sameEpisode = (a, b) => extractEpisodeId(a) === extractEpisodeId(b);
-        const sameEpisodeIdentity = (a, b, id) => (id ? extractEpisodeId(a) === id : sameEpisode(a, b));
 
         const check = new Function(
             'extractEpisodeId',
@@ -132,15 +123,154 @@ describe('Emby-only Next Episode integration', () => {
         )(extractEpisodeId, sameEpisode, sameEpisodeIdentity);
 
         expect(check('Show S01E01', 'Show S01E02', 'S01E02')).toBe(true);
+        expect(check('Show 1x01', 'Show S01E02', 'S01E02')).toBe(true);
         expect(check('Show S01E10', 'Show S02E01', 'S02E01')).toBe(true);
         expect(check('Show Episode 5', 'Show Episode 6', 'EP006')).toBe(true);
 
-        // Must NOT auto-click on same, backward, skipped (+2), or mismatched IDs
+        // Must NOT auto-click on same, backward, skipped (+2), or mismatched ID kinds
         expect(check('Show S01E02', 'Show S01E02', 'S01E02')).toBe(false);
         expect(check('Show S01E03', 'Show S01E02', 'S01E02')).toBe(false);
         expect(check('Show S01E01', 'Show S01E03', 'S01E03')).toBe(false);
         expect(check('Show Episode 5', 'Show S01E06', 'S01E06')).toBe(false);
         expect(check(null, 'Show S01E02', 'S01E02')).toBe(false);
+        // Episode-only progression still allows differing episode subtitles on Emby MediaSession
+        expect(check('Pilot S01E01', 'Cat in the Bag S01E02', 'S01E02')).toBe(true);
+    });
+
+    it('executes isEmbyUpNextEvent, maybeAutoAdvanceEmbyUpNext, and handleEmbyNextEpisodeClick cleanly', () => {
+        const diagSrc = extractFunction('getEmbyDetectionDiagnostics');
+        const isSrc = extractFunction('isEmbyWebClient');
+        const upNextEventSrc = extractFunction('isEmbyUpNextEvent');
+        const findVisibleSrc = extractFunction('findVisibleEmbyNextEpisodeButton');
+        const findBtnSrc = extractFunction('findEmbyNextEpisodeButton');
+        const tupleSrc = extractFunction('parseCanonicalEpisodeTuple');
+        const followSrc = extractFunction('isEmbyFollowableNextEpisode');
+        const autoAdvanceSrc = extractFunction('maybeAutoAdvanceEmbyUpNext');
+        const keySrc = extractFunction('getEmbyCurrentEpisodeKey');
+        const cancelSrc = extractFunction('cancelEmbyAutoSkipTimer');
+        const clickMatch = contentSource.match(/const handleEmbyNextEpisodeClick = \(event\) => \{[\s\S]*?\n    \};/);
+        expect(clickMatch).not.toBeNull();
+
+        let nowMs = 10_000;
+        let btnClicks = 0;
+        const quarantined = [];
+        const logs = [];
+        const btn = {
+            disabled: false,
+            closest: () => ({ classList: { contains: () => false } }),
+            getBoundingClientRect: () => ({ width: 140, height: 36 }),
+            click: () => { btnClicks++; }
+        };
+        const doc = {
+            title: 'Emby',
+            documentElement: {
+                classList: { contains: (c) => c === 'accent-emby' },
+                hasAttribute: (a) => a === 'data-appversion',
+                getAttribute: (a) => (a === 'data-appversion' ? '4.10.3.0' : null)
+            },
+            querySelector: (sel) => {
+                if (sel === 'meta[name="application-name"]') return null;
+                if (sel === '.upNextContainer button.btnPlayNextFromUpNext') return btn;
+                return null;
+            }
+        };
+
+        const realNow = Date.now;
+        Date.now = () => nowMs;
+        try {
+            const api = new Function(
+                'document', 'window', 'extractEpisodeId', 'sameEpisode', 'sameEpisodeIdentity',
+                'getMediaTitle', 'findVideo', 'ensureEpisodeTransitionCandidate', 'reportLog',
+                'clearTimeout',
+                `
+                let _autoSyncEnabled = true;
+                let _autoSkipEmbyEnabled = true;
+                let hcmDesynced = false;
+                let embyAutoNextClickedKey = null;
+                let embyProgrammaticNextClickAt = 0;
+                let embyAutoSkipTimer = null;
+                let embyAutoSkipEpisodeKey = null;
+                let embyAutoSkipPendingEpisodeKey = null;
+                let embyAutoSkipLastStatus = 'idle';
+                ${diagSrc}
+                ${isSrc}
+                ${upNextEventSrc}
+                ${findVisibleSrc}
+                ${findBtnSrc}
+                ${tupleSrc}
+                ${followSrc}
+                ${autoAdvanceSrc}
+                ${keySrc}
+                ${cancelSrc}
+                ${clickMatch[0]}
+                return {
+                    isEmbyUpNextEvent,
+                    maybeAutoAdvanceEmbyUpNext,
+                    handleEmbyNextEpisodeClick,
+                    getState: () => ({
+                        embyAutoNextClickedKey,
+                        embyAutoSkipEpisodeKey,
+                        embyAutoSkipLastStatus
+                    }),
+                    armTimer: (t) => { embyAutoSkipTimer = t; embyAutoSkipPendingEpisodeKey = 'S01E01'; embyAutoSkipLastStatus = 'pending'; }
+                };
+                `
+            )(
+                doc,
+                { getComputedStyle: () => ({ display: 'inline-flex', visibility: 'visible', opacity: '1' }) },
+                extractEpisodeId,
+                sameEpisode,
+                sameEpisodeIdentity,
+                () => 'Show S01E01',
+                () => ({ paused: false, ended: false }),
+                (_video, reason, opts) => { quarantined.push({ reason, opts }); },
+                (msg) => { logs.push(msg); },
+                () => {}
+            );
+
+            // isEmbyUpNextEvent matches both button and container via composedPath or target
+            expect(api.isEmbyUpNextEvent({ composedPath: () => [{ classList: { contains: (c) => c === 'btnPlayNextFromUpNext' } }] })).toBe(true);
+            expect(api.isEmbyUpNextEvent({ composedPath: () => [{ classList: { contains: (c) => c === 'upNextContainer' } }] })).toBe(true);
+            expect(api.isEmbyUpNextEvent({ composedPath: () => [{ classList: { contains: () => false } }] })).toBe(false);
+
+            // maybeAutoAdvanceEmbyUpNext clicks strictly once per transaction and debounces synthetic click event
+            expect(api.maybeAutoAdvanceEmbyUpNext('Show S01E02', 'S01E02', 'v2:tx-1')).toBe(true);
+            expect(btnClicks).toBe(1);
+            expect(quarantined).toHaveLength(1);
+            expect(quarantined[0].reason).toBe('emby_auto_next');
+            expect(api.maybeAutoAdvanceEmbyUpNext('Show S01E02', 'S01E02', 'v2:tx-1')).toBe(false);
+            expect(btnClicks).toBe(1);
+
+            // Synthetic click echoed within 1500ms must be ignored (no duplicate quarantine)
+            api.handleEmbyNextEpisodeClick({
+                composedPath: () => [{ classList: { contains: (c) => c === 'btnPlayNextFromUpNext' } }],
+                target: {}
+            });
+            expect(quarantined).toHaveLength(1);
+
+            // Manual Next click after 1500ms cancels pending auto-skip and quarantines transition
+            nowMs += 2000;
+            api.armTimer(42);
+            api.handleEmbyNextEpisodeClick({
+                composedPath: () => [{ classList: { contains: (c) => c === 'btnPlayNextFromUpNext' } }],
+                target: {}
+            });
+            expect(quarantined).toHaveLength(2);
+            expect(quarantined[1].reason).toBe('emby_next_episode');
+            expect(api.getState().embyAutoSkipLastStatus).toBe('idle');
+
+            // Keep Watching (.btnHideNext) cancels pending auto-skip and marks episode dismissed
+            api.armTimer(43);
+            api.handleEmbyNextEpisodeClick({
+                composedPath: () => [{ classList: { contains: (c) => c === 'btnHideNext' } }],
+                target: {}
+            });
+            expect(api.getState().embyAutoSkipEpisodeKey).toBe('S01E01');
+            expect(api.getState().embyAutoSkipLastStatus).toBe('dismissed');
+            expect(logs.some(line => line.includes('Keep Watching'))).toBe(true);
+        } finally {
+            Date.now = realNow;
+        }
     });
 
     it('wires Emby Up-Next button click quarantine, gesture exclusion, lobby hooks, diagnostics, and cleanup', () => {
@@ -159,6 +289,14 @@ describe('Emby-only Next Episode integration', () => {
         expect(contentSource).toContain('btnHideNext');
         expect(contentSource).toContain('cancelEmbyAutoSkipTimer');
         expect(contentSource).toContain('EMBY_AUTO_SKIP_DELAY_MS = 1000');
+
+        // EXT-02: evaluateEmbyAutoSkip must run inside throttled checkVideo(), not raw MutationObserver
+        const checkVideoSrc = extractFunction('checkVideo');
+        expect(checkVideoSrc.indexOf('evaluateEmbyAutoSkip()')).toBeGreaterThan(-1);
+        expect(checkVideoSrc.indexOf('evaluateEmbyAutoSkip()')).toBeLessThan(checkVideoSrc.indexOf('if (!video'));
+        const observerMatch = contentSource.match(/const observer = new MutationObserver\([\s\S]*?\n    \}\);/);
+        expect(observerMatch).not.toBeNull();
+        expect(observerMatch[0]).not.toContain('evaluateEmbyAutoSkip');
     });
 
     it('auto-skips only after 1s visibility delay with all guards enforced', () => {
@@ -298,6 +436,42 @@ describe('Emby-only Next Episode integration', () => {
         expect(hostOnlyGuest.api.evaluateEmbyAutoSkip()).toBe(true);
         hostOnlyGuest.fire();
         expect(hostOnlyGuest.getClicks()).toBe(0);
+
+        // EXT-01: real episodeLobbyForUi() shapes have NO .active property and must still block auto-skip
+        const legacyLobby = makeHarness({
+            status: {
+                episodeLobby: {
+                    expectedTitle: 'Show S01E02',
+                    initiatorPeerId: 'peer-2',
+                    readyPeers: ['peer-2'],
+                    createdAt: Date.now(),
+                    deadlineAt: Date.now() + 30000
+                }
+            }
+        });
+        expect(legacyLobby.api.evaluateEmbyAutoSkip()).toBe(true);
+        legacyLobby.fire();
+        expect(legacyLobby.getClicks()).toBe(0);
+        expect(legacyLobby.api.getStatus()).toBe('idle');
+
+        const v2Lobby = makeHarness({
+            status: {
+                episodeLobby: {
+                    expectedTitle: 'Show S01E02',
+                    initiatorPeerId: 'peer-2',
+                    readyPeers: ['peer-2'],
+                    createdAt: Date.now(),
+                    deadlineAt: Date.now() + 30000,
+                    mode: 'v2',
+                    phase: 'lobby',
+                    transactionId: 'tx-9'
+                }
+            }
+        });
+        expect(v2Lobby.api.evaluateEmbyAutoSkip()).toBe(true);
+        v2Lobby.fire();
+        expect(v2Lobby.getClicks()).toBe(0);
+        expect(v2Lobby.api.getStatus()).toBe('idle');
 
         // Keep Watching cancels auto-skip for the current episode
         const dismissed = makeHarness();
