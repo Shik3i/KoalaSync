@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "完整更新日志 (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "知道了",
   "CHANGELOG_CLOSE_BTN": "关闭更新日志",
-  "CHANGELOG_ITEM_1_TITLE": "弹窗内版本更新概览",
-  "CHANGELOG_ITEM_1_DESC": "更新后可立即查看重点变化，也可随时点击右上角的版本号重新打开。",
-  "CHANGELOG_ITEM_2_TITLE": "未读角标仅统计真实聊天消息",
-  "CHANGELOG_ITEM_2_DESC": "播放、暂停和跳转记录仍会显示在聊天时间线中，但不会再增加未读消息计数。",
-  "CHANGELOG_ITEM_3_TITLE": "剧集大厅等待超时延长至 5 分钟",
-  "CHANGELOG_ITEM_3_DESC": "切换下一集时大厅最多等待 5 分钟，避免因有人未跳过片尾而提前超时。",
+  "CHANGELOG_ITEM_1_TITLE": "支持 Emby 下一集与可选自动开始",
+  "CHANGELOG_ITEM_1_DESC": "在 Emby 中自动跟随切换下一集并减少误暂停，同时在播放与同步设置中新增可选的 1 秒自动跳过开关（默认关闭）。",
+  "CHANGELOG_ITEM_2_TITLE": "更可靠的剧集大厅与同步稳定性",
+  "CHANGELOG_ITEM_2_DESC": "优化换集检测逻辑，改善标签页关闭时的错误提示，并强化中继服务器的速率限制保护。",
+  "CHANGELOG_ITEM_3_TITLE": "交互式教程、聊天指南与更快的网站",
+  "CHANGELOG_ITEM_3_DESC": "弹窗顶部新增教程直达链接，完善 15 种语言的端到端加密聊天指南，并显著提升移动端流畅度。",
   "BTN_SYNC_DRIFT_TOOLTIP": "检测到不同步 — 点击同步所有成员"
 }

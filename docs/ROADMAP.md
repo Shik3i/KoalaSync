@@ -92,6 +92,13 @@
 
 ## ✅ Completed
 
+### Emby Next Episode support & optional auto-skip
+
+- **Priority:** P2
+- **Category:** Compatibility / Episode Transitions
+- **Completed:** v3.6.0
+- **Outcome:** Detects Emby Web Client strictly via DOM markers (rejecting Jellyfin so self-hosted domains work without URL rules). Clicking Emby's *Next Episode* button quarantines transition events against stray pauses, peers on Emby automatically follow the immediately next episode inside an active lobby, and an opt-in 1-second auto-skip toggle (default off under *Playback & Sync*) triggers the next episode when connected in a room (respecting *Keep Watching*, paused/ended playback, and `host-only` guests). Status and Dev tabs display live Emby detection diagnostics.
+
 ### Cross-origin frame video detection and control
 
 - **Priority:** P3

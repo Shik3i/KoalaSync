@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "Changelog completo (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "Percebido",
   "CHANGELOG_CLOSE_BTN": "Fechar novidades",
-  "CHANGELOG_ITEM_1_TITLE": "Destaques da versão no popup",
-  "CHANGELOG_ITEM_1_DESC": "Veja as principais novidades após uma atualização ou a qualquer momento clicando no número da versão.",
-  "CHANGELOG_ITEM_2_TITLE": "Contador de não lidas apenas para mensagens reais",
-  "CHANGELOG_ITEM_2_DESC": "Eventos de reprodução, pausa e avanço permanecem no histórico do chat sem aumentar as notificações por ler.",
-  "CHANGELOG_ITEM_3_TITLE": "Tempo limite de 5 minutos na sala de episódio",
-  "CHANGELOG_ITEM_3_DESC": "A sala de espera de episódio aguarda agora até 5 minutos na mudança de episódio caso alguém não salte os créditos finais.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby: próximo episódio e avanço automático opcional",
+  "CHANGELOG_ITEM_1_DESC": "Acompanha automaticamente o próximo episódio no Emby, evita pausas indevidas e adiciona uma opção de avanço após 1 s (desativada por predefinição).",
+  "CHANGELOG_ITEM_2_TITLE": "Sala de episódio e sincronização mais fiáveis",
+  "CHANGELOG_ITEM_2_DESC": "Melhor deteção de mudança de episódio, avisos mais claros quando um separador fecha e limitação de taxa reforçada no servidor relay.",
+  "CHANGELOG_ITEM_3_TITLE": "Tutorial interativo, guia do chat e site mais rápido",
+  "CHANGELOG_ITEM_3_DESC": "Link direto para o tutorial no cabeçalho, guia do chat encriptado em 15 idiomas e desempenho móvel muito mais fluido.",
   "BTN_SYNC_DRIFT_TOOLTIP": "Dessincronização detetada — clique para sincronizar todos"
 }

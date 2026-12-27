@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "Volledige changelog (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "Begrepen",
   "CHANGELOG_CLOSE_BTN": "Changelog sluiten",
-  "CHANGELOG_ITEM_1_TITLE": "Release-overzicht in de popup",
-  "CHANGELOG_ITEM_1_DESC": "Bekijk de belangrijkste vernieuwingen na een update of op elk moment door op het versienummer te klikken.",
-  "CHANGELOG_ITEM_2_TITLE": "Ongelezen-teller alleen voor echte berichten",
-  "CHANGELOG_ITEM_2_DESC": "Afspelen, pauzeren en spoelen blijven zichtbaar in de chat zonder de teller voor ongelezen berichten te verhogen.",
-  "CHANGELOG_ITEM_3_TITLE": "Afleveringslobby wacht nu tot 5 minuten",
-  "CHANGELOG_ITEM_3_DESC": "De afleveringslobby wacht bij een nieuwe aflevering nu tot 5 minuten zodat deze niet verloopt als iemand de aftiteling afkijkt.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby: volgende aflevering en optionele auto-skip",
+  "CHANGELOG_ITEM_1_DESC": "Volgt op Emby automatisch naar de volgende aflevering, voorkomt onbedoelde pauzes en voegt een optionele 1s-auto-skip-optie toe (standaard uit).",
+  "CHANGELOG_ITEM_2_TITLE": "Betrouwbaardere afleveringslobby & sync",
+  "CHANGELOG_ITEM_2_DESC": "Betere herkenning van afleveringswissels, duidelijkere meldingen bij gesloten tabbladen en aangescherpte rate-limiting op de relay.",
+  "CHANGELOG_ITEM_3_TITLE": "Interactieve uitleg, chatgids & snellere website",
+  "CHANGELOG_ITEM_3_DESC": "Directe link naar de handleiding in de popup, gids voor versleutelde kamerchat in 15 talen en merkbaar soepelere mobiele prestaties.",
   "BTN_SYNC_DRIFT_TOOLTIP": "Niet synchroon — klik om iedereen te synchroniseren"
 }

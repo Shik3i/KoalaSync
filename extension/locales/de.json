@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "Kompletter Changelog (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "Verstanden",
   "CHANGELOG_CLOSE_BTN": "Changelog schließen",
-  "CHANGELOG_ITEM_1_TITLE": "Release-Highlights direkt im Popup",
-  "CHANGELOG_ITEM_1_DESC": "Sieh dir wichtige Neuerungen nach einem Update oder jederzeit per Klick auf die Versionsnummer oben rechts an.",
-  "CHANGELOG_ITEM_2_TITLE": "Ungelesen-Zähler nur für echte Nachrichten",
-  "CHANGELOG_ITEM_2_DESC": "Play-, Pause- und Sprung-Ereignisse bleiben im Chatverlauf sichtbar, erhöhen aber nicht mehr den Ungelesen-Zähler.",
-  "CHANGELOG_ITEM_3_TITLE": "5 Minuten Timeout für die Episoden-Lobby",
-  "CHANGELOG_ITEM_3_DESC": "Die Episoden-Lobby wartet beim Folgenwechsel jetzt bis zu 5 Minuten, damit sie nicht mehr abbricht, wenn jemand das Outro nicht überspringt.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby: Nächste Episode & optionales Auto-Skip",
+  "CHANGELOG_ITEM_1_DESC": "Folgt auf Emby automatisch zur nächsten Episode, verhindert Fehlpausen und bietet einen optionalen 1s-Auto-Skip-Schalter unter Wiedergabe & Sync (Standard: aus).",
+  "CHANGELOG_ITEM_2_TITLE": "Zuverlässigere Episoden-Lobby & Sync",
+  "CHANGELOG_ITEM_2_DESC": "Verbesserte Folgenwechsel-Erkennung, klarere Hinweise bei geschlossenen Tabs und gehärtetes Rate-Limiting auf dem Relay-Server.",
+  "CHANGELOG_ITEM_3_TITLE": "Interaktive Anleitung, Chat-Guide & schnellere Website",
+  "CHANGELOG_ITEM_3_DESC": "Direkter Link zur Anleitung oben im Popup, ein Guide zum verschlüsselten Raum-Chat in 15 Sprachen und deutlich flüssigere Mobile-Performance.",
   "BTN_SYNC_DRIFT_TOOLTIP": "Asynchron erkannt — klicken, um alle zu synchronisieren"
 }

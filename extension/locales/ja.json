@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "全変更履歴 (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "確認",
   "CHANGELOG_CLOSE_BTN": "更新履歴を閉じる",
-  "CHANGELOG_ITEM_1_TITLE": "ポップアップ内の更新ハイライト",
-  "CHANGELOG_ITEM_1_DESC": "アップデート直後や、ヘッダーのバージョン番号をクリックしたときに最新の変更点を確認できます。",
-  "CHANGELOG_ITEM_2_TITLE": "未読バッジをチャットメッセージのみに限定",
-  "CHANGELOG_ITEM_2_DESC": "再生・一時停止・シークの履歴はチャット内に表示されたまま、未読バッジの件数には加算されなくなりました。",
-  "CHANGELOG_ITEM_3_TITLE": "エピソードロビーの待機時間を5分に延長",
-  "CHANGELOG_ITEM_3_DESC": "エンディングをスキップしない参加者がいてもタイムアウトしないよう、次の話への待機時間を最大5分に延長しました。",
+  "CHANGELOG_ITEM_1_TITLE": "Emby の次のエピソード対応と任意オートスキップ",
+  "CHANGELOG_ITEM_1_DESC": "Emby で次のエピソードを自動追従し、誤った一時停止を防ぎます。再生・同期設定に任意の 1 秒オートスキップ（初期設定オフ）を追加しました。",
+  "CHANGELOG_ITEM_2_TITLE": "エピソードロビーと同期の安定性向上",
+  "CHANGELOG_ITEM_2_DESC": "話数変更の検出改善、タブを閉じた際の分かりやすいエラー表示、中継サーバーのレート制限強化を行いました。",
+  "CHANGELOG_ITEM_3_TITLE": "インタラクティブな手順・チャット案内・高速化",
+  "CHANGELOG_ITEM_3_DESC": "ポップアップ上部から手順ページへ直接開けるようになり、15 言語の暗号化チャット案内とモバイル描画の快適さが向上しました。",
   "BTN_SYNC_DRIFT_TOOLTIP": "同期のずれを検出しました — クリックして全員を同期"
 }

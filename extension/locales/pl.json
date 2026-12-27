@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "Pełny changelog (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "Rozumiem",
   "CHANGELOG_CLOSE_BTN": "Zamknij listę zmian",
-  "CHANGELOG_ITEM_1_TITLE": "Podsumowanie zmian w oknie rozszerzenia",
-  "CHANGELOG_ITEM_1_DESC": "Sprawdź najważniejsze nowości po aktualizacji lub w dowolnej chwili, klikając numer wersji w nagłówku.",
-  "CHANGELOG_ITEM_2_TITLE": "Licznik nieprzeczytanych tylko dla wiadomości",
-  "CHANGELOG_ITEM_2_DESC": "Zdarzenia odtwarzania, pauzy i przewijania pozostają na czacie, ale nie zwiększają licznika nieprzeczytanych.",
-  "CHANGELOG_ITEM_3_TITLE": "5-minutowy limit czasu poczekalni odcinka",
-  "CHANGELOG_ITEM_3_DESC": "Poczekalnia odcinka czeka teraz do 5 minut przy zmianie odcinka, aby nie wygasała, gdy ktoś nie pominie napisów końcowych.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby: następny odcinek i opcjonalny auto-skip",
+  "CHANGELOG_ITEM_1_DESC": "Automatycznie przełącza na następny odcinek w Emby, zapobiega przypadkowym pauzom i dodaje opcję auto-skip po 1 s (domyślnie wyłączoną).",
+  "CHANGELOG_ITEM_2_TITLE": "Niezawodniejsze lobby odcinków i synchronizacja",
+  "CHANGELOG_ITEM_2_DESC": "Lepsze wykrywanie zmian odcinków, jaśniejsze komunikaty po zamknięciu karty i wzmocnione limity na serwerze relay.",
+  "CHANGELOG_ITEM_3_TITLE": "Interaktywny poradnik, opis czatu i szybsza strona",
+  "CHANGELOG_ITEM_3_DESC": "Bezpośredni link do poradnika w nagłówku okna, przewodnik po szyfrowanym czacie w 15 językach i płynniejsze działanie na telefonach.",
   "BTN_SYNC_DRIFT_TOOLTIP": "Wykryto rozsynchronizowanie — kliknij, aby zsynchronizować wszystkich"
 }

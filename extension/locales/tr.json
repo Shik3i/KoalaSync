@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "Tam değişiklik günlüğü (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "Anladım",
   "CHANGELOG_CLOSE_BTN": "Değişiklik günlüğünü kapat",
-  "CHANGELOG_ITEM_1_TITLE": "Açılır pencerede sürüm özeti",
-  "CHANGELOG_ITEM_1_DESC": "Güncelleme sonrasında veya istediğiniz zaman üstteki sürüm numarasına tıklayarak son yenilikleri görün.",
-  "CHANGELOG_ITEM_2_TITLE": "Okunmamış sayacı yalnızca gerçek mesajlar için",
-  "CHANGELOG_ITEM_2_DESC": "Oynatma, duraklatma ve sarma hareketleri sohbet geçmişinde görünmeye devam eder ancak okunmamış sayacını artırmaz.",
-  "CHANGELOG_ITEM_3_TITLE": "Bölüm lobisi zaman aşımı 5 dakikaya çıkarıldı",
-  "CHANGELOG_ITEM_3_DESC": "Bölüm lobisi artık geçişlerde 5 dakikaya kadar bekler; böylece biri kapanış jeneriğini atlamadığında süre dolmaz.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby: sonraki bölüm ve isteğe bağlı otomatik geçiş",
+  "CHANGELOG_ITEM_1_DESC": "Emby’de sonraki bölümü otomatik takip eder, hatalı duraklatmaları önler ve isteğe bağlı 1 sn otomatik başlatma seçeneği ekler (varsayılan kapalı).",
+  "CHANGELOG_ITEM_2_TITLE": "Daha güvenilir bölüm lobisi ve senkronizasyon",
+  "CHANGELOG_ITEM_2_DESC": "Geliştirilmiş bölüm geçişi algılama, kapanan sekmeler için daha net mesajlar ve relay sunucusunda güçlendirilmiş hız sınırlaması.",
+  "CHANGELOG_ITEM_3_TITLE": "Etkileşimli rehber, sohbet kılavuzu ve daha hızlı site",
+  "CHANGELOG_ITEM_3_DESC": "Açılır pencere başlığında doğrudan rehber bağlantısı, 15 dilde şifreli oda sohbeti rehberi ve çok daha akıcı mobil performans.",
   "BTN_SYNC_DRIFT_TOOLTIP": "Senkronizasyon kayması algılandı — herkesi eşitlemek için tıklayın"
 }

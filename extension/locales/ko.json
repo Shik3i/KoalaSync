@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "전체 변경 내역 (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "확인",
   "CHANGELOG_CLOSE_BTN": "변경 내역 닫기",
-  "CHANGELOG_ITEM_1_TITLE": "팝업 내 업데이트 요약",
-  "CHANGELOG_ITEM_1_DESC": "업데이트 후 또는 상단의 버전 번호를 클릭해 언제든지 최신 변경 사항을 확인할 수 있습니다.",
-  "CHANGELOG_ITEM_2_TITLE": "실제 채팅 메시지에만 읽지 않음 배지 표시",
-  "CHANGELOG_ITEM_2_DESC": "재생, 일시정지, 탐색 기록은 채팅 타임라인에 남지만 읽지 않은 메시지 수는 증가시키지 않습니다.",
-  "CHANGELOG_ITEM_3_TITLE": "에피소드 로비 대기 시간 5분으로 연장",
-  "CHANGELOG_ITEM_3_DESC": "다른 참가자가 엔딩을 건너뛰지 않아도 시간 초과되지 않도록 다음 화 대기 시간이 최대 5분으로 늘어났습니다.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby 다음 에피소드 지원 및 선택형 자동 시작",
+  "CHANGELOG_ITEM_1_DESC": "Emby에서 다음 에피소드를 자동으로 따라가고 오작동 일시정지를 줄이며, 재생 및 동기화 설정에 1초 자동 시작 옵션(기본 꺼짐)을 추가했습니다.",
+  "CHANGELOG_ITEM_2_TITLE": "더 안정적인 에피소드 로비 및 동기화",
+  "CHANGELOG_ITEM_2_DESC": "에피소드 변경 감지 개선, 탭 종료 시 더 명확한 오류 안내, 릴레이 서버의 요청 제한 강화를 적용했습니다.",
+  "CHANGELOG_ITEM_3_TITLE": "대화형 가이드, 채팅 안내 및 더 빠른 웹사이트",
+  "CHANGELOG_ITEM_3_DESC": "팝업 상단에 가이드 링크를 추가했고, 15개 언어의 암호화 채팅 안내와 모바일 성능이 크게 향상되었습니다.",
   "BTN_SYNC_DRIFT_TOOLTIP": "동기화 어긋남 감지됨 — 클릭하여 모두 동기화"
 }

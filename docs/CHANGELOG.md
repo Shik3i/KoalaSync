@@ -5,6 +5,22 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
+## [v3.6.0] — 2026-12-27
+
+### Added
+- **Extension: Emby Next Episode support & opt-in 1s auto-skip** — Detects the Emby Web Client via DOM markers (explicitly rejecting Jellyfin) on any self-hosted domain/port. Quarantines manual *Next Episode* clicks to prevent stray pauses, automatically follows the strictly next episode during an active room lobby, adds an opt-in **Emby: Auto-Skip Next Episode** setting (default off under *Playback & Sync*) that clicks *Next Episode* 1 second after it appears while connected in a room (respecting *Keep Watching*, paused/ended state, active lobbies, and `host-only` guests), and exposes live Emby detection diagnostics in the Status and Dev tabs.
+- **Extension: Tutorial link in popup header** — Opens the localized step-by-step tutorial page directly from the popup header.
+- **Website: Interactive 15-language tutorial sandbox & error reference page** — Added `/tutorial` (including a 1:1 popup sandbox, clarity strip, encrypted room chat guide with `#chat` deep-link, privacy link, and `FAQPage` JSON-LD), an animated join-page tutorial, and `/errors`.
+
+### Changed
+- **Website: Mobile & desktop rendering performance** — Replaced the live SVG `feTurbulence` film grain with a static PNG data URI, removed scroll-driven blurs and heavy `hue-rotate`/`box-shadow` loops, paused offscreen hero/demo animations via `IntersectionObserver`, and throttled scroll-hash updates (`data-hash-track="false"` on `/tutorial#chat`).
+- **Extension & Relay: Audit remediation & Episode Lobby hardening** — Hardened Episode Sync v2 intent classification and keyframe tolerance, added SPA/video-swap grace handling and clearer vanished-tab errors, fixed rate-limiter cap eviction to scan past live entries (`server/rate-limiter.js`), and documented `TRUST_PROXY=2` for two-hop proxy chains in `server/.env.example` and `server/README.md`.
+
+### Security
+- **Dependencies & hardening** — Updated vulnerable npm dependencies including patched `css-what` and `vite` overrides, plus full audit remediations across server, extension, and website.
+
+---
+
 ## [v3.5.0] — 2026-11-12
 
 ### Added

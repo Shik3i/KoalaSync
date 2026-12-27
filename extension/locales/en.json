@@ -343,11 +343,11 @@
   "CHANGELOG_GITHUB_LINK": "Full changelog (EN) ↗",
   "CHANGELOG_DISMISS_BTN": "Got it",
   "CHANGELOG_CLOSE_BTN": "Close changelog",
-  "CHANGELOG_ITEM_1_TITLE": "In-popup release highlights",
-  "CHANGELOG_ITEM_1_DESC": "See key updates right after a new release, or anytime by clicking the version number in the header.",
-  "CHANGELOG_ITEM_2_TITLE": "Unread badge only for real chat messages",
-  "CHANGELOG_ITEM_2_DESC": "Play, pause, and seek events stay in the chat timeline without inflating the unread notification badge.",
-  "CHANGELOG_ITEM_3_TITLE": "5-minute Episode Lobby timeout",
-  "CHANGELOG_ITEM_3_DESC": "The episode lobby now waits up to 5 minutes during transitions so skipping an outro no longer times out while others finish the credits.",
+  "CHANGELOG_ITEM_1_TITLE": "Emby Next Episode & optional auto-skip",
+  "CHANGELOG_ITEM_1_DESC": "Follows the next episode automatically on Emby, avoids stray pauses, and adds an optional 1-second auto-skip toggle under Playback & Sync (off by default).",
+  "CHANGELOG_ITEM_2_TITLE": "More reliable Episode Lobby & sync",
+  "CHANGELOG_ITEM_2_DESC": "Improved episode-change detection, safer vanished-tab error messages, and hardened relay rate limiting for smoother watch parties.",
+  "CHANGELOG_ITEM_3_TITLE": "Interactive tutorial, chat guide & faster site",
+  "CHANGELOG_ITEM_3_DESC": "New step-by-step tutorial link right in the popup header, an encrypted room chat guide across all 15 languages, and noticeably smoother mobile performance.",
   "BTN_SYNC_DRIFT_TOOLTIP": "Out of sync detected — click to sync everyone"
 }
