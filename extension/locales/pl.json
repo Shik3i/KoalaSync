@@ -109,6 +109,8 @@
   "BLACKLIST_STATUS_DEFAULTS": "Przywrócono domyślną listę domen.",
   "LABEL_AUTO_SYNC_NEXT": "Auto-sync następnego odcinka",
   "LABEL_AUTO_SYNC_NEXT_TOOLTIP": "Automatycznie wstrzymuje i czeka na wszystkich uczestników po zmianie odcinka, a następnie uruchamia się wspólnie.",
+  "LABEL_AUTO_SKIP_EMBY_NEXT": "Emby: automatycznie włączaj następny odcinek",
+  "LABEL_AUTO_SKIP_EMBY_NEXT_TOOLTIP": "Tylko Emby: w pokoju automatycznie klika Następny odcinek 1 sekundę po pojawieniu się przycisku (wymaga też automatycznej synchronizacji odcinków).",
   "LABEL_AUTO_COPY_INVITE": "Auto-kopiowanie zaproszenia",
   "LABEL_AUTO_COPY_INVITE_TOOLTIP": "Automatycznie kopiuje link zaproszenia do schowka po utworzeniu nowego pokoju.",
   "LABEL_NOTIFICATIONS": "Powiadomienia przeglądarki",

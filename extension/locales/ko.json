@@ -109,6 +109,8 @@
   "BLACKLIST_STATUS_DEFAULTS": "기본 도메인 목록을 복원했습니다.",
   "LABEL_AUTO_SYNC_NEXT": "다음 에피소드 자동 동기화",
   "LABEL_AUTO_SYNC_NEXT_TOOLTIP": "에피소드가 변경되면 자동으로 일시정지하고 모든 참여자를 기다린 후 함께 동기화하여 시작합니다.",
+  "LABEL_AUTO_SKIP_EMBY_NEXT": "Emby: 다음 에피소드 자동 시작",
+  "LABEL_AUTO_SKIP_EMBY_NEXT_TOOLTIP": "Emby 전용: 방에 연결된 상태에서 버튼이 표시된 지 1초 후 ‘다음 에피소드’를 자동으로 클릭합니다(다음 에피소드 자동 동기화도 필요).",
   "LABEL_AUTO_COPY_INVITE": "초대 링크 자동 복사",
   "LABEL_AUTO_COPY_INVITE_TOOLTIP": "새 방을 만들 때 초대 링크를 클립보드에 자동으로 복사합니다.",
   "LABEL_NOTIFICATIONS": "브라우저 알림",

@@ -109,6 +109,8 @@
   "BLACKLIST_STATUS_DEFAULTS": "Lista de domínios predefinida restaurada.",
   "LABEL_AUTO_SYNC_NEXT": "Sincro auto do próximo episódio",
   "LABEL_AUTO_SYNC_NEXT_TOOLTIP": "Pausa automaticamente e aguarda por todos ao mudar de episódio.",
+  "LABEL_AUTO_SKIP_EMBY_NEXT": "Emby: avançar automaticamente para o próximo episódio",
+  "LABEL_AUTO_SKIP_EMBY_NEXT_TOOLTIP": "Apenas Emby: clica automaticamente em Próximo episódio 1 segundo após aparecer numa sala (requer também sincronização automática).",
   "LABEL_AUTO_COPY_INVITE": "Copiar convite automaticamente",
   "LABEL_AUTO_COPY_INVITE_TOOLTIP": "Copia automaticamente o link para a área de transferência ao criar uma nova sala.",
   "LABEL_NOTIFICATIONS": "Notificações do navegador",

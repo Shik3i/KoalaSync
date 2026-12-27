@@ -109,6 +109,8 @@
   "BLACKLIST_STATUS_DEFAULTS": "Default domain list restored.",
   "LABEL_AUTO_SYNC_NEXT": "Auto-Sync Next Episode",
   "LABEL_AUTO_SYNC_NEXT_TOOLTIP": "Pauses automatically and waits for all peers when an episode changes, then sync-starts together.",
+  "LABEL_AUTO_SKIP_EMBY_NEXT": "Emby: Auto-Skip Next Episode",
+  "LABEL_AUTO_SKIP_EMBY_NEXT_TOOLTIP": "Emby only: clicks Next Episode automatically 1 second after the button appears while connected in a room (also requires Auto-Sync Next Episode).",
   "LABEL_AUTO_COPY_INVITE": "Auto-Copy Invite Link",
   "LABEL_AUTO_COPY_INVITE_TOOLTIP": "Automatically copies the invite link to your clipboard when creating a new room.",
   "LABEL_NOTIFICATIONS": "Browser Notifications",

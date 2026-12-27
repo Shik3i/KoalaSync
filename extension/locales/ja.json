@@ -109,6 +109,8 @@
   "BLACKLIST_STATUS_DEFAULTS": "既定のドメインリストを復元しました。",
   "LABEL_AUTO_SYNC_NEXT": "次のエピソードを自動同期",
   "LABEL_AUTO_SYNC_NEXT_TOOLTIP": "エピソード変更時に自動的に一時停止して全員を待ち、準備ができたら同時に再生を開始します。",
+  "LABEL_AUTO_SKIP_EMBY_NEXT": "Emby：次のエピソードを自動開始",
+  "LABEL_AUTO_SKIP_EMBY_NEXT_TOOLTIP": "Emby 専用：ルーム接続中にボタン表示の 1 秒後、「次のエピソード」を自動でクリックします（「次のエピソードを自動同期」も必要）。",
   "LABEL_AUTO_COPY_INVITE": "招待リンク自動コピー",
   "LABEL_AUTO_COPY_INVITE_TOOLTIP": "新規ルーム作成時に招待リンクをクリップボードに自動コピーします。",
   "LABEL_NOTIFICATIONS": "ブラウザ通知",

@@ -352,6 +352,12 @@
     let legacyLobbyVideo = null;
     let embyAutoNextClickedKey = null;
     let embyProgrammaticNextClickAt = 0;
+    const EMBY_AUTO_SKIP_DELAY_MS = 1000;
+    let _autoSkipEmbyEnabled = false;
+    let embyAutoSkipTimer = null;
+    let embyAutoSkipEpisodeKey = null;
+    let embyAutoSkipPendingEpisodeKey = null;
+    let embyAutoSkipLastStatus = 'idle';
 
     // --- Emby-only Up-Next / "Next Episode" Support ---
     // Detected strictly via Emby Web Client DOM markers so it works on any
@@ -371,6 +377,8 @@
             upNextButtonFound: false,
             upNextButtonVisible: false,
             autoSyncEnabled: !!_autoSyncEnabled,
+            autoSkipEnabled: !!_autoSkipEmbyEnabled,
+            autoSkipStatus: embyAutoSkipLastStatus,
             lastAutoNextKey: embyAutoNextClickedKey || null
         };
         if (typeof document === 'undefined' || !document.documentElement) return empty;
@@ -414,6 +422,8 @@
             upNextButtonFound,
             upNextButtonVisible,
             autoSyncEnabled: !!_autoSyncEnabled,
+            autoSkipEnabled: !!_autoSkipEmbyEnabled,
+            autoSkipStatus: embyAutoSkipLastStatus,
             lastAutoNextKey: embyAutoNextClickedKey || null
         };
     }
@@ -503,14 +513,128 @@
         return true;
     }
 
+    function getEmbyCurrentEpisodeKey() {
+        const title = getMediaTitle();
+        if (!title) return null;
+        return extractEpisodeId(title) || title;
+    }
+
+    function cancelEmbyAutoSkipTimer(nextStatus = null) {
+        if (embyAutoSkipTimer) {
+            clearTimeout(embyAutoSkipTimer);
+            embyAutoSkipTimer = null;
+        }
+        embyAutoSkipPendingEpisodeKey = null;
+        if (nextStatus) embyAutoSkipLastStatus = nextStatus;
+    }
+
+    function evaluateEmbyAutoSkip() {
+        if (destroyed || pageSuspended || !_autoSyncEnabled || !_autoSkipEmbyEnabled || !isEmbyWebClient()) {
+            cancelEmbyAutoSkipTimer('idle');
+            return false;
+        }
+        if (hcmDesynced || hcmIsGuestGated() || episodeSyncV2State || _pendingLobbyTitle) {
+            cancelEmbyAutoSkipTimer('idle');
+            return false;
+        }
+        const episodeKey = getEmbyCurrentEpisodeKey();
+        if (!episodeKey || embyAutoSkipEpisodeKey === episodeKey) {
+            cancelEmbyAutoSkipTimer();
+            return false;
+        }
+        const video = findVideo();
+        if (!video || video.paused || video.ended) {
+            cancelEmbyAutoSkipTimer('idle');
+            return false;
+        }
+        if (!findVisibleEmbyNextEpisodeButton()) {
+            cancelEmbyAutoSkipTimer('idle');
+            return false;
+        }
+        if (embyAutoSkipTimer && embyAutoSkipPendingEpisodeKey === episodeKey) {
+            return true;
+        }
+        cancelEmbyAutoSkipTimer();
+        embyAutoSkipPendingEpisodeKey = episodeKey;
+        embyAutoSkipLastStatus = 'pending';
+        embyAutoSkipTimer = setTimeout(() => {
+            embyAutoSkipTimer = null;
+            embyAutoSkipPendingEpisodeKey = null;
+            if (destroyed || pageSuspended || !_autoSyncEnabled || !_autoSkipEmbyEnabled || !isEmbyWebClient()) {
+                embyAutoSkipLastStatus = 'idle';
+                return;
+            }
+            if (hcmDesynced || hcmIsGuestGated() || episodeSyncV2State || _pendingLobbyTitle) {
+                embyAutoSkipLastStatus = 'idle';
+                return;
+            }
+            if (getEmbyCurrentEpisodeKey() !== episodeKey || embyAutoSkipEpisodeKey === episodeKey) {
+                return;
+            }
+            const currentVideo = findVideo();
+            if (!currentVideo || currentVideo.paused || currentVideo.ended || !findVisibleEmbyNextEpisodeButton()) {
+                embyAutoSkipLastStatus = 'idle';
+                return;
+            }
+            runtimeMessage({ type: 'GET_STATUS' }, (res) => {
+                if (destroyed || pageSuspended || chrome.runtime.lastError || !_autoSyncEnabled || !_autoSkipEmbyEnabled) {
+                    embyAutoSkipLastStatus = 'idle';
+                    return;
+                }
+                if (!res || res.status !== 'connected' || !res.roomId || res.episodeLobby?.active) {
+                    embyAutoSkipLastStatus = 'idle';
+                    return;
+                }
+                if (res.controlMode === 'host-only' && !res.amController) {
+                    embyAutoSkipLastStatus = 'idle';
+                    return;
+                }
+                if (hcmDesynced || hcmIsGuestGated() || episodeSyncV2State || _pendingLobbyTitle) {
+                    embyAutoSkipLastStatus = 'idle';
+                    return;
+                }
+                if (getEmbyCurrentEpisodeKey() !== episodeKey || embyAutoSkipEpisodeKey === episodeKey) {
+                    return;
+                }
+                const liveVideo = findVideo();
+                const liveBtn = findVisibleEmbyNextEpisodeButton();
+                if (!liveVideo || liveVideo.paused || liveVideo.ended || !liveBtn) {
+                    embyAutoSkipLastStatus = 'idle';
+                    return;
+                }
+                embyAutoSkipEpisodeKey = episodeKey;
+                embyAutoSkipLastStatus = 'clicked';
+                embyProgrammaticNextClickAt = Date.now();
+                ensureEpisodeTransitionCandidate(liveVideo, 'emby_auto_skip', {
+                    nearBoundary: true,
+                    transitionLike: true,
+                    quarantineEvents: true
+                });
+                reportLog(`Emby: Auto-clicking Next Episode after ${EMBY_AUTO_SKIP_DELAY_MS}ms delay`, 'info');
+                liveBtn.click();
+            });
+        }, EMBY_AUTO_SKIP_DELAY_MS);
+        return true;
+    }
+
     const handleEmbyNextEpisodeClick = (event) => {
         if (!isEmbyWebClient() || !_autoSyncEnabled) return;
         const path = typeof event?.composedPath === 'function' ? event.composedPath() : [];
         const target = event?.target;
+        const clickedHide = path.some(node => node?.classList?.contains?.('btnHideNext'))
+            || !!target?.closest?.('button.btnHideNext');
+        if (clickedHide) {
+            embyAutoSkipEpisodeKey = getEmbyCurrentEpisodeKey() || '__current__';
+            cancelEmbyAutoSkipTimer('dismissed');
+            reportLog('Emby: Keep Watching clicked — auto-skip cancelled for this episode', 'info');
+            return;
+        }
         const clickedNext = path.some(node => node?.classList?.contains?.('btnPlayNextFromUpNext'))
             || !!target?.closest?.('button.btnPlayNextFromUpNext');
         if (!clickedNext) return;
         if (Date.now() - embyProgrammaticNextClickAt < 1500) return;
+        embyAutoSkipEpisodeKey = getEmbyCurrentEpisodeKey() || embyAutoSkipEpisodeKey;
+        cancelEmbyAutoSkipTimer('idle');
         const video = findVideo();
         if (video) {
             ensureEpisodeTransitionCandidate(video, 'emby_next_episode', {
@@ -531,10 +655,11 @@
     let _audioSettings = null;
     let _audioProcessingAllowed = true;
 
-    // Cache the autoSyncNextEpisode setting (local-only; never read from sync)
-    chrome.storage.local.get(['autoSyncNextEpisode', 'audioSettings'], (data) => {
+    // Cache the autoSyncNextEpisode / autoSkipEmbyNextEpisode settings (local-only; never read from sync)
+    chrome.storage.local.get(['autoSyncNextEpisode', 'autoSkipEmbyNextEpisode', 'audioSettings'], (data) => {
         if (destroyed) return;
         _autoSyncEnabled = data.autoSyncNextEpisode !== false;
+        _autoSkipEmbyEnabled = data.autoSkipEmbyNextEpisode === true;
         _audioSettings = mergeAudioSettings(data.audioSettings);
         const video = findVideo();
         if (video && _audioProcessingAllowed) applyAudioSettings(video, _audioSettings);
@@ -544,8 +669,17 @@
         if (area === 'local' && changes.autoSyncNextEpisode) {
             _autoSyncEnabled = changes.autoSyncNextEpisode.newValue !== false;
             if (!_autoSyncEnabled) {
+                cancelEmbyAutoSkipTimer('idle');
                 clearEpisodeTransitionCandidate({ commitCurrentTitle: true });
                 flushEpisodeTransitionQuarantine();
+            }
+        }
+        if (area === 'local' && changes.autoSkipEmbyNextEpisode) {
+            _autoSkipEmbyEnabled = changes.autoSkipEmbyNextEpisode.newValue === true;
+            if (!_autoSkipEmbyEnabled) {
+                cancelEmbyAutoSkipTimer('idle');
+            } else {
+                evaluateEmbyAutoSkip();
             }
         }
         if (area === 'local' && changes.audioSettings) {
@@ -3703,6 +3837,7 @@
             if (observerTimeout) clearTimeout(observerTimeout);
             observerTimeout = setTimeout(checkVideo, 1000 - (now - lastMutate));
         }
+        if (_autoSkipEmbyEnabled) evaluateEmbyAutoSkip();
     });
     observer.observe(document.documentElement, {
         childList: true,
@@ -3826,6 +3961,7 @@
         if (proactiveHeartbeatTimeout) { clearTimeout(proactiveHeartbeatTimeout); proactiveHeartbeatTimeout = null; }
         stopLobbyPoll();
         stopEpisodeSyncV2Poll();
+        cancelEmbyAutoSkipTimer('idle');
         episodeSyncV2Generation++;
         episodeSyncV2State = null;
         hcmDeferredSnapPending = false;
@@ -3897,6 +4033,7 @@
         if (title && lastKnownMediaTitle && !sameEpisode(title, lastKnownMediaTitle)) {
             checkEpisodeTransition('metadata_poll');
         }
+        if (_autoSkipEmbyEnabled) evaluateEmbyAutoSkip();
     }, 2000);
 
     // Episode Auto-Sync: Boot recovery — check if background has an active lobby

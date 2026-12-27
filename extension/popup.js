@@ -98,6 +98,7 @@ const elements = {
     playBtn: document.getElementById('playBtn'),
     pauseBtn: document.getElementById('pauseBtn'),
     autoSyncNextEpisode: document.getElementById('autoSyncNextEpisode'),
+    autoSkipEmbyNextEpisode: document.getElementById('autoSkipEmbyNextEpisode'),
     chatEnabled: document.getElementById('chatEnabled'),
     chatNotifications: document.getElementById('chatNotifications'),
     chatPosition: document.getElementById('chatPosition'),
@@ -382,7 +383,7 @@ function setRoomRefreshCooldown() {
 async function init() {
     // Local-only by design — settings and room credentials never come from
     // storage.sync (only onboardingComplete, dismissedHints, and lastReadChangelogVersion live there).
-    const localData = await chrome.storage.local.get(['serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey', 'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username', 'filterNoise', 'autoSyncNextEpisode', 'sendTabTitle', 'shareVideoUrl', 'mediaTitlePrivacyMode', 'titlePrivacyMode', 'forceSyncMode', 'browserNotifications', 'autoCopyInvite', 'locale', 'audioSettings', 'activeTab', 'themeMode', 'themePalette']);
+    const localData = await chrome.storage.local.get(['serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey', 'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username', 'filterNoise', 'autoSyncNextEpisode', 'autoSkipEmbyNextEpisode', 'sendTabTitle', 'shareVideoUrl', 'mediaTitlePrivacyMode', 'titlePrivacyMode', 'forceSyncMode', 'browserNotifications', 'autoCopyInvite', 'locale', 'audioSettings', 'activeTab', 'themeMode', 'themePalette']);
 
     let activeLang = localData.locale;
     if (!activeLang) {
@@ -415,6 +416,10 @@ async function init() {
     if (elements.filterNoise) elements.filterNoise.checked = localData.filterNoise !== false;
     renderBlacklistEditor(await readBlacklistOverrides());
     if (elements.autoSyncNextEpisode) elements.autoSyncNextEpisode.checked = localData.autoSyncNextEpisode !== false;
+    if (elements.autoSkipEmbyNextEpisode) {
+        elements.autoSkipEmbyNextEpisode.checked = localData.autoSkipEmbyNextEpisode === true;
+        elements.autoSkipEmbyNextEpisode.disabled = localData.autoSyncNextEpisode === false;
+    }
     if (elements.chatEnabled) elements.chatEnabled.checked = localData.chatEnabled === true;
     if (elements.chatNotifications) elements.chatNotifications.checked = localData.chatNotifications !== false;
     if (elements.chatPosition) elements.chatPosition.value = ['left', 'detached'].includes(localData.chatPosition) ? localData.chatPosition : 'right';
@@ -1871,8 +1876,16 @@ if (elements.blacklistReset) {
 }
 
 elements.autoSyncNextEpisode.addEventListener('change', () => {
-    chrome.storage.local.set({ autoSyncNextEpisode: elements.autoSyncNextEpisode.checked });
+    const enabled = elements.autoSyncNextEpisode.checked;
+    chrome.storage.local.set({ autoSyncNextEpisode: enabled });
+    if (elements.autoSkipEmbyNextEpisode) elements.autoSkipEmbyNextEpisode.disabled = !enabled;
 });
+
+if (elements.autoSkipEmbyNextEpisode) {
+    elements.autoSkipEmbyNextEpisode.addEventListener('change', () => {
+        chrome.storage.local.set({ autoSkipEmbyNextEpisode: elements.autoSkipEmbyNextEpisode.checked });
+    });
+}
 
 function syncChatSettingsState() {
     const enabled = elements.chatEnabled?.checked === true;
@@ -3365,6 +3378,7 @@ function appendEmbyDiagnosticRows(container, emby) {
         : (emby.upNextButtonFound ? 'in DOM (hidden)' : 'not found');
     addRow('Up-Next button', upNextText, emby.upNextButtonVisible ? 'var(--status-success-text)' : null);
     addRow('Auto-Sync Next', String(!!emby.autoSyncEnabled));
+    addRow('Auto-Skip Emby', `${!!emby.autoSkipEnabled} (${emby.autoSkipStatus || 'idle'})`);
     if (emby.lastAutoNextKey) addRow('Last auto-click', emby.lastAutoNextKey);
 }
 

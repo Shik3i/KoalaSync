@@ -109,6 +109,8 @@
   "BLACKLIST_STATUS_DEFAULTS": "Varsayılan alan adı listesi geri yüklendi.",
   "LABEL_AUTO_SYNC_NEXT": "Sonraki Bölümü Otomatik Eşitle",
   "LABEL_AUTO_SYNC_NEXT_TOOLTIP": "Bir bölüm değiştiğinde otomatik olarak duraklatılır ve tüm bağlantıların hazır olmasını bekler, ardından birlikte senkronize olarak başlar.",
+  "LABEL_AUTO_SKIP_EMBY_NEXT": "Emby: sonraki bölümü otomatik başlat",
+  "LABEL_AUTO_SKIP_EMBY_NEXT_TOOLTIP": "Yalnızca Emby: bir odadayken düğme göründükten 1 saniye sonra Sonraki Bölüm düğmesine otomatik tıklar (otomatik bölüm senkronu da gerekir).",
   "LABEL_AUTO_COPY_INVITE": "Davet Linkini Otomatik Kopyala",
   "LABEL_AUTO_COPY_INVITE_TOOLTIP": "Yeni bir oda oluşturulduğunda davet bağlantısını panoya otomatik olarak kopyalar.",
   "LABEL_NOTIFICATIONS": "Tarayıcı Bildirimleri",

@@ -27,13 +27,15 @@ describe('Emby-only Next Episode integration', () => {
         const isSrc = extractFunction('isEmbyWebClient');
         const findVisibleSrc = extractFunction('findVisibleEmbyNextEpisodeButton');
         const findBtnSrc = extractFunction('findEmbyNextEpisodeButton');
-        const evalWithDoc = (doc, { autoSync = true, lastKey = null } = {}) => new Function(
+        const evalWithDoc = (doc, { autoSync = true, autoSkip = false, autoSkipStatus = 'idle', lastKey = null } = {}) => new Function(
             'document',
             'window',
             '_autoSyncEnabled',
+            '_autoSkipEmbyEnabled',
+            'embyAutoSkipLastStatus',
             'embyAutoNextClickedKey',
             `${diagSrc}\n${isSrc}\n${findVisibleSrc}\n${findBtnSrc}\nreturn { diag: getEmbyDetectionDiagnostics(), detected: isEmbyWebClient(), btn: findEmbyNextEpisodeButton() };`
-        )(doc, { getComputedStyle: () => ({ display: 'inline-flex', visibility: 'visible', opacity: '1' }) }, autoSync, lastKey);
+        )(doc, { getComputedStyle: () => ({ display: 'inline-flex', visibility: 'visible', opacity: '1' }) }, autoSync, autoSkip, autoSkipStatus, lastKey);
 
         const makeDoc = ({
             appMeta = null,
@@ -79,6 +81,8 @@ describe('Emby-only Next Episode integration', () => {
             upNextButtonFound: true,
             upNextButtonVisible: true,
             autoSyncEnabled: true,
+            autoSkipEnabled: false,
+            autoSkipStatus: 'idle',
             lastAutoNextKey: 'v2:tx-1'
         });
         // Hidden Up-Next button in DOM
@@ -151,5 +155,157 @@ describe('Emby-only Next Episode integration', () => {
         const popupSource = fs.readFileSync(path.join(extensionDir, 'popup.js'), 'utf8');
         expect(popupSource).toContain('appendEmbyDiagnosticRows');
         expect(popupSource).toContain('refreshDevEmbyDiagnostics');
+        expect(popupSource).toContain('autoSkipEmbyNextEpisode');
+        expect(contentSource).toContain('btnHideNext');
+        expect(contentSource).toContain('cancelEmbyAutoSkipTimer');
+        expect(contentSource).toContain('EMBY_AUTO_SKIP_DELAY_MS = 1000');
+    });
+
+    it('auto-skips only after 1s visibility delay with all guards enforced', () => {
+        const diagSrc = extractFunction('getEmbyDetectionDiagnostics');
+        const isSrc = extractFunction('isEmbyWebClient');
+        const findVisibleSrc = extractFunction('findVisibleEmbyNextEpisodeButton');
+        const keySrc = extractFunction('getEmbyCurrentEpisodeKey');
+        const cancelSrc = extractFunction('cancelEmbyAutoSkipTimer');
+        const evalSrc = extractFunction('evaluateEmbyAutoSkip');
+
+        const makeHarness = (overrides = {}) => {
+            let timerFn = null;
+            let timerDelay = null;
+            let clicks = 0;
+            let quarantined = 0;
+            const status = {
+                status: 'connected',
+                roomId: 'ROOM-1',
+                controlMode: 'everyone',
+                amController: true,
+                episodeLobby: null,
+                ...(overrides.status || {})
+            };
+            const state = {
+                destroyed: false,
+                pageSuspended: false,
+                _autoSyncEnabled: true,
+                _autoSkipEmbyEnabled: true,
+                hcmDesynced: false,
+                guestGated: false,
+                episodeSyncV2State: null,
+                _pendingLobbyTitle: null,
+                title: 'Show S01E01',
+                video: { paused: false, ended: false },
+                btnVisible: true,
+                emby: true,
+                ...overrides
+            };
+            const btn = {
+                disabled: false,
+                closest: () => ({ classList: { contains: () => false } }),
+                getBoundingClientRect: () => ({ width: 120, height: 36 }),
+                click: () => { clicks++; }
+            };
+            const doc = {
+                title: state.emby ? 'Emby' : 'Netflix',
+                documentElement: {
+                    classList: { contains: (c) => state.emby && c === 'accent-emby' },
+                    hasAttribute: () => state.emby,
+                    getAttribute: () => (state.emby ? '4.10.3.0' : null)
+                },
+                querySelector: (sel) => {
+                    if (sel === 'meta[name="application-name"]') return null;
+                    if (sel === '.upNextContainer button.btnPlayNextFromUpNext') return state.btnVisible ? btn : null;
+                    return null;
+                }
+            };
+            const api = new Function(
+                'document', 'window', 'chrome', 'setTimeout', 'clearTimeout',
+                'extractEpisodeId', 'getMediaTitle', 'findVideo', 'hcmIsGuestGated',
+                'ensureEpisodeTransitionCandidate', 'reportLog', 'runtimeMessage', 'state',
+                `
+                const EMBY_AUTO_SKIP_DELAY_MS = 1000;
+                let destroyed = state.destroyed;
+                let pageSuspended = state.pageSuspended;
+                let _autoSyncEnabled = state._autoSyncEnabled;
+                let _autoSkipEmbyEnabled = state._autoSkipEmbyEnabled;
+                let hcmDesynced = state.hcmDesynced;
+                let episodeSyncV2State = state.episodeSyncV2State;
+                let _pendingLobbyTitle = state._pendingLobbyTitle;
+                let embyAutoNextClickedKey = null;
+                let embyProgrammaticNextClickAt = 0;
+                let embyAutoSkipTimer = null;
+                let embyAutoSkipEpisodeKey = null;
+                let embyAutoSkipPendingEpisodeKey = null;
+                let embyAutoSkipLastStatus = 'idle';
+                ${diagSrc}
+                ${isSrc}
+                ${findVisibleSrc}
+                ${keySrc}
+                ${cancelSrc}
+                ${evalSrc}
+                return {
+                    evaluateEmbyAutoSkip,
+                    cancelEmbyAutoSkipTimer,
+                    getStatus: () => embyAutoSkipLastStatus,
+                    setDismissed: (key) => { embyAutoSkipEpisodeKey = key; cancelEmbyAutoSkipTimer('dismissed'); }
+                };
+                `
+            )(
+                doc,
+                { getComputedStyle: () => ({ display: 'inline-flex', visibility: 'visible', opacity: '1' }) },
+                { runtime: { lastError: null } },
+                (fn, ms) => { timerFn = fn; timerDelay = ms; return 1; },
+                () => { timerFn = null; },
+                (t) => (t?.match(/S\d+E\d+/i)?.[0]?.toUpperCase() || null),
+                () => state.title,
+                () => state.video,
+                () => state.guestGated,
+                () => { quarantined++; },
+                () => {},
+                (_msg, cb) => cb(status),
+                state
+            );
+            return { api, state, fire: () => timerFn && timerFn(), getDelay: () => timerDelay, getClicks: () => clicks, getQuarantined: () => quarantined };
+        };
+
+        // Default happy path: schedules 1000ms timer, clicks once after delay, does not re-click
+        const ok = makeHarness();
+        expect(ok.api.evaluateEmbyAutoSkip()).toBe(true);
+        expect(ok.getDelay()).toBe(1000);
+        expect(ok.api.getStatus()).toBe('pending');
+        ok.fire();
+        expect(ok.getClicks()).toBe(1);
+        expect(ok.getQuarantined()).toBe(1);
+        expect(ok.api.getStatus()).toBe('clicked');
+        expect(ok.api.evaluateEmbyAutoSkip()).toBe(false);
+        expect(ok.getClicks()).toBe(1);
+
+        // Next episode gets a fresh latch
+        ok.state.title = 'Show S01E02';
+        expect(ok.api.evaluateEmbyAutoSkip()).toBe(true);
+
+        // Disabled by default / non-Emby / paused / guest-gated / offline / host-only guest
+        expect(makeHarness({ _autoSkipEmbyEnabled: false }).api.evaluateEmbyAutoSkip()).toBe(false);
+        expect(makeHarness({ emby: false }).api.evaluateEmbyAutoSkip()).toBe(false);
+        expect(makeHarness({ video: { paused: true, ended: false } }).api.evaluateEmbyAutoSkip()).toBe(false);
+        expect(makeHarness({ guestGated: true }).api.evaluateEmbyAutoSkip()).toBe(false);
+
+        const offline = makeHarness({ status: { status: 'idle', roomId: null } });
+        expect(offline.api.evaluateEmbyAutoSkip()).toBe(true);
+        offline.fire();
+        expect(offline.getClicks()).toBe(0);
+        expect(offline.api.getStatus()).toBe('idle');
+
+        const hostOnlyGuest = makeHarness({ status: { controlMode: 'host-only', amController: false } });
+        expect(hostOnlyGuest.api.evaluateEmbyAutoSkip()).toBe(true);
+        hostOnlyGuest.fire();
+        expect(hostOnlyGuest.getClicks()).toBe(0);
+
+        // Keep Watching cancels auto-skip for the current episode
+        const dismissed = makeHarness();
+        expect(dismissed.api.evaluateEmbyAutoSkip()).toBe(true);
+        dismissed.api.setDismissed('S01E01');
+        dismissed.fire();
+        expect(dismissed.getClicks()).toBe(0);
+        expect(dismissed.api.evaluateEmbyAutoSkip()).toBe(false);
+        expect(dismissed.api.getStatus()).toBe('dismissed');
     });
 });
