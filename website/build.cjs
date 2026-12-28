@@ -587,6 +587,10 @@ async function compile() {
         const dest = path.join(wwwDir, file);
         if (fs.existsSync(src)) { fs.copyFileSync(src, dest); }
     }
+    const wellKnownSrc = path.join(websiteDir, '.well-known');
+    if (fs.existsSync(wellKnownSrc)) {
+        copyDirSync(wellKnownSrc, path.join(wwwDir, '.well-known'));
+    }
 
     // ── 5.5 Generate dynamic sitemap ──
     generateSitemap(websiteDir, wwwDir);
