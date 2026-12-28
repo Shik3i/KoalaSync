@@ -1,7 +1,7 @@
 # KoalaSync vulnerability disclosure (RFC 9116)
 Contact: mailto:koalasync@koalastuff.net
 Contact: https://github.com/Shik3i/KoalaSync/security/advisories/new
-Expires: 2027-12-31T23:59:59.000Z
+Expires: 2027-06-30T23:59:59.000Z
 Canonical: https://sync.koalastuff.net/.well-known/security.txt
 Policy: https://github.com/Shik3i/KoalaSync/security/policy
 Preferred-Languages: en, de
