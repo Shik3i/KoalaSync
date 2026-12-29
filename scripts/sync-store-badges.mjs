@@ -132,7 +132,8 @@ async function readEdgeUsers() {
 }
 
 function badgeUrl(label, color, users, logoQuery) {
-  const message = encodeURIComponent(`${users.toLocaleString('en-US')} users`);
+  // Space as thousands separator: comma reads US, dot reads German.
+  const message = encodeURIComponent(`${String(users).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} users`);
   return `https://img.shields.io/badge/${encodeURIComponent(label)}-${message}-${color}?${logoQuery}`;
 }
 

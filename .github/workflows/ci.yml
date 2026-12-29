@@ -6,6 +6,9 @@ name: CI
 on:
   push:
     branches: [main]
+    # README-only pushes (badge counts, docs) do not need the verification suite.
+    paths-ignore:
+      - README.md
   pull_request:
 
 permissions:
