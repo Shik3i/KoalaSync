@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Meilleure détection des changements d’épisode, messages plus clairs si l’onglet vidéo disparaît et limitation de débit renforcée sur le relais.",
   "CHANGELOG_ITEM_3_TITLE": "Tutoriel interactif, guide du chat et site plus fluide",
   "CHANGELOG_ITEM_3_DESC": "Lien direct vers le tutoriel dans l’en-tête du popup, guide du chat chiffré en 15 langues et performances mobiles nettement améliorées.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Désynchronisation détectée — cliquez pour synchroniser tout le monde"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Désynchronisation détectée — cliquez pour synchroniser tout le monde",
+  "LABEL_OVERLAY_TOASTS": "Popups d’activité sur la vidéo",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Affiche de brefs messages sur la vidéo lorsqu’une personne rejoint, quitte, lit, met en pause, avance ou qu’un onglet est sélectionné automatiquement.",
+  "TOAST_TAB_AUTO_SELECTED": "Onglet sélectionné automatiquement : {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Onglet sélectionné automatiquement"
 }

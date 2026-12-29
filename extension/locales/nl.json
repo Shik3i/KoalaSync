@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Betere herkenning van afleveringswissels, duidelijkere meldingen bij gesloten tabbladen en aangescherpte rate-limiting op de relay.",
   "CHANGELOG_ITEM_3_TITLE": "Interactieve uitleg, chatgids & snellere website",
   "CHANGELOG_ITEM_3_DESC": "Directe link naar de handleiding in de popup, gids voor versleutelde kamerchat in 15 talen en merkbaar soepelere mobiele prestaties.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Niet synchroon — klik om iedereen te synchroniseren"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Niet synchroon — klik om iedereen te synchroniseren",
+  "LABEL_OVERLAY_TOASTS": "Activiteitspop-ups in video",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Toont korte pop-upberichten over de video wanneer iemand deelneemt, vertrekt, afspeelt, pauzeert, spoelt of wanneer een tabblad automatisch wordt gekozen.",
+  "TOAST_TAB_AUTO_SELECTED": "Tabblad automatisch geselecteerd: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Tabblad automatisch geselecteerd"
 }

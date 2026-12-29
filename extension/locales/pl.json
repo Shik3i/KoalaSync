@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Lepsze wykrywanie zmian odcinków, jaśniejsze komunikaty po zamknięciu karty i wzmocnione limity na serwerze relay.",
   "CHANGELOG_ITEM_3_TITLE": "Interaktywny poradnik, opis czatu i szybsza strona",
   "CHANGELOG_ITEM_3_DESC": "Bezpośredni link do poradnika w nagłówku okna, przewodnik po szyfrowanym czacie w 15 językach i płynniejsze działanie na telefonach.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Wykryto rozsynchronizowanie — kliknij, aby zsynchronizować wszystkich"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Wykryto rozsynchronizowanie — kliknij, aby zsynchronizować wszystkich",
+  "LABEL_OVERLAY_TOASTS": "Powiadomienia na wideo",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Pokazuje krótkie komunikaty nad wideo, gdy ktoś dołącza, wychodzi, odtwarza, pauzuje, przewija lub gdy karta zostanie wybrana automatycznie.",
+  "TOAST_TAB_AUTO_SELECTED": "Karta wybrana automatycznie: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Karta wybrana automatycznie"
 }

@@ -731,7 +731,7 @@
         for (const node of nodes) {
             if (!node || typeof node !== 'object') continue;
             const id = node.id;
-            if (id === 'koalasync-chat-overlay-host' || id === 'koalasync-hcm-dialog' || id === 'koalasync-hcm-badge') {
+            if (id === 'koalasync-chat-overlay-host' || id === 'koalasync-toast-overlay-host' || id === 'koalasync-hcm-dialog' || id === 'koalasync-hcm-badge') {
                 return true;
             }
         }
@@ -4002,6 +4002,7 @@
         // left the previous target mute until it was reloaded.
         if (!preserveAudioRoute) closeAudioContext();
         try { window.koalaSyncChatOverlay?.destroy?.(); } catch (_e) { /* invalidated chat context */ }
+        try { window.koalaSyncHud?.destroy?.(); } catch (_e) { /* invalidated hud context */ }
 
         try { chrome.storage.onChanged.removeListener(handleStorageChanged); } catch (_e) { /* invalidated context */ }
         try { chrome.runtime.onMessage.removeListener(handleRuntimeMessage); } catch (_e) { /* invalidated context */ }

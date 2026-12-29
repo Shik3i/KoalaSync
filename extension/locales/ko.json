@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "에피소드 변경 감지 개선, 탭 종료 시 더 명확한 오류 안내, 릴레이 서버의 요청 제한 강화를 적용했습니다.",
   "CHANGELOG_ITEM_3_TITLE": "대화형 가이드, 채팅 안내 및 더 빠른 웹사이트",
   "CHANGELOG_ITEM_3_DESC": "팝업 상단에 가이드 링크를 추가했고, 15개 언어의 암호화 채팅 안내와 모바일 성능이 크게 향상되었습니다.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "동기화 어긋남 감지됨 — 클릭하여 모두 동기화"
+  "BTN_SYNC_DRIFT_TOOLTIP": "동기화 어긋남 감지됨 — 클릭하여 모두 동기화",
+  "LABEL_OVERLAY_TOASTS": "동영상 내 활동 팝업",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "참가, 퇴장, 재생, 일시정지, 탐색 또는 탭 자동 선택 시 동영상 위에 짧은 알림을 표시합니다.",
+  "TOAST_TAB_AUTO_SELECTED": "탭 자동 선택됨: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "탭 자동 선택됨"
 }

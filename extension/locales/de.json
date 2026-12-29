@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Verbesserte Folgenwechsel-Erkennung, klarere Hinweise bei geschlossenen Tabs und gehärtetes Rate-Limiting auf dem Relay-Server.",
   "CHANGELOG_ITEM_3_TITLE": "Interaktive Anleitung, Chat-Guide & schnellere Website",
   "CHANGELOG_ITEM_3_DESC": "Direkter Link zur Anleitung oben im Popup, ein Guide zum verschlüsselten Raum-Chat in 15 Sprachen und deutlich flüssigere Mobile-Performance.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Asynchron erkannt — klicken, um alle zu synchronisieren"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Asynchron erkannt — klicken, um alle zu synchronisieren",
+  "LABEL_OVERLAY_TOASTS": "Aktivitäts-Popups im Video",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Zeigt kurze Popup-Nachrichten über dem Video, wenn jemand beitritt, geht, abspielt, pausiert, spult oder ein Tab automatisch ausgewählt wird.",
+  "TOAST_TAB_AUTO_SELECTED": "Tab automatisch ausgewählt: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Tab automatisch ausgewählt"
 }

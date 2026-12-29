@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Detecção aprimorada de troca de episódio, mensagens mais claras ao fechar a aba e limitação de taxa reforçada no servidor relay.",
   "CHANGELOG_ITEM_3_TITLE": "Tutorial interativo, guia do chat e site mais rápido",
   "CHANGELOG_ITEM_3_DESC": "Link direto para o tutorial no cabeçalho, guia do chat criptografado em 15 idiomas e desempenho móvel muito mais fluido.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Fora de sincronia — clique para sincronizar todos"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Fora de sincronia — clique para sincronizar todos",
+  "LABEL_OVERLAY_TOASTS": "Pop-ups de atividade no vídeo",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Mostra mensagens curtas sobre o vídeo quando alguém entra, sai, reproduz, pausa, avança ou quando uma aba é selecionada automaticamente.",
+  "TOAST_TAB_AUTO_SELECTED": "Aba selecionada automaticamente: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Aba selecionada automaticamente"
 }

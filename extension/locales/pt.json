@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Melhor deteção de mudança de episódio, avisos mais claros quando um separador fecha e limitação de taxa reforçada no servidor relay.",
   "CHANGELOG_ITEM_3_TITLE": "Tutorial interativo, guia do chat e site mais rápido",
   "CHANGELOG_ITEM_3_DESC": "Link direto para o tutorial no cabeçalho, guia do chat encriptado em 15 idiomas e desempenho móvel muito mais fluido.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Dessincronização detetada — clique para sincronizar todos"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Dessincronização detetada — clique para sincronizar todos",
+  "LABEL_OVERLAY_TOASTS": "Pop-ups de atividade no vídeo",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Mostra mensagens breves sobre o vídeo quando alguém entra, sai, reproduz, pausa, avança ou quando um separador é selecionado automaticamente.",
+  "TOAST_TAB_AUTO_SELECTED": "Separador selecionado automaticamente: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Separador selecionado automaticamente"
 }

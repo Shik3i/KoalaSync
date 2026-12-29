@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Geliştirilmiş bölüm geçişi algılama, kapanan sekmeler için daha net mesajlar ve relay sunucusunda güçlendirilmiş hız sınırlaması.",
   "CHANGELOG_ITEM_3_TITLE": "Etkileşimli rehber, sohbet kılavuzu ve daha hızlı site",
   "CHANGELOG_ITEM_3_DESC": "Açılır pencere başlığında doğrudan rehber bağlantısı, 15 dilde şifreli oda sohbeti rehberi ve çok daha akıcı mobil performans.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Senkronizasyon kayması algılandı — herkesi eşitlemek için tıklayın"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Senkronizasyon kayması algılandı — herkesi eşitlemek için tıklayın",
+  "LABEL_OVERLAY_TOASTS": "Video içi etkinlik bildirimleri",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Biri katıldığında, ayrıldığında, oynattığında, duraklattığında, sardığında veya bir sekme otomatik seçildiğinde video üzerinde kısa bildirimler gösterir.",
+  "TOAST_TAB_AUTO_SELECTED": "Sekme otomatik seçildi: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Sekme otomatik seçildi"
 }

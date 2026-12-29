@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Improved episode-change detection, safer vanished-tab error messages, and hardened relay rate limiting for smoother watch parties.",
   "CHANGELOG_ITEM_3_TITLE": "Interactive tutorial, chat guide & faster site",
   "CHANGELOG_ITEM_3_DESC": "New step-by-step tutorial link right in the popup header, an encrypted room chat guide across all 15 languages, and noticeably smoother mobile performance.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Out of sync detected — click to sync everyone"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Out of sync detected — click to sync everyone",
+  "LABEL_OVERLAY_TOASTS": "In-Video Activity Popups",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Shows brief popup messages over the video when someone joins, leaves, plays, pauses, seeks, or when a tab is auto-selected.",
+  "TOAST_TAB_AUTO_SELECTED": "Tab auto-selected: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Tab auto-selected"
 }

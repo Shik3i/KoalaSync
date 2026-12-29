@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "Mejor detección de cambio de episodio, mensajes más claros si se cierra la pestaña y límites de tráfico reforzados en el servidor relay.",
   "CHANGELOG_ITEM_3_TITLE": "Tutorial interactivo, guía del chat y web más rápida",
   "CHANGELOG_ITEM_3_DESC": "Acceso directo al tutorial en la cabecera del popup, guía del chat cifrado en 15 idiomas y mucho mejor rendimiento en móviles.",
-  "BTN_SYNC_DRIFT_TOOLTIP": "Desfase detectado — haz clic para sincronizar a todos"
+  "BTN_SYNC_DRIFT_TOOLTIP": "Desfase detectado — haz clic para sincronizar a todos",
+  "LABEL_OVERLAY_TOASTS": "Avisos de actividad en el vídeo",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "Muestra mensajes breves sobre el vídeo cuando alguien se une, sale, reproduce, pausa, avanza o se selecciona una pestaña automáticamente.",
+  "TOAST_TAB_AUTO_SELECTED": "Pestaña seleccionada automáticamente: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "Pestaña seleccionada automáticamente"
 }

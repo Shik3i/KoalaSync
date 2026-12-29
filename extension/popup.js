@@ -113,6 +113,7 @@ const elements = {
     lobbyTitle: document.getElementById('lobbyTitle'),
     lobbyPeerStatus: document.getElementById('lobbyPeerStatus'),
     browserNotifications: document.getElementById('browserNotifications'),
+    overlayToasts: document.getElementById('overlayToasts'),
     autoCopyInvite: document.getElementById('autoCopyInvite'),
     cancelLobbyBtn: document.getElementById('cancelLobbyBtn'),
     langSelector: document.getElementById('langSelector'),
@@ -141,7 +142,34 @@ let isProcessingConnection = false;
 let joinBtnTimeout = null;
 let forceSyncResetTimer = null;
 let popupIntervals = [];
+const AUTO_SELECT_SUPPRESSED_KEY = 'autoSelectSuppressedRoomId';
 let populateTabsToken = null;
+let autoSelectSuppressed = false;
+
+async function readAutoSelectSuppressedRoomId() {
+    try {
+        const stored = await chrome.storage.session.get(AUTO_SELECT_SUPPRESSED_KEY);
+        return stored?.[AUTO_SELECT_SUPPRESSED_KEY] || null;
+    } catch (_) {
+        return null;
+    }
+}
+
+async function writeAutoSelectSuppressed(suppressed) {
+    autoSelectSuppressed = suppressed;
+    try {
+        if (!suppressed) {
+            await chrome.storage.session.set({ [AUTO_SELECT_SUPPRESSED_KEY]: null });
+            return;
+        }
+        const status = await new Promise(r => chrome.runtime.sendMessage({ type: 'GET_STATUS' }, r));
+        if (autoSelectSuppressed !== suppressed) return;
+        const activeRoom = status?.roomId || elements.roomId?.value || '';
+        await chrome.storage.session.set({ [AUTO_SELECT_SUPPRESSED_KEY]: activeRoom || '__active__' });
+    } catch (_) {
+        // Keep in-memory suppression if session storage is unavailable.
+    }
+}
 let errorToken = 0;
 let forceSyncDone = false;
 let connectionErrorTimer = null;
@@ -383,7 +411,7 @@ function setRoomRefreshCooldown() {
 async function init() {
     // Local-only by design — settings and room credentials never come from
     // storage.sync (only onboardingComplete, dismissedHints, and lastReadChangelogVersion live there).
-    const localData = await chrome.storage.local.get(['serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey', 'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username', 'filterNoise', 'autoSyncNextEpisode', 'autoSkipEmbyNextEpisode', 'sendTabTitle', 'shareVideoUrl', 'mediaTitlePrivacyMode', 'titlePrivacyMode', 'forceSyncMode', 'browserNotifications', 'autoCopyInvite', 'locale', 'audioSettings', 'activeTab', 'themeMode', 'themePalette']);
+    const localData = await chrome.storage.local.get(['serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey', 'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username', 'filterNoise', 'autoSyncNextEpisode', 'autoSkipEmbyNextEpisode', 'sendTabTitle', 'shareVideoUrl', 'mediaTitlePrivacyMode', 'titlePrivacyMode', 'forceSyncMode', 'browserNotifications', 'overlayToasts', 'autoCopyInvite', 'locale', 'audioSettings', 'activeTab', 'themeMode', 'themePalette']);
 
     let activeLang = localData.locale;
     if (!activeLang) {
@@ -434,6 +462,7 @@ async function init() {
     if (elements.mediaTitlePrivacyMode) elements.mediaTitlePrivacyMode.value = mediaTitlePrivacyMode;
     if (elements.forceSyncMode) elements.forceSyncMode.value = localData.forceSyncMode || 'jump-to-others';
     if (elements.browserNotifications) elements.browserNotifications.checked = localData.browserNotifications === true;
+    if (elements.overlayToasts) elements.overlayToasts.checked = localData.overlayToasts !== false;
     if (elements.autoCopyInvite) elements.autoCopyInvite.checked = localData.autoCopyInvite !== false;
     
     // Set Version Info
@@ -697,15 +726,23 @@ function handleTargetTabResponse(response) {
     return false;
 }
 
-function selectTargetTab(tabId, tabTitle) {
+function selectTargetTab(tabId, tabTitle, source = 'manual') {
     return new Promise(resolve => {
-        chrome.runtime.sendMessage({ type: 'SET_TARGET_TAB', tabId, tabTitle }, response => {
+        chrome.runtime.sendMessage({ type: 'SET_TARGET_TAB', tabId, tabTitle, source }, response => {
             if (chrome.runtime.lastError) {
                 showToast(chrome.runtime.lastError.message || getMessage('ERR_NO_VIDEO_TAB'), 'error', 5000);
                 resolve(false);
                 return;
             }
-            resolve(handleTargetTabResponse(response));
+            const ok = handleTargetTabResponse(response);
+            if (ok && source === 'auto' && elements.overlayToasts?.checked !== false) {
+                const cleanTitle = typeof tabTitle === 'string' ? tabTitle.trim() : '';
+                const msg = cleanTitle
+                    ? getMessage('TOAST_TAB_AUTO_SELECTED', { title: cleanTitle.slice(0, 60) + (cleanTitle.length > 60 ? '...' : '') })
+                    : getMessage('TOAST_TAB_AUTO_SELECTED_EMPTY');
+                showToast(msg, 'info', 2800);
+            }
+            resolve(ok);
         });
     });
 }
@@ -1578,11 +1615,24 @@ async function populateTabs(providedPeers = null, providedTargetTabId = null, au
     if (currentTargetTabId && Array.from(elements.targetTab.options).some(opt => opt.value === String(currentTargetTabId))) {
         elements.targetTab.value = String(currentTargetTabId);
     } else if (!currentTargetTabId) {
+        const [suppressedRoomId, storedRoom] = await Promise.all([
+            readAutoSelectSuppressedRoomId(),
+            chrome.storage.local.get(['roomId']).catch(() => ({}))
+        ]);
+        if (populateTabsToken !== token) return;
+        const currentRoomKey = storedRoom?.roomId || elements.roomId?.value || '';
+        if (suppressedRoomId && (suppressedRoomId === '__active__' || suppressedRoomId === currentRoomKey)) {
+            autoSelectSuppressed = true;
+        } else if (suppressedRoomId && suppressedRoomId !== currentRoomKey) {
+            autoSelectSuppressed = false;
+        }
         const matchOpt = options.find(o => o.textContent.includes('⭐ MATCH:'));
-        if (autoSelectMatch && matchOpt && elements.targetTab.options.length > 1) {
+        if (autoSelectSuppressed) {
+            // Respect explicit manual deselection until the user picks a tab again.
+        } else if (autoSelectMatch && matchOpt && elements.targetTab.options.length > 1) {
             elements.targetTab.value = matchOpt.value;
             const tabTitle = matchOpt.dataset.originalTitle || null;
-            selectTargetTab(parseInt(matchOpt.value), tabTitle);
+            selectTargetTab(parseInt(matchOpt.value), tabTitle, 'auto');
         }
     }
 }
@@ -1958,6 +2008,12 @@ if (elements.mediaTitlePrivacyMode) {
 elements.browserNotifications.addEventListener('change', () => {
     chrome.storage.local.set({ browserNotifications: elements.browserNotifications.checked });
 });
+
+if (elements.overlayToasts) {
+    elements.overlayToasts.addEventListener('change', () => {
+        chrome.storage.local.set({ overlayToasts: elements.overlayToasts.checked });
+    });
+}
 
 if (elements.autoCopyInvite) {
     elements.autoCopyInvite.addEventListener('change', () => {
@@ -2409,6 +2465,7 @@ elements.targetTab.addEventListener('change', async () => {
 
     const val = elements.targetTab.value;
     const tabId = val ? parseInt(val) : null;
+    await writeAutoSelectSuppressed(tabId === null);
     const tabTitle = elements.targetTab.options[elements.targetTab.selectedIndex]?.dataset.originalTitle || null;
     await selectTargetTab(tabId, tabTitle);
 });

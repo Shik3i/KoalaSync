@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "优化换集检测逻辑，改善标签页关闭时的错误提示，并强化中继服务器的速率限制保护。",
   "CHANGELOG_ITEM_3_TITLE": "交互式教程、聊天指南与更快的网站",
   "CHANGELOG_ITEM_3_DESC": "弹窗顶部新增教程直达链接，完善 15 种语言的端到端加密聊天指南，并显著提升移动端流畅度。",
-  "BTN_SYNC_DRIFT_TOOLTIP": "检测到不同步 — 点击同步所有成员"
+  "BTN_SYNC_DRIFT_TOOLTIP": "检测到不同步 — 点击同步所有成员",
+  "LABEL_OVERLAY_TOASTS": "视频内动态弹窗",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "在有人加入、离开、播放、暂停、跳转进度或自动选择标签页时，在视频上方显示简短提示。",
+  "TOAST_TAB_AUTO_SELECTED": "已自动选择标签页: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "已自动选择标签页"
 }

@@ -985,7 +985,7 @@ const LEGACY_SYNC_KEYS = [
     'serverUrl', 'useCustomServer', 'roomId', 'password', 'chatKey',
     'chatEnabled', 'chatNotifications', 'chatPosition', 'chatSize', 'chatStartMode', 'chatReactionDisplay', 'username',
     'filterNoise', 'customBlacklistDomains', 'blacklistOverrides', 'autoSyncNextEpisode', 'forceSyncMode',
-    'browserNotifications', 'autoCopyInvite', 'locale', 'audioSettings',
+    'browserNotifications', 'overlayToasts', 'autoCopyInvite', 'locale', 'audioSettings',
     'titlePrivacyMode', 'sendTabTitle', 'mediaTitlePrivacyMode'
 ];
 function purgeLegacySyncKeys() {
@@ -1566,6 +1566,7 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
     }
     await chrome.storage.session.set({
         currentRoom: null,
+        autoSelectSuppressedRoomId: null,
         chatActivityTimeline: [],
         currentTabId: null,
         currentTabTitle: null,
@@ -1868,6 +1869,7 @@ function broadcastConnectionStatus(status) {
         // The overlay lives in the top frame; a top-level target already got it.
         if (normalizeFrameId(currentTargetFrameId) !== 0) sendMessageToChatOverlay({ type: 'CONNECTION_STATUS', status }).catch(() => {});
     }
+    syncHudConnectionStatus(status);
     updateBadgeStatus();
 }
 
@@ -1903,6 +1905,235 @@ function updateBadgeStatus() {
     } else {
         chrome.action.setBadgeText({ text: '' });
     }
+}
+
+let hudSettingsCache = null;
+let hudSettingsPromise = null;
+let lastHudConnectionStatus = null;
+let hudToastCounter = 0;
+
+function readHudSettings() {
+    if (hudSettingsCache) return Promise.resolve(hudSettingsCache);
+    if (hudSettingsPromise) return hudSettingsPromise;
+    hudSettingsPromise = chrome.storage.local.get(['overlayToasts', 'locale'])
+        .then(data => {
+            hudSettingsCache = {
+                overlayToasts: data?.overlayToasts !== false,
+                locale: data?.locale || null
+            };
+            return hudSettingsCache;
+        })
+        .catch(() => ({ overlayToasts: true, locale: null }))
+        .finally(() => { hudSettingsPromise = null; });
+    return hudSettingsPromise;
+}
+
+if (chrome.storage?.onChanged?.addListener) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' || !hudSettingsCache) return;
+        if (changes.overlayToasts) hudSettingsCache.overlayToasts = changes.overlayToasts.newValue !== false;
+        if (changes.locale) hudSettingsCache.locale = changes.locale.newValue || null;
+    });
+}
+
+function captureHudTargetSnapshot() {
+    const tabId = normalizeTabId(currentTabId);
+    if (tabId === null) return null;
+    return {
+        roomId: currentRoom?.roomId || null,
+        tabId,
+        frameId: normalizeFrameId(currentTargetFrameId),
+        documentId: currentTargetDocumentId || null
+    };
+}
+
+function isHudTargetSnapshotCurrent(snapshot, { requireRoom = false } = {}) {
+    if (!snapshot) return false;
+    if (requireRoom && (!currentRoom?.roomId || currentRoom.roomId !== snapshot.roomId)) return false;
+    if (!requireRoom && snapshot.roomId && currentRoom?.roomId !== snapshot.roomId) return false;
+    return normalizeTabId(currentTabId) === snapshot.tabId
+        && normalizeFrameId(currentTargetFrameId) === snapshot.frameId
+        && (currentTargetDocumentId || null) === snapshot.documentId;
+}
+
+function sendHudMessage(snapshot, message) {
+    if (!snapshot) return;
+    sendMessageToFrame(
+        snapshot.tabId,
+        snapshot.frameId,
+        message,
+        null,
+        snapshot.documentId
+    ).catch(() => {});
+}
+
+function formatToastTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '';
+    const total = Math.floor(seconds);
+    const hours = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return hours > 0 ? `${hours}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
+}
+
+function resolvePeerDisplayName(senderId, fallbackName = '') {
+    let displayName = fallbackName || senderId || '';
+    if (currentRoom && Array.isArray(currentRoom.peers)) {
+        const peer = currentRoom.peers.find(p => (typeof p === 'object' ? p.peerId : p) === senderId);
+        if (peer && typeof peer === 'object' && peer.username) {
+            displayName = peer.username;
+        }
+    }
+    return displayName || 'A peer';
+}
+
+function sendOverlayToastForEvent(action, senderId, timestamp = Date.now(), options = {}) {
+    if (!currentRoom || !senderId) return;
+    if (senderId === peerId) return;
+    const snapshot = captureHudTargetSnapshot();
+    if (!snapshot) return;
+    const supported = [
+        EVENTS.PLAY,
+        EVENTS.PAUSE,
+        EVENTS.SEEK,
+        EVENTS.FORCE_SYNC_EXECUTE,
+        'joined',
+        'left'
+    ];
+    if (!supported.includes(action)) return;
+    const displayName = resolvePeerDisplayName(senderId, options.displayName);
+    const safeTimestamp = Number.isFinite(timestamp) ? timestamp : Date.now();
+    const idToken = Number.isFinite(options.seq) ? `seq:${options.seq}` : `${safeTimestamp}:${++hudToastCounter}`;
+
+    (async () => {
+        const settings = await readHudSettings();
+        if (!settings.overlayToasts) return;
+        await loadLocale(settings.locale || getSystemLanguage());
+        if (!isHudTargetSnapshotCurrent(snapshot, { requireRoom: true })) return;
+
+        let labelKey = '';
+        if (action === EVENTS.PLAY) labelKey = 'NOTIF_PLAY';
+        else if (action === EVENTS.PAUSE) labelKey = 'NOTIF_PAUSE';
+        else if (action === EVENTS.SEEK) labelKey = 'NOTIF_SEEK';
+        else if (action === EVENTS.FORCE_SYNC_EXECUTE) labelKey = 'NOTIF_FORCE_EXECUTE';
+
+        let text = '';
+        let detail = '';
+        let duration = 2800;
+        let coalesceKey = null;
+
+        if (action === 'joined') {
+            text = getMessage('TOAST_PEER_JOINED', { name: displayName });
+            duration = 3500;
+        } else if (action === 'left') {
+            text = getMessage('TOAST_PEER_LEFT', { name: displayName });
+            duration = 3500;
+        } else {
+            const label = labelKey ? getMessage(labelKey) : action;
+            text = getMessage('TOAST_PEER_ACTION', { name: displayName, action: label });
+            if (action === EVENTS.SEEK && Number.isFinite(options.targetTime)) {
+                detail = `\u2192 ${formatToastTime(options.targetTime)}`;
+                coalesceKey = `seek:${senderId}`;
+            } else if (action === EVENTS.PLAY || action === EVENTS.PAUSE) {
+                coalesceKey = `playback:${senderId}`;
+            } else if (action === EVENTS.FORCE_SYNC_EXECUTE) {
+                coalesceKey = 'force_sync_execute';
+            }
+        }
+
+        sendHudMessage(snapshot, {
+            type: 'HUD_TOAST',
+            toast: {
+                id: `${action}:${senderId}:${idToken}`,
+                kind: action,
+                text,
+                detail,
+                duration,
+                coalesceKey
+            }
+        });
+    })().catch(() => {});
+}
+
+function sendTabAutoSelectedToast(tabId, tabTitle) {
+    const snapshot = captureHudTargetSnapshot();
+    if (!snapshot || snapshot.tabId !== normalizeTabId(tabId)) return;
+    (async () => {
+        const settings = await readHudSettings();
+        if (!settings.overlayToasts) return;
+        await loadLocale(settings.locale || getSystemLanguage());
+        if (!isHudTargetSnapshotCurrent(snapshot)) return;
+
+        const cleanTitle = typeof tabTitle === 'string' ? tabTitle.trim() : '';
+        const text = cleanTitle
+            ? getMessage('TOAST_TAB_AUTO_SELECTED', { title: cleanTitle.slice(0, 60) + (cleanTitle.length > 60 ? '...' : '') })
+            : getMessage('TOAST_TAB_AUTO_SELECTED_EMPTY');
+        sendHudMessage(snapshot, {
+            type: 'HUD_TOAST',
+            toast: {
+                id: `tab_auto:${snapshot.tabId}:${Date.now()}`,
+                kind: 'tab_auto_selected',
+                text,
+                duration: 3500,
+                coalesceKey: 'tab_auto_selected'
+            }
+        });
+    })().catch(() => {});
+}
+
+function syncHudConnectionStatus(status) {
+    lastHudConnectionStatus = status || null;
+    const snapshot = captureHudTargetSnapshot();
+    if (!snapshot) return;
+    if (status !== 'reconnecting' && status !== 'offline') {
+        sendHudMessage(snapshot, { type: 'HUD_STATUS', slot: 'connection', status: null });
+        return;
+    }
+    const isOffline = status === 'offline';
+    const expectedStatus = status;
+    (async () => {
+        const settings = await readHudSettings();
+        await loadLocale(settings.locale || getSystemLanguage());
+        if (!isHudTargetSnapshotCurrent(snapshot) || lastHudConnectionStatus !== expectedStatus) return;
+        sendHudMessage(snapshot, {
+            type: 'HUD_STATUS',
+            slot: 'connection',
+            status: {
+                kind: isOffline ? 'warn' : 'reconnecting',
+                text: getMessage(isOffline ? 'STATUS_DISCONNECTED' : 'STATUS_RECONNECTING')
+            }
+        });
+    })().catch(() => {});
+}
+
+function syncHudLobbyStatus(lobby) {
+    const snapshot = captureHudTargetSnapshot();
+    if (!snapshot) return;
+    if (!lobby || !lobby.expectedTitle) {
+        sendHudMessage(snapshot, { type: 'HUD_STATUS', slot: 'lobby', status: null });
+        return;
+    }
+    const expectedTitle = String(lobby.expectedTitle);
+    const totalPeers = Number.isInteger(lobby.expectedPeersCount) && lobby.expectedPeersCount > 0
+        ? lobby.expectedPeersCount
+        : (Array.isArray(currentRoom?.peers) ? currentRoom.peers.length : 0);
+    const readyCount = Array.isArray(lobby.readyPeers) ? lobby.readyPeers.length : 0;
+    const detail = totalPeers > 0 ? `${readyCount}/${totalPeers}` : '';
+    (async () => {
+        const settings = await readHudSettings();
+        await loadLocale(settings.locale || getSystemLanguage());
+        if (!isHudTargetSnapshotCurrent(snapshot, { requireRoom: true })) return;
+        sendHudMessage(snapshot, {
+            type: 'HUD_STATUS',
+            slot: 'lobby',
+            status: {
+                kind: 'lobby',
+                text: getMessage('LOBBY_WAITING_FOR', { title: expectedTitle.slice(0, 48) }),
+                detail
+            }
+        });
+    })().catch(() => {});
 }
 
 function showNotification(senderName, action) {
@@ -2790,6 +3021,12 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
             if (data.senderId) {
                 addToHistory(event, data.senderId);
                 showNotification(data.senderId, event);
+                if (event !== EVENTS.FORCE_SYNC_PREPARE) {
+                    sendOverlayToastForEvent(event, data.senderId, data.actionTimestamp, {
+                        targetTime: data.targetTime !== undefined ? data.targetTime : data.currentTime,
+                        seq: data.seq
+                    });
+                }
                 sendChatActivity(event, data.senderId, data.actionTimestamp);
                 updateLastAction(event, data.senderId);
                 lastActionState.targetTime = data.targetTime !== undefined ? data.targetTime : data.currentTime;
@@ -2853,6 +3090,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
             if (data?.senderId) {
                 addToHistory(event, data.senderId);
                 showNotification(data.senderId, event);
+                sendOverlayToastForEvent(event, data.senderId, data.actionTimestamp, { seq: data.seq });
                 sendChatActivity(event, data.senderId, data.actionTimestamp);
 
                 // (The sender's state is updated below with everyone else)
@@ -2911,6 +3149,9 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                         chrome.runtime.sendMessage({ type: 'PEER_UPDATE', peers: peersWithUrls() }).catch(() => {});
                         sendChatActivity('joined', data.peerId, Date.now());
                         showNotification(data.username || data.peerId, 'joined');
+                        sendOverlayToastForEvent('joined', data.peerId, Date.now(), {
+                            displayName: data.username || data.peerId
+                        });
 
                         // We were alone and now we're not — proactively push our
                         // current playback state so the newcomer syncs immediately
@@ -2928,6 +3169,9 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                     const departedDisplayName = chatActivityDisplayName(data.peerId);
                     sendChatActivity('left', data.peerId, Date.now());
                     showNotification(departedDisplayName, 'left');
+                    sendOverlayToastForEvent('left', data.peerId, Date.now(), {
+                        displayName: departedDisplayName
+                    });
                     currentRoom.peers = currentRoom.peers.filter(p => (p.peerId || p) !== data.peerId);
                     peerUrls.delete(data.peerId);
                     updatePeerLinks();
@@ -3281,6 +3525,7 @@ function episodeLobbyForUi() {
         readyPeers: episodeSyncV2.phase === 'prepare' || episodeSyncV2.phase === 'execute'
             ? [...episodeSyncV2.preparedPeers]
             : [...episodeSyncV2.loadedPeers],
+        expectedPeersCount: Array.isArray(episodeSyncV2.participants) ? episodeSyncV2.participants.length : null,
         createdAt: episodeSyncV2.createdAt,
         deadlineAt: Number.isFinite(episodeSyncV2.deadlineAt) ? episodeSyncV2.deadlineAt : null,
         mode: 'v2',
@@ -3290,7 +3535,9 @@ function episodeLobbyForUi() {
 }
 
 function broadcastLobbyUpdate() {
-    chrome.runtime.sendMessage({ type: 'LOBBY_UPDATE', lobby: episodeLobbyForUi() }).catch(() => {});
+    const lobby = episodeLobbyForUi();
+    chrome.runtime.sendMessage({ type: 'LOBBY_UPDATE', lobby }).catch(() => {});
+    syncHudLobbyStatus(lobby);
 }
 
 function persistEpisodeSyncV2() {
@@ -3856,7 +4103,7 @@ async function deactivateMediaFrameMonitors(tabId) {
     }));
 }
 
-async function deactivateTargetTab(tabId, contentTarget = null, { deactivateMonitor = true, shouldContinue = () => true } = {}) {
+async function deactivateTargetTab(tabId, contentTarget = null, { deactivateMonitor = true, destroyTopFrameUi = true, shouldContinue = () => true } = {}) {
     const normalizedTabId = normalizeTabId(tabId);
     if (normalizedTabId === null || !shouldContinue()) return;
     if (deactivateMonitor) {
@@ -3888,14 +4135,28 @@ async function deactivateTargetTab(tabId, contentTarget = null, { deactivateMoni
         null,
         target.documentId
     ).catch(() => {});
+    if (!shouldContinue()) return;
+    await sendMessageToFrame(
+        normalizedTabId,
+        target.frameId,
+        { type: 'HUD_DESTROY' },
+        null,
+        target.documentId
+    ).catch(() => {});
     // The overlay lives in the top document whenever the player is nested, so
     // clearing only the media frame would leave a stale chat behind on Drive.
     if (!shouldContinue()) return;
     if (normalizeFrameId(target.frameId) !== 0) {
+        if (!destroyTopFrameUi) return;
         await sendMessageToFrame(
             normalizedTabId,
             0,
             { type: 'CHAT_DESTROY' }
+        ).catch(() => {});
+        await sendMessageToFrame(
+            normalizedTabId,
+            0,
+            { type: 'HUD_DESTROY' }
         ).catch(() => {});
     }
 }
@@ -4210,6 +4471,14 @@ async function injectContentScript(tabId, {
                 files: ['content.js']
             });
         }
+        try {
+            await executeScriptWithTimeout({
+                target: scriptTarget,
+                files: ['toast-overlay.js']
+            });
+        } catch (err) {
+            addLog(`HUD overlay injection failed in frame ${contentTarget.frameId}: ${err.message}`, 'warn');
+        }
         const frameResult = Array.isArray(injectionResults)
             ? injectionResults.find(result => normalizeFrameId(result?.frameId) === contentTarget.frameId)
             : null;
@@ -4517,7 +4786,8 @@ function resetUserSelectionState() {
 async function activateTargetTab(tabId, tabTitle, {
     requestHostAccess = true,
     expectedGeneration = null,
-    expectedCurrentTabId = null
+    expectedCurrentTabId = null,
+    selectionSource = 'manual'
 } = {}) {
     const selectedTabId = normalizeTabId(tabId);
     if (selectedTabId === null) {
@@ -4659,7 +4929,10 @@ async function activateTargetTab(tabId, tabTitle, {
             // what the frame election falls back to when a player frame dies —
             // destroying it is why chat delivery failed after promotion and why
             // that fallback pointed at an empty frame.
-            await deactivateTargetTab(previousTabId, previousContentTarget, { deactivateMonitor: false });
+            await deactivateTargetTab(previousTabId, previousContentTarget, {
+                deactivateMonitor: false,
+                destroyTopFrameUi: false
+            });
         }
         currentTabId = selectedTabId;
         currentTabTitle = typeof tabTitle === 'string' ? tabTitle : null;
@@ -4689,6 +4962,11 @@ async function activateTargetTab(tabId, tabTitle, {
         }
         updateBadgeStatus();
         sendMessageToChatOverlay({ type: 'CHAT_CONTEXT_UPDATE' }).catch(() => {});
+        syncHudConnectionStatus(lastHudConnectionStatus);
+        syncHudLobbyStatus(episodeLobbyForUi());
+        if (selectionSource === 'auto' && previousTabId !== selectedTabId) {
+            sendTabAutoSelectedToast(selectedTabId, currentTabTitle || '');
+        }
         linkDocumentConfirmed = currentTargetHasVideo;
         updatePeerLinks();
         if (currentTargetHasVideo) {
@@ -6107,7 +6385,9 @@ async function handleAsyncMessage(message, sender, sendResponse) {
         // loading), and none of them mean they stopped wanting this tab.
         await rememberUserSelection(message.tabId, message.tabTitle);
         try {
-            const response = await activateTargetTab(message.tabId, message.tabTitle);
+            const response = message.source === 'auto'
+                ? await activateTargetTab(message.tabId, message.tabTitle, { selectionSource: 'auto' })
+                : await activateTargetTab(message.tabId, message.tabTitle);
             if (response?.status === 'ok') {
                 chrome.runtime.sendMessage({
                     type: 'TARGET_TAB_READY',

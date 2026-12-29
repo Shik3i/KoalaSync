@@ -349,5 +349,9 @@
   "CHANGELOG_ITEM_2_DESC": "話数変更の検出改善、タブを閉じた際の分かりやすいエラー表示、中継サーバーのレート制限強化を行いました。",
   "CHANGELOG_ITEM_3_TITLE": "インタラクティブな手順・チャット案内・高速化",
   "CHANGELOG_ITEM_3_DESC": "ポップアップ上部から手順ページへ直接開けるようになり、15 言語の暗号化チャット案内とモバイル描画の快適さが向上しました。",
-  "BTN_SYNC_DRIFT_TOOLTIP": "同期のずれを検出しました — クリックして全員を同期"
+  "BTN_SYNC_DRIFT_TOOLTIP": "同期のずれを検出しました — クリックして全員を同期",
+  "LABEL_OVERLAY_TOASTS": "動画内のアクティビティ通知",
+  "LABEL_OVERLAY_TOASTS_TOOLTIP": "参加、退出、再生、一時停止、シーク、タブの自動選択時に動画上へ短いポップアップを表示します。",
+  "TOAST_TAB_AUTO_SELECTED": "タブを自動選択しました: {title}",
+  "TOAST_TAB_AUTO_SELECTED_EMPTY": "タブを自動選択しました"
 }
