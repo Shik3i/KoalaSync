@@ -1,0 +1,46 @@
+name: Store badges
+
+# Keeps the Chrome/Firefox/Edge user numbers in the README badges current.
+# Runs on every push to main (the "push hook"), daily, and on demand.
+# Stores: Chrome Web Store listing + KoalaData (higher wins), Firefox AMO +
+# KoalaData (higher wins), Edge Add-ons API.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-badges-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Refresh store user counts
+        run: node scripts/sync-store-badges.mjs
+
+      - name: Commit README badge update
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "No badge change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs(readme): refresh store user counts [skip ci]"
+          git push
