@@ -179,6 +179,14 @@ function devToolsEnabled() {
     return !!elements.username && elements.username.value.trim().toLowerCase().includes('dev');
 }
 
+function flashSyncedButton(btn) {
+    if (!btn) return;
+    btn.classList.remove('btn-synced-pop');
+    void btn.offsetWidth;
+    btn.classList.add('btn-synced-pop');
+    setTimeout(() => btn.classList.remove('btn-synced-pop'), 280);
+}
+
 function syncDevToolsVisibility() {
     if (!elements.devToolsTabBtn) return;
     const enabled = devToolsEnabled();
@@ -186,6 +194,7 @@ function syncDevToolsVisibility() {
     if (!enabled && document.getElementById('tab-devtools')?.classList.contains('active')) {
         document.querySelector('.tab-btn[data-tab="tab-settings"]')?.click();
     }
+    requestAnimationFrame(syncTabIndicator);
 }
 let roomListRefreshTimer = null;
 let roomListRefreshInterval = null;
@@ -311,6 +320,37 @@ function localizeThemeSelector(locale) {
     });
 }
 
+function moveSlidingIndicator(container, indicatorClass, activeSelector, containerActiveClass = 'has-indicator') {
+    if (!container) return;
+    const active = container.querySelector(activeSelector);
+    if (!active || !active.offsetWidth) {
+        container.classList.remove(containerActiveClass);
+        return;
+    }
+    let indicator = container.querySelector(`.${indicatorClass}`);
+    if (!indicator) {
+        indicator = document.createElement('span');
+        indicator.className = indicatorClass;
+        indicator.setAttribute('aria-hidden', 'true');
+        container.prepend(indicator);
+    }
+    const isFirstPaint = !container.classList.contains(containerActiveClass);
+    if (isFirstPaint) {
+        indicator.style.transition = 'none';
+    }
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translate3d(${active.offsetLeft}px, 0, 0)`;
+    if (isFirstPaint) {
+        void indicator.offsetWidth;
+        indicator.style.transition = '';
+    }
+    container.classList.add(containerActiveClass);
+}
+
+function syncTabIndicator() {
+    moveSlidingIndicator(document.querySelector('.tabs'), 'tab-indicator', '.tab-btn.active');
+}
+
 function syncThemePicker() {
     const activeMode = elements.themeSelector?.value || 'system';
     document.querySelectorAll('.theme-choice').forEach(button => {
@@ -318,6 +358,7 @@ function syncThemePicker() {
         button.classList.toggle('active', active);
         button.setAttribute('aria-pressed', String(active));
     });
+    moveSlidingIndicator(document.querySelector('.theme-picker'), 'theme-indicator', '.theme-choice.active');
 }
 
 function syncPalettePicker() {
@@ -481,6 +522,10 @@ async function init() {
 
     toggleUIState(!!localData.roomId);
     updateUI(localData.roomId, localData.password, localData.useCustomServer, localData.serverUrl, localData.chatKey);
+    requestAnimationFrame(() => {
+        syncTabIndicator();
+        syncThemePicker();
+    });
     refreshLogs();
     refreshHistory();
 
@@ -2164,8 +2209,12 @@ elements.serverUrl.addEventListener('change', () => {
     }
 });
 
-elements.tabs.forEach(btn => {
+let lastActiveTabIndex = 0;
+elements.tabs.forEach((btn, idx) => {
+    if (btn.classList.contains('active')) lastActiveTabIndex = idx;
     btn.addEventListener('click', () => {
+        const prevIndex = lastActiveTabIndex;
+        lastActiveTabIndex = idx;
         elements.tabs.forEach(b => {
             b.classList.remove('active');
             b.setAttribute('aria-selected', 'false');
@@ -2178,14 +2227,15 @@ elements.tabs.forEach(btn => {
         btn.classList.add('active');
         btn.setAttribute('aria-selected', 'true');
         btn.tabIndex = 0;
+        syncTabIndicator();
         
         const targetContent = document.getElementById(btn.dataset.tab);
         targetContent.classList.add('active');
         targetContent.removeAttribute('aria-hidden');
         
-        targetContent.classList.remove('tab-active-animate');
+        targetContent.classList.remove('tab-active-animate', 'tab-slide-right', 'tab-slide-left');
         void targetContent.offsetWidth; // Force reflow to restart animation
-        targetContent.classList.add('tab-active-animate');
+        targetContent.classList.add(idx < prevIndex ? 'tab-slide-left' : 'tab-slide-right');
         
         isDevTabVisible = btn.dataset.tab === 'tab-dev';
         if (isDevTabVisible) {
@@ -2194,6 +2244,7 @@ elements.tabs.forEach(btn => {
         }
         if (btn.dataset.tab === 'tab-devtools') refreshDevEmbyDiagnostics();
         if (btn.dataset.tab === 'tab-sync') refreshHistory();
+        if (btn.dataset.tab === 'tab-settings') requestAnimationFrame(syncThemePicker);
         
         chrome.storage.local.set({ activeTab: btn.dataset.tab });
     });
@@ -2221,10 +2272,15 @@ function showToast(message, type = 'info', duration = 3000) {
     toast.textContent = message || '';
     toast.style.whiteSpace = 'pre-wrap';
 
-    const delay = Math.max(0, duration - 600);
-    toast.style.animation = `toastSlideIn 0.3s ease-out, toastFadeOut 0.3s ease-in ${delay}ms forwards`;
+    const progress = document.createElement('span');
+    progress.className = 'toast-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    progress.style.animationDuration = `${duration}ms`;
+    toast.appendChild(progress);
 
     container.appendChild(toast);
+    const leaveDelay = Math.max(0, duration - 180);
+    setTimeout(() => toast.classList.add('toast-leaving'), leaveDelay);
     setTimeout(() => toast.remove(), duration);
 }
 
@@ -2879,6 +2935,7 @@ chrome.runtime.onMessage.addListener((msg) => {
                     const peerCount = res && res.peers ? res.peers.length : 1;
                     if (state.acks && state.acks.length >= peerCount) {
                         btn.textContent = getMessage('BTN_STATE_SYNCED');
+                        flashSyncedButton(btn);
                         setTimeout(() => {
                             if (!hcmGuestLocked && !siteAccessBlocked) btn.disabled = false;
                             btn.textContent = state.action === 'play' ? getMessage('BTN_PLAY') : getMessage('BTN_PAUSE');
@@ -2897,6 +2954,7 @@ chrome.runtime.onMessage.addListener((msg) => {
             if (elements.forceSyncBtn) {
                 if (!hcmGuestLocked && !siteAccessBlocked) elements.forceSyncBtn.disabled = false;
                 elements.forceSyncBtn.textContent = getMessage('BTN_STATE_SYNCED');
+                flashSyncedButton(elements.forceSyncBtn);
                 setTimeout(() => {
                     elements.forceSyncBtn.textContent = getMessage('BTN_SYNC');
                 }, 2000);

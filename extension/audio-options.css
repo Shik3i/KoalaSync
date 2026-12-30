@@ -25,6 +25,10 @@
     --text-muted: var(--text-secondary);
     --border: var(--border-strong);
     --radius: 8px;
+    --dur-press: 90ms;
+    --dur-fast: 150ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     color-scheme: dark;
 }
 
@@ -242,10 +246,13 @@ html.theme-light .panel {
     border-radius: var(--radius);
     color: var(--text);
     cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 .preset-card:hover {
     border-color: color-mix(in oklch, var(--accent), transparent 60%);
+}
+.preset-card:active {
+    transform: scale(0.975);
 }
 
 .preset-card:has(input:checked) {
@@ -328,7 +335,7 @@ input[type="number"]:focus-visible {
     cursor: pointer;
     inset: 0;
     background-color: var(--border-strong);
-    transition: .3s;
+    transition: background-color 180ms var(--ease-out);
     border-radius: 22px;
 }
 
@@ -340,8 +347,12 @@ input[type="number"]:focus-visible {
     left: 3px;
     bottom: 3px;
     background-color: var(--text-secondary);
-    transition: .3s;
+    transition: transform 200ms var(--ease-spring), width 130ms var(--ease-out), background-color 180ms var(--ease-out);
     border-radius: 50%;
+}
+
+.toggle-switch:active .slider:before {
+    width: 19px;
 }
 
 input:checked + .slider {
@@ -351,6 +362,10 @@ input:checked + .slider {
 input:checked + .slider:before {
     transform: translateX(16px);
     background-color: white;
+}
+
+.toggle-switch:active input:checked + .slider:before {
+    transform: translateX(13px);
 }
 
 .toggle-switch:has(input:focus-visible) .slider {

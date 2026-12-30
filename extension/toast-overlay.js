@@ -13,7 +13,7 @@
     const MAX_STATUS_SLOTS = 3;
     const MAX_SEEN_IDS = 120;
     const DEFAULT_DURATION_MS = 3000;
-    const EXIT_ANIMATION_MS = 220;
+    const EXIT_ANIMATION_MS = 170;
     const MIN_DURATION_MS = 1200;
     const MAX_DURATION_MS = 6000;
     const ICONS = Object.freeze({
@@ -89,9 +89,14 @@
             --warn: oklch(0.76 0.14 65);
             --leave: oklch(0.74 0.12 25);
             --hud-right-offset: 0px;
+            --dur-fast: 160ms;
+            --dur-base: 210ms;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-in: cubic-bezier(0.4, 0, 1, 1);
             position: fixed;
             top: 16px;
-            right: calc(16px + var(--hud-right-offset));
+            right: 16px;
+            transform: translate3d(calc(-1 * var(--hud-right-offset)), 0, 0);
             display: flex;
             flex-direction: column;
             align-items: flex-end;
@@ -100,7 +105,8 @@
             pointer-events: none;
             font: 600 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             color: var(--text);
-            transition: right 0.18s ease, max-width 0.18s ease;
+            transition: transform var(--dur-base) var(--ease-out);
+            will-change: transform;
         }
         #stack[data-theme="light"] {
             --bg: oklch(0.985 0.008 105 / 0.94);
@@ -146,6 +152,8 @@
         }
         .status-list:empty, .toast-list:empty { display: none; }
         .toast, .status-pill {
+            position: relative;
+            overflow: hidden;
             display: flex;
             align-items: center;
             gap: 9px;
@@ -162,9 +170,9 @@
             pointer-events: none;
             user-select: none;
             overflow-wrap: anywhere;
-            transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0) scale(1);
             opacity: 1;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
         }
         .status-pill {
             padding: 7px 12px 7px 10px;
@@ -175,8 +183,26 @@
         .toast[data-kind="pause"], .status-pill[data-kind="reconnecting"], .status-pill[data-kind="warn"] { border-left-color: var(--warn); }
         .status-pill[data-kind="reconnecting"], .status-pill[data-kind="warn"] { border-color: color-mix(in oklch, var(--warn), transparent 45%); }
         .toast[data-kind="left"] { border-left-color: var(--leave); }
-        .toast.entering { opacity: 0; transform: translate3d(0, -8px, 0); }
-        .toast.leaving { opacity: 0; transform: translate3d(0, -6px, 0); }
+        .toast.entering, .status-pill.entering { opacity: 0; transform: translate3d(14px, -4px, 0) scale(0.96); }
+        .toast.leaving, .status-pill.leaving {
+            opacity: 0;
+            transform: translate3d(10px, 0, 0) scale(0.97);
+            transition: opacity var(--dur-fast) var(--ease-in), transform var(--dur-fast) var(--ease-in);
+        }
+        .toast.bumped { animation: hud-bump 200ms var(--ease-out); }
+        .progress {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: var(--accent);
+            opacity: 0.5;
+            transform-origin: left center;
+            animation: hud-progress linear forwards;
+        }
+        .toast[data-kind="pause"] .progress { background: var(--warn); }
+        .toast[data-kind="left"] .progress { background: var(--leave); }
         .icon {
             flex: none;
             width: 18px;
@@ -184,6 +210,23 @@
             font-size: 12px;
             line-height: 1;
             color: var(--accent);
+        }
+        .status-pill[data-kind="reconnecting"] .icon {
+            display: inline-block;
+            animation: hud-spin 1.8s linear infinite;
+        }
+        @keyframes hud-bump {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            40% { transform: translate3d(0, 0, 0) scale(1.035); }
+            100% { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes hud-progress {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+        @keyframes hud-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
         .toast[data-kind="pause"] .icon, .status-pill[data-kind="reconnecting"] .icon, .status-pill[data-kind="warn"] .icon { color: var(--warn); }
         .toast[data-kind="left"] .icon { color: var(--leave); }
@@ -206,8 +249,10 @@
             color: var(--text-muted);
         }
         @media (prefers-reduced-motion: reduce) {
-            #stack, .toast, .status-pill { transition: none !important; }
-            .toast.entering, .toast.leaving { transform: none !important; }
+            #stack, .toast, .status-pill { transition: none !important; animation: none !important; }
+            .toast.entering, .toast.leaving, .status-pill.entering, .status-pill.leaving { transform: none !important; }
+            .toast.bumped, .status-pill[data-kind="reconnecting"] .icon { animation: none !important; }
+            .progress { display: none !important; }
         }
     `;
 
@@ -349,9 +394,13 @@
         textEl.className = 'text';
         const detailEl = document.createElement('span');
         detailEl.className = 'detail';
+        const progressEl = document.createElement('span');
+        progressEl.className = 'progress';
+        progressEl.setAttribute('aria-hidden', 'true');
         bodyEl.append(textEl);
         el.append(iconEl, bodyEl);
-        return { el, iconEl, bodyEl, textEl, detailEl };
+        if (baseClass.startsWith('toast')) el.append(progressEl);
+        return { el, iconEl, bodyEl, textEl, detailEl, progressEl };
     }
 
     function populateEntry(entry, payload, fallbackKind) {
@@ -413,6 +462,20 @@
         entry.hideTimer = setTimeout(() => removeToastEntry(entry), durationMs);
     }
 
+    function restartProgressBar(entry, durationMs) {
+        if (!entry.progressEl || reducedMotion.matches) return;
+        entry.progressEl.style.animation = 'none';
+        void entry.progressEl.offsetWidth;
+        entry.progressEl.style.animation = `hud-progress ${durationMs}ms linear forwards`;
+    }
+
+    function pulseBump(entry) {
+        if (reducedMotion.matches) return;
+        entry.el.classList.remove('bumped');
+        void entry.el.offsetWidth;
+        entry.el.classList.add('bumped');
+    }
+
     function showToast(toast) {
         if (destroyed || !enabled || !toast || typeof toast.text !== 'string') return false;
         const text = toast.text.trim();
@@ -440,6 +503,8 @@
             if (existing) {
                 populateEntry(existing, normalized, 'info');
                 scheduleHide(existing, duration);
+                restartProgressBar(existing, duration);
+                pulseBump(existing);
                 syncHostVisibility();
                 return true;
             }
@@ -461,6 +526,7 @@
                 if (!destroyed && entry.el.isConnected) entry.el.classList.remove('entering');
             });
         }
+        restartProgressBar(entry, duration);
         scheduleHide(entry, duration);
         return true;
     }
@@ -489,11 +555,16 @@
                 const oldestSlot = statusSlots.keys().next().value;
                 clearStatus(oldestSlot);
             }
-            const nodes = createEntryElements('status-pill');
+            const nodes = createEntryElements(reducedMotion.matches ? 'status-pill' : 'status-pill entering');
             nodes.el.dataset.slot = slot;
             entry = { ...nodes };
             statusSlots.set(slot, entry);
             statusList.append(entry.el);
+            if (!reducedMotion.matches) {
+                globalThis.requestAnimationFrame(() => {
+                    if (!destroyed && entry.el.isConnected) entry.el.classList.remove('entering');
+                });
+            }
         }
         populateEntry(entry, {
             kind: payload.kind,

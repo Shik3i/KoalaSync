@@ -917,22 +917,29 @@
         const host = hcmEl('div', 'all:initial');
         const root = host.attachShadow({ mode: 'open' });
 
-        const wrap = hcmEl('div', 'position:fixed;z-index:2147483647;left:50%;bottom:32px;transform:translateX(-50%);background:#212a17;color:#f4f2ea;font:14px/1.4 system-ui,sans-serif;padding:16px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:360px;border:1px solid #2f3625');
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const wrap = hcmEl('div', `position:fixed;z-index:2147483647;left:50%;bottom:32px;transform:translateX(-50%) translateY(${reduceMotion ? '0' : '10px'});opacity:${reduceMotion ? '1' : '0'};transition:opacity 180ms cubic-bezier(0.22,1,0.36,1),transform 180ms cubic-bezier(0.22,1,0.36,1);background:#212a17;color:#f4f2ea;font:14px/1.4 system-ui,sans-serif;padding:16px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:360px;border:1px solid #2f3625`);
         wrap.setAttribute('role', 'dialog');
         const title = hcmEl('div', 'font-weight:600;margin-bottom:6px', hcmStrings.title);
         title.id = 'koalasync-hcm-dialog-title';
         wrap.setAttribute('aria-labelledby', title.id);
         const body = hcmEl('div', 'margin-bottom:12px;color:#bcb7a9', hcmStrings.body);
         const btnRow = hcmEl('div', 'display:flex;gap:8px;justify-content:flex-end');
-        const soloBtn = hcmEl('button', 'background:#2f3625;color:#f4f2ea;border:0;padding:8px 12px;border-radius:8px;cursor:pointer', hcmStrings.solo);
+        const soloBtn = hcmEl('button', 'background:#2f3625;color:#f4f2ea;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;transition:background-color 140ms ease,transform 90ms ease', hcmStrings.solo);
         soloBtn.type = 'button';
-        const stayBtn = hcmEl('button', 'background:#56ae6c;color:#0a1a0d;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600', hcmStrings.stay);
+        const stayBtn = hcmEl('button', 'background:#56ae6c;color:#0a1a0d;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;transition:background-color 140ms ease,transform 90ms ease', hcmStrings.stay);
         stayBtn.type = 'button';
         btnRow.append(soloBtn, stayBtn);
         wrap.append(title, body, btnRow);
         root.appendChild(wrap);
         document.body.appendChild(host);
         hcmDialogHost = host;
+        if (!reduceMotion) {
+            requestAnimationFrame(() => {
+                wrap.style.opacity = '1';
+                wrap.style.transform = 'translateX(-50%) translateY(0)';
+            });
+        }
 
         let settled = false;
         // Re-query the host's current position on click instead of using the
@@ -1000,7 +1007,8 @@
         }
         const host = hcmEl('div', 'all:initial');
         const root = host.attachShadow({ mode: 'open' });
-        const b = hcmEl('button', 'position:fixed;z-index:2147483646;right:16px;bottom:16px;background:#a84f22;color:#fff;border:0;font:13px/1.3 system-ui,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px');
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const b = hcmEl('button', `position:fixed;z-index:2147483646;right:16px;bottom:16px;background:#a84f22;color:#fff;border:0;font:13px/1.3 system-ui,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;gap:8px;opacity:${reduceMotion ? '1' : '0'};transform:translateY(${reduceMotion ? '0' : '8px'});transition:opacity 180ms cubic-bezier(0.22,1,0.36,1),transform 180ms cubic-bezier(0.22,1,0.36,1)`);
         b.type = 'button';
         b.setAttribute('aria-label', `${hcmStrings.badge} - ${hcmStrings.resync}`);
         b.append(hcmEl('span', null, '● ' + hcmStrings.badge), hcmEl('span', 'text-decoration:underline', hcmStrings.resync));
@@ -1008,6 +1016,12 @@
         root.appendChild(b);
         document.body.appendChild(host);
         hcmBadgeHost = host;
+        if (!reduceMotion) {
+            requestAnimationFrame(() => {
+                b.style.opacity = '1';
+                b.style.transform = 'translateY(0)';
+            });
+        }
     }
 
     function hcmRemoveBadge() {

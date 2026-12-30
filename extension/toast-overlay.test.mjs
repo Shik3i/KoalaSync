@@ -389,7 +389,8 @@ describe('KoalaHUD integration contract', () => {
         expect(overlaySource).toContain("attachShadow({ mode: 'open' })");
         expect(overlaySource).toContain("'pointer-events:none'");
         expect(overlaySource).toContain('top: 16px;');
-        expect(overlaySource).toContain('right: calc(16px + var(--hud-right-offset));');
+        expect(overlaySource).toContain('right: 16px;');
+        expect(overlaySource).toContain('transform: translate3d(calc(-1 * var(--hud-right-offset)), 0, 0);');
         expect(overlaySource).not.toMatch(/\.innerHTML\s*=|insertAdjacentHTML|\.outerHTML\s*=/);
         expect(overlaySource).toContain('entry.textEl.textContent = payload.text');
     });
