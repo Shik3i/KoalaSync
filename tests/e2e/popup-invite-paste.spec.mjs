@@ -61,7 +61,9 @@ test('pasting an invite link from any domain into the room field fills the join 
     const page = await openJoinView(context, extensionId);
     await watchJoins(page);
     await page.locator('#section-join summary').click();
-    await page.locator('#roomId').focus();
+    await expect(page.locator('#roomId')).toBeVisible();
+    await page.locator('#roomId').click();
+    await expect(page.locator('#roomId')).toBeFocused();
 
     await pasteWithKeyboard(page, INVITE);
     await expectInviteApplied(page);
@@ -72,15 +74,18 @@ test('plain text and other fields keep the default paste behavior', async ({ con
     const page = await openJoinView(context, extensionId);
     await watchJoins(page);
     await page.locator('#section-join summary').click();
+    await expect(page.locator('#roomId')).toBeVisible();
 
-    await page.locator('#roomId').focus();
+    await page.locator('#roomId').click();
+    await expect(page.locator('#roomId')).toBeFocused();
     await pasteWithKeyboard(page, 'SILENT-EAGLE-90');
     await expect(page.locator('#roomId')).toHaveValue('SILENT-EAGLE-90');
     await expect(page.locator('#password')).toHaveValue('');
 
     await page.locator('#serverCustom').click();
     await page.locator('#serverUrl').fill('');
-    await page.locator('#serverUrl').focus();
+    await page.locator('#serverUrl').click();
+    await expect(page.locator('#serverUrl')).toBeFocused();
     await pasteWithKeyboard(page, INVITE);
     await expect(page.locator('#serverUrl')).toHaveValue(INVITE);
     await expect(page.locator('#password')).toHaveValue('');
