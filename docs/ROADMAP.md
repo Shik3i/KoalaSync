@@ -66,6 +66,14 @@
   - Fallback: if no unique URL can be determined, only pass the tab title.
   - Site-specific URL extraction for known services.
 
+### Smooth drift correction while playing (tiny offsets via playback rate)
+
+- **Priority:** P1
+- **Category:** Sync / Playback Stability
+- **Background:** Self-hosted Emby (and other HLS transcodes) regularly produce fragments with ~0.2–0.3 s buffer holes; hls.js jumps over each hole (`bufferSeekOverHole`), so every player's content clock gains a little extra progress at its own pace. With two separate transcode sessions (e.g. Chrome Windows and Chrome macOS both reducing bitrate to HLS 10 Mbps) the two peers slowly drift apart. Since v3.7.1 the extension no longer relays those hole jumps as seeks, and v3.7.3+ ignores incoming ones below the relay threshold — so the drift is no longer corrected continuously. A legacy peer's periodic seeks then yank the fixed peer back ~1 s once the gap passes the threshold (visible back-jump), while two updated peers silently drift apart until the next play/pause/Force Sync.
+- **Plan:** Continuous, invisible correction instead of seeking: compare peer positions on the existing 15 s heartbeat (and periodic heartbeats) while both peers are playing; for small offsets (about 0.3–3 s) temporarily nudge `playbackRate` slightly (e.g. 1.02–1.05× faster/slower) until positions match, then restore 1× — no seek, no stutter. Keep real seeks / Force Sync for larger offsets (> 3–5 s), paused states and explicit user seeks. Must reset the nudge on pause, seek, source change, ratechange and teardown; the relay/canonical state must not interpret the temporary rate as a user speed change; feature should be capability-gated so updated peers only drift-correct against peers that report the capability.
+- **Status:** Planned after v3.7.5. Prototype and verify locally first (including a stale peer on ≤3.7.5 and a `bufferSeekOverHole` fixture), then release.
+
 ---
 
 ## 💡 Backlog
