@@ -281,7 +281,7 @@ html.theme-light .koala-speech-bubble::after {
 .hero-text .cta-trust {
     margin-top: 1.45rem;
     margin-bottom: 0;
-    font-size: 0.9rem;
+    font-size: 1.5rem;
     font-weight: 500;
     color: var(--text-muted);
     opacity: 0.85;
