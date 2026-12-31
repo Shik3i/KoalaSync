@@ -86,6 +86,31 @@
     line-height: 1.6;
 }
 
+/* The Edge link sits directly under the Chrome button, at the button's own
+   width, and must not inherit the large hero paragraph type. It is absolutely
+   positioned so the CTA row keeps equal button heights. */
+.cta-primary-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+}
+
+.hero-text p.cta-edge-note {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    font-size: 0.64rem;
+    line-height: 1.25;
+    font-weight: 400;
+    margin: 0.3rem 0 0 0;
+    max-width: none;
+    text-align: center;
+    white-space: nowrap;
+}
+
 .hero-mascot-container {
     position: relative;
     display: block;
@@ -254,7 +279,7 @@ html.theme-light .koala-speech-bubble::after {
 /* Quiet trust line under the install buttons; answers "is it free, is it
    legit, do I need an account" right at the moment of the click decision. */
 .hero-text .cta-trust {
-    margin-top: 0.85rem;
+    margin-top: 1.55rem;
     margin-bottom: 0;
     font-size: 0.8rem;
     font-weight: 500;
