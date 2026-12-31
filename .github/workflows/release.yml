@@ -236,8 +236,9 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
+          flavor: |
+            latest=true
           tags: |
-            type=raw,value=latest
             type=ref,event=tag
 
       - name: Build and push Docker image
@@ -253,7 +254,50 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Wait for pushed GHCR manifest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REGISTRY_REPO="${IMAGE#ghcr.io/}"
+          TOKEN=$(curl --fail --silent --show-error -u "$GITHUB_ACTOR:$GH_TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:${REGISTRY_REPO}:pull" | node -e 'let d=""; process.stdin.on("data", c => d += c).on("end", () => console.log(JSON.parse(d).token))')
+          ACCEPT="application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"
+          consecutive=0
+          for attempt in $(seq 1 30); do
+            STATUS=$(curl --silent --output /dev/null --write-out "%{http_code}" \
+              --header "Authorization: Bearer $TOKEN" \
+              --header "Accept: $ACCEPT" \
+              "https://ghcr.io/v2/${REGISTRY_REPO}/manifests/${DIGEST}" || true)
+            if [ "$STATUS" = "200" ] && docker buildx imagetools inspect "$IMAGE@$DIGEST" >/dev/null 2>&1; then
+              consecutive=$((consecutive + 1))
+              echo "Attempt $attempt: manifest visible (HTTP $STATUS, consecutive=$consecutive/3)"
+              if [ "$consecutive" -ge 3 ]; then
+                exit 0
+              fi
+            else
+              consecutive=0
+              echo "Attempt $attempt: waiting for manifest (HTTP $STATUS)"
+            fi
+            sleep 3
+          done
+          echo "::error::Timed out waiting for $IMAGE@$DIGEST to become readable on GHCR"
+          exit 1
+
       - name: Attest relay image
+        id: attest
+        continue-on-error: true
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Wait before retrying relay attestation
+        if: steps.attest.outcome == 'failure'
+        run: sleep 15
+
+      - name: Retry attest relay image
+        if: steps.attest.outcome == 'failure'
         uses: actions/attest@v4
         with:
           subject-name: ${{ env.IMAGE }}
