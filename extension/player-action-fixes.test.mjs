@@ -131,6 +131,7 @@ function createTryFixHarness({
         'let pendingSeekBaseline = null;',
         'let pendingSeekBaselineAt = 0;',
         'const MAX_SEEK_PROJECTION_SEC = 2.0;',
+        'let lastPlaybackStalled = false;',
         extractFunction(contentSource, 'recordPlaybackSample'),
         extractFunction(contentSource, 'getSeekBaseline'),
         'function hcmIsGuestGated() { return false; }',
@@ -762,10 +763,12 @@ describe('HLS/DASH micro-seek filtering', () => {
             const source = [
                 'const MIN_SEEK_DELTA = 2.0;',
                 'const MAX_SEEK_PROJECTION_SEC = 2.0;',
+                'const EXPECTED_SEEK_TOLERANCE_SEC = 5.0;',
                 'const EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS = 1.0;',
                 'let activeVideo = video;',
                 'let episodeSyncV2State = null;',
                 'let expectedSeekTime = null;',
+                'let expectedSeekTimeAt = 0;',
                 'let visibilityGraceUntil = 0;',
                 'let canonicalSupersedingLocalState = false;',
                 'let lastReportedSeekTime = 440.83;',
@@ -773,6 +776,7 @@ describe('HLS/DASH micro-seek filtering', () => {
                 'let lastPlaybackWallMs = null;',
                 'let lastPlaybackPaused = true;',
                 'let lastPlaybackRate = 1;',
+                'let lastPlaybackStalled = false;',
                 'let pendingSeekBaseline = null;',
                 'let pendingSeekBaselineAt = 0;',
                 'let seekDebounceTimer = null;',
@@ -846,6 +850,92 @@ describe('HLS/DASH micro-seek filtering', () => {
                 { action: EVENTS.SEEK, time: 1740.0 },
                 { action: EVENTS.SEEK, time: 1720.0 }
             ]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('ignores a keyframe-snapped remote seek echo and a post-stall segment nudge', async () => {
+        vi.useFakeTimers();
+        try {
+            const listeners = new Map();
+            const video = {
+                currentTime: 117.5,
+                paused: false,
+                ended: false,
+                seeking: false,
+                playbackRate: 1,
+                addEventListener(type, fn) { listeners.set(type, fn); }
+            };
+            const relayed = [];
+            const logs = [];
+            const source = [
+                'const MIN_SEEK_DELTA = 2.0;',
+                'const MAX_SEEK_PROJECTION_SEC = 2.0;',
+                'const EXPECTED_SEEK_TOLERANCE_SEC = 5.0;',
+                'const EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS = 1.0;',
+                'const HCM_BUFFERING_GRACE_MS = 1500;',
+                'let hcmBufferingUntil = 0;',
+                'let activeVideo = video;',
+                'let episodeSyncV2State = null;',
+                'let expectedSeekTime = 120;',
+                'let expectedSeekTimeAt = Date.now();',
+                'let visibilityGraceUntil = 0;',
+                'let canonicalSupersedingLocalState = false;',
+                'let lastReportedSeekTime = 100;',
+                'let lastPlaybackTime = 117.5;',
+                'let lastPlaybackWallMs = Date.now();',
+                'let lastPlaybackPaused = false;',
+                'let lastPlaybackRate = 1;',
+                'let lastPlaybackStalled = false;',
+                'let pendingSeekBaseline = null;',
+                'let pendingSeekBaselineAt = 0;',
+                'let seekDebounceTimer = null;',
+                'function findVideo() { return video; }',
+                'function getSyncCurrentTime(v) { return v.currentTime; }',
+                'function cancelCanonicalMediaApply() {}',
+                'function cancelApplePlayWatchdog() {}',
+                'function reportLog(msg, level) { logs.push({ msg, level }); }',
+                'function reportEvent(action) { relayed.push({ action, time: video.currentTime }); }',
+                extractFunction(contentSource, 'isCurrentVideoEvent'),
+                extractFunction(contentSource, 'recordPlaybackSample'),
+                extractFunction(contentSource, 'markPlaybackStalled'),
+                extractFunction(contentSource, 'getSeekBaseline'),
+                extractConstArrow(contentSource, 'handleWaiting'),
+                extractConstArrow(contentSource, 'handleSeeking'),
+                extractConstArrow(contentSource, 'handleSeeked'),
+                'video.addEventListener("waiting", handleWaiting);',
+                'video.addEventListener("seeking", handleSeeking);',
+                'video.addEventListener("seeked", handleSeeked);'
+            ].join('\n');
+            new Function('video', 'EVENTS', 'logs', 'relayed', `"use strict";\n${source}`)(
+                video, EVENTS, logs, relayed
+            );
+            const emit = (type) => listeners.get(type)?.({ currentTarget: video });
+
+            // Remote seek to 120s; the player lands on the 117.5s keyframe.
+            video.seeking = true;
+            video.currentTime = 120;
+            emit('seeking');
+            video.seeking = false;
+            video.currentTime = 117.5;
+            emit('seeked');
+            await vi.advanceTimersByTimeAsync(400);
+            expect(relayed).toEqual([]);
+
+            // Buffering stall: wall clock advances 3s while the playhead does not.
+            video.currentTime = 117.5;
+            emit('waiting');
+            await vi.advanceTimersByTimeAsync(3000);
+            // A 0.05s backward segment nudge after the stall must stay filtered.
+            video.seeking = true;
+            video.currentTime = 117.45;
+            emit('seeking');
+            video.seeking = false;
+            emit('seeked');
+            await vi.advanceTimersByTimeAsync(400);
+            expect(relayed).toEqual([]);
+            expect(logs.some(entry => entry.msg.includes('[Seek] Filtered'))).toBe(true);
         } finally {
             vi.useRealTimers();
         }

@@ -97,11 +97,11 @@
     let canonicalMediaApplyGeneration = 0;
     let canonicalSupersedingLocalState = null;
 
-    function _setSuppress(state) {
+    function _setSuppress(state, durationMs = 300) {
         if (_suppressTimers[state]) clearTimeout(_suppressTimers[state]);
         _suppressTimers[state] = setTimeout(() => {
             delete _suppressTimers[state];
-        }, 300);
+        }, durationMs);
     }
 
     function _clearSuppress(state) {
@@ -135,21 +135,28 @@
     // from being relayed to peers as user-initiated seeks.
     const MIN_SEEK_DELTA = 2.0;
     const MAX_SEEK_PROJECTION_SEC = 2.0;
+    // Remote seeks can be snapped to the nearest keyframe (GOP can span several
+    // seconds on HLS/Emby/Jellyfin). A strict 1s window made the seek echo back
+    // as a new local seek whenever the player landed on an earlier keyframe.
+    const EXPECTED_SEEK_TOLERANCE_SEC = 5.0;
     let lastReportedSeekTime = null;  // last currentTime we relayed as a SEEK
     let lastPlaybackTime = null;      // last non-seeking currentTime observed during playback
     let lastPlaybackWallMs = null;    // wall-clock timestamp when lastPlaybackTime was observed
     let lastPlaybackPaused = true;
     let lastPlaybackRate = 1;
+    let lastPlaybackStalled = false;  // waiting/buffering: playback clock is NOT advancing
     let pendingSeekBaseline = null;   // baseline captured when a seek starts
     let pendingSeekBaselineAt = 0;
     let seekDebounceTimer = null;     // debounce timer for rapid seek events
     let expectedSeekTime = null;      // strictly track programmatic seeks
+    let expectedSeekTimeAt = 0;       // when expectedSeekTime was armed (TTL guard)
 
     function resetSeekTracking() {
         lastPlaybackTime = null;
         lastPlaybackWallMs = null;
         lastPlaybackPaused = true;
         lastPlaybackRate = 1;
+        lastPlaybackStalled = false;
         pendingSeekBaseline = null;
         pendingSeekBaselineAt = 0;
     }
@@ -159,14 +166,29 @@
         lastPlaybackTime = time;
         lastPlaybackWallMs = now;
         lastPlaybackPaused = !!video.paused || !!video.ended;
+        lastPlaybackStalled = false;
         const rate = Number(video.playbackRate);
         lastPlaybackRate = Number.isFinite(rate) && rate > 0 ? rate : 1;
+    }
+
+    function markPlaybackStalled(video, now = Date.now()) {
+        if (!video) return;
+        const time = getSyncCurrentTime(video);
+        if (time !== null && Number.isFinite(time)) {
+            lastPlaybackTime = time;
+            lastPlaybackWallMs = now;
+        }
+        lastPlaybackPaused = !!video.paused || !!video.ended;
+        lastPlaybackStalled = true;
     }
 
     function getSeekBaseline(now = Date.now()) {
         if (pendingSeekBaseline !== null) return pendingSeekBaseline;
         if (lastPlaybackTime !== null && lastPlaybackWallMs !== null) {
-            const elapsedSec = lastPlaybackPaused
+            // Never project across a stall/buffering pause: the wall clock keeps
+            // running while the playhead does not, which would turn the next
+            // 0.1s segment-gap nudge into a fake multi-second seek.
+            const elapsedSec = (lastPlaybackPaused || lastPlaybackStalled)
                 ? 0
                 : Math.min(MAX_SEEK_PROJECTION_SEC, Math.max(0, (now - lastPlaybackWallMs) / 1000));
             return lastPlaybackTime + elapsedSec * lastPlaybackRate;
@@ -336,9 +358,11 @@
         // page bridge is unavailable: Netflix treats that as player tampering.
         if (pageApiActionRequired(EVENTS.SEEK)) {
             expectedSeekTime = targetTime;
+            expectedSeekTimeAt = Date.now();
             return requestPageApiAction(EVENTS.SEEK, targetTime);
         }
         expectedSeekTime = targetTime;
+        expectedSeekTimeAt = Date.now();
         video.currentTime = toNativeSeekTime(video, targetTime);
         return true;
     }
@@ -1365,6 +1389,16 @@
 
     function closeAudioContext() {
         const closingContext = audioCtx;
+        const retainedRoute = window.__koalaSyncAudioRoute;
+        // createMediaElementSource() can only ever be called once per media
+        // element. Closing the context while a route is bound would leave that
+        // element permanently silent on the next setup (bfcache restore, brief
+        // !video unmount, re-injected content script). Suspend instead and keep
+        // the route so the same element can resume.
+        if (closingContext && retainedRoute && retainedRoute.audioCtx === closingContext && retainedRoute.video) {
+            if (closingContext.state === 'running') closingContext.suspend().catch(() => {});
+            return;
+        }
         if (audioCtx) {
             audioCtx.close().catch(() => {});
             audioCtx = null;
@@ -1385,6 +1419,7 @@
         const retainedRoute = window.__koalaSyncAudioRoute;
         if (retainedRoute?.video === videoEl && retainedRoute.audioCtx && retainedRoute.chain) {
             audioCtx = retainedRoute.audioCtx;
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
             audioChains.set(videoEl, retainedRoute.chain);
             currentAudioVideo = videoEl;
             return retainedRoute.chain;
@@ -2444,10 +2479,25 @@
             if (pageApiActionRequired(action)) {
                 const suppression = action === EVENTS.PLAY ? 'playing'
                     : (action === EVENTS.PAUSE ? 'paused' : 'seek');
-                _setSuppress(suppression);
+                // The page-API bridge can take longer than the 300ms native
+                // suppress window (controller round-trip, ad/player state).
+                // Keep suppression armed until the event arrives or the bridge
+                // timeout elapses so the remote action cannot echo back.
+                _setSuppress(suppression, PAGE_API_ACTION_TIMEOUT_MS + 500);
                 const targetTime = action === EVENTS.SEEK ? data.targetTime : null;
+                // Page-API seeks bypass seekVideo(); track the expected target
+                // here too so handleSeeking/handleSeeked recognise the echo and
+                // keyframe-snapped landings instead of relaying them back.
+                if (action === EVENTS.SEEK) {
+                    expectedSeekTime = targetTime;
+                    expectedSeekTimeAt = Date.now();
+                }
                 return requestPageApiAction(action, targetTime).then(applied => {
-                    if (!applied) _clearSuppress(suppression);
+                    if (!applied) {
+                        _clearSuppress(suppression);
+                        if (action === EVENTS.SEEK
+                            && expectedSeekTime === targetTime) expectedSeekTime = null;
+                    }
                     return applied;
                 });
             }
@@ -2511,10 +2561,10 @@
         // A newer command supersedes any pending play confirmation.
         cancelApplePlayWatchdog('superseded_by_command');
         const meta = { cmdId };
-        Promise.resolve(tryMediaAction(action, payload, meta)).then(applied => {
+        return Promise.resolve(tryMediaAction(action, payload, meta)).then(applied => {
             if (!applied) {
                 reportLog(`[Cmd ${cmdId}] Remote ${action} was not applied`, 'warn');
-                return;
+                return false;
             }
             runtimeMessage({
                 type: 'CMD_ACK',
@@ -2522,8 +2572,10 @@
                 commandSenderId: message.commandSenderId
             }).catch(() => {});
             scheduleProactiveHeartbeat();
+            return true;
         }).catch(error => {
             reportLog(`[Cmd ${cmdId}] Remote ${action} failed: ${error.message}`, 'warn');
+            return false;
         });
     }
 
@@ -2654,6 +2706,9 @@
 
         const video = findVideo();
         if (!video) return { status: 'no_video' };
+
+        // Remote canonical recovery supersedes a queued local play/pause burst.
+        cancelPlayPauseCoalesce();
 
         const currentTime = getSyncCurrentTime(video);
         const drift = currentTime === null ? null : mediaState.currentTime - currentTime;
@@ -2874,11 +2929,20 @@
             }
             
             if (action === EVENTS.PLAY) {
-                applyServerMediaAction(EVENTS.PLAY, payload, message);
+                cancelPlayPauseCoalesce();
+                applyServerMediaAction(EVENTS.PLAY, payload, message)
+                    .then(applied => sendResponse({ status: applied ? 'ok' : 'error' }));
+                return true;
             } else if (action === EVENTS.PAUSE) {
-                applyServerMediaAction(EVENTS.PAUSE, payload, message);
+                cancelPlayPauseCoalesce();
+                applyServerMediaAction(EVENTS.PAUSE, payload, message)
+                    .then(applied => sendResponse({ status: applied ? 'ok' : 'error' }));
+                return true;
             } else if (action === EVENTS.SEEK) {
-                applyServerMediaAction(EVENTS.SEEK, payload, message);
+                cancelPlayPauseCoalesce();
+                applyServerMediaAction(EVENTS.SEEK, payload, message)
+                    .then(applied => sendResponse({ status: applied ? 'ok' : 'error' }));
+                return true;
             } else if (action === EVENTS.FORCE_SYNC_PREPARE) {
                 if (!payload || payload.targetTime === undefined) return;
                 const video = findVideo();
@@ -3509,6 +3573,7 @@
         });
         observeSameOriginFrames();
         setupListeners();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         connectKeepAlivePort();
         schedulePeriodicHeartbeat();
         scheduleProactiveHeartbeat();
@@ -3578,7 +3643,10 @@
     // Host Control Mode: a 'waiting' (buffering) event opens a grace window so the
     // pause it may trigger isn't misread as a deliberate guest action (EC-1).
     const handleWaiting = event => {
-        if (isCurrentVideoEvent(event)) hcmBufferingUntil = Date.now() + HCM_BUFFERING_GRACE_MS;
+        if (isCurrentVideoEvent(event)) {
+            hcmBufferingUntil = Date.now() + HCM_BUFFERING_GRACE_MS;
+            markPlaybackStalled(event.currentTarget);
+        }
     };
 
     // Seek filtering: ignore HLS/DASH buffering micro-seeks.
@@ -3604,9 +3672,13 @@
         }
 
         // Step 1: Check expectedSeekTime (programmatic seek from remote peer)
+        if (expectedSeekTime !== null && Date.now() - expectedSeekTimeAt > 15000) {
+            expectedSeekTime = null;
+        }
         if (expectedSeekTime !== null) {
-            if (Math.abs(current - expectedSeekTime) < 1.0) {
-                // Video arrived at expected time. Safely clear and ignore.
+            if (Math.abs(current - expectedSeekTime) < EXPECTED_SEEK_TOLERANCE_SEC) {
+                // Video arrived at (or keyframe-snapped near) the expected time.
+                // Safely clear and ignore instead of echoing the settled time.
                 expectedSeekTime = null;
                 lastReportedSeekTime = current;
                 pendingSeekBaseline = null;
@@ -3623,6 +3695,20 @@
         if (Date.now() < visibilityGraceUntil) {
             pendingSeekBaseline = null;
             pendingSeekBaselineAt = 0;
+            recordPlaybackSample(video, current);
+            return;
+        }
+
+        // Step 2b: Hidden tabs cannot receive a deliberate user seek. Absorb
+        // player housekeeping/segment-recovery seeks into the baseline.
+        if (typeof document !== 'undefined' && document.hidden) {
+            if (seekDebounceTimer) {
+                clearTimeout(seekDebounceTimer);
+                seekDebounceTimer = null;
+            }
+            pendingSeekBaseline = null;
+            pendingSeekBaselineAt = 0;
+            lastReportedSeekTime = current;
             recordPlaybackSample(video, current);
             return;
         }
@@ -3660,13 +3746,24 @@
             if (activeVideo !== video || findVideo() !== video) return;
             const v = video;
             const settled = getSyncCurrentTime(v);
-            if (settled === null) return;
+            if (settled === null) {
+                pendingSeekBaseline = null;
+                pendingSeekBaselineAt = 0;
+                return;
+            }
             const finalDelta = baseline !== null ? Math.abs(settled - baseline) : null;
             const finalDeltaStr = finalDelta !== null ? `Δ${finalDelta.toFixed(2)}s` : 'Δ?';
             lastReportedSeekTime = settled;
             pendingSeekBaseline = null;
             pendingSeekBaselineAt = 0;
             recordPlaybackSample(v, settled);
+            // The player may have snapped back to where playback started (e.g.
+            // a failed/rejected seek). Do not relay a settled position that never
+            // left the filtered micro-seek threshold.
+            if (finalDelta !== null && finalDelta < MIN_SEEK_DELTA) {
+                reportLog(`[Seek] Filtered on settle (${finalDeltaStr} < ${MIN_SEEK_DELTA}s threshold) @ ${settled.toFixed(2)}s — not relayed`, 'warn');
+                return;
+            }
             reportLog(`[Seek] Relayed @ ${settled.toFixed(2)}s (${finalDeltaStr})`, 'info');
             // A relayed seek while a play watchdog is pending means the player
             // state moved on — the pending play can no longer be confirmed.
@@ -3684,8 +3781,12 @@
             && episodeSyncV2State.programmaticSeekPending
             && video === episodeSyncV2State.video
             && Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS) return;
-        if (expectedSeekTime !== null && Math.abs(current - expectedSeekTime) < 1.0) return;
+        if (expectedSeekTime !== null && Date.now() - expectedSeekTimeAt > 15000) {
+            expectedSeekTime = null;
+        }
+        if (expectedSeekTime !== null && Math.abs(current - expectedSeekTime) < EXPECTED_SEEK_TOLERANCE_SEC) return;
         if (Date.now() < visibilityGraceUntil) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
         const now = Date.now();
         if (pendingSeekBaseline === null) {
             const b = getSeekBaseline(now);
@@ -3717,6 +3818,11 @@
         if (!isCurrentVideoEvent(event)) return;
         videoKnownPlaying = false;
         resetSeekTracking();
+        expectedSeekTime = null;
+        if (seekDebounceTimer) {
+            clearTimeout(seekDebounceTimer);
+            seekDebounceTimer = null;
+        }
         cancelPlayPauseCoalesce();
         checkEpisodeTransition('emptied');
     };
@@ -3724,10 +3830,13 @@
         if (isCurrentVideoEvent(event)) videoKnownPlaying = false;
         if (!isCurrentVideoEvent(event) || !_autoSyncEnabled) return;
         const video = event.currentTarget;
+        // An ended film/YouTube video has no next episode to transition to.
+        // Do NOT mark it transition-like: that would quarantine the user's
+        // replay/seek for the full 30s candidate window.
         ensureEpisodeTransitionCandidate(video, 'ended', {
             baselineSource: getEpisodeSource(video),
             nearBoundary: true,
-            transitionLike: true,
+            transitionLike: false,
             quarantineEvents: true
         });
     };
@@ -3764,6 +3873,7 @@
         if (seekDebounceTimer) { clearTimeout(seekDebounceTimer); seekDebounceTimer = null; }
         pendingSeekBaseline = null;
         pendingSeekBaselineAt = 0;
+        expectedSeekTime = null;
         cancelPlayPauseCoalesce();
         cancelApplePlayWatchdog('video_events_cancelled');
         discardEpisodeTransitionQuarantine();
@@ -3880,6 +3990,12 @@
         if (!video.dataset.koalaAttached || (lastVideoSrc !== undefined && currentSrc && lastVideoSrc !== currentSrc)) {
             if (lastVideoSrc !== undefined && currentSrc && lastVideoSrc !== currentSrc) {
                 cancelPlayPauseCoalesce();
+                resetSeekTracking();
+                expectedSeekTime = null;
+                if (seekDebounceTimer) {
+                    clearTimeout(seekDebounceTimer);
+                    seekDebounceTimer = null;
+                }
                 checkEpisodeTransition('source_changed');
             }
             setupListeners();
