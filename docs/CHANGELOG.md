@@ -5,6 +5,21 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
+## [v3.7.2] — 2026-12-31
+
+### Fixed
+- **Extension: seek echo & keyframe snapping** — Remote/page-API seeks now record `expectedSeekTime` (including Netflix/Disney+ bridge seeks), keep the echo-suppression window armed for the full bridge timeout, and accept keyframe-snapped landings up to 5s around the requested target instead of echoing the settled position back to the room. Expected seeks expire after 15s. A settled seek that never left the micro-seek threshold is no longer relayed.
+- **Extension: seek baseline during stalls and hidden tabs** — `waiting` now freezes the wall-clock projection in `getSeekBaseline()`, and seeks observed while the tab is hidden are absorbed into the baseline, so buffering pauses and background-tab throttling can no longer turn 0.1s HLS segment gaps into fake multi-second seeks. Seek state resets on `emptied`, source changes and teardown.
+- **Extension: stale play/pause trailing flush & ended-video quarantine** — Incoming remote/canonical commands cancel a pending coalesced play/pause flush so it cannot invert the room state, and `ended` no longer marks single films/YouTube videos as transition-like (which blocked replay/seek for 30s). Scheduled Start only broadcasts `PLAY` after the local player confirmed it applied the play command.
+- **Extension: audio route survives bfcache/unmount** — `closeAudioContext()` suspends instead of closing while a `MediaElementSource` is bound, so the same video element resumes instead of staying permanently silent.
+- **Extension: MV3 reconnect & sequence integrity** — Boot recovery (`FORCE_SYNC_EXECUTE`, lobby timeout cancel, countdown timers) now runs after `localSeq`/`eventQueue`/`lastSeqBySender` are restored; ping-timeout reconnects preserve the event queue, lobby and Force Sync state; per-sender sequence guards reset on peer join/reconnect, room change and exit; `FORCE_SYNC_ACK` is sent through the queue (no more higher-seq ACKs overtaking queued `PLAY`); a legacy lobby cancels immediately when its initiator leaves; the receiver-side host-only gate lets the server-authorized Force Sync initiator's `EXECUTE` through; live commands stay queued until canonical ROOM_DATA recovery resolved.
+- **Relay: dedupe, stale state and countdown rooms** — Dedupe replacement no longer broadcasts `left` or dissolves the active lobby; stale episode lobbies (5m) and unresolved Force Sync targets (60s) expire and no longer block new Episode Sync v2 transactions; manual playback supersedes an executing v2 transaction; Scheduled Start enforces the shared 3s minimum lead time; rooms with an active countdown, lobby or sync transaction are not closed by the 2h inactivity sweep, and only validated relay frames refresh `lastActivity`.
+
+### Tests
+- Added regression guards for the seek/keyframe/stall paths, background restore/reconnect ordering, relay dedupe/TTL/cleanup behaviour and the v3.7.2 source invariants.
+
+---
+
 ## [v3.7.1] — 2026-12-31
 
 ### Fixed
