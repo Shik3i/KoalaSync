@@ -38,6 +38,7 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
         'extension/page-api-seek-overrides.js',
         'extension/popup.js',
         'extension/theme-init.js',
+        'extension/toast-overlay.js',
         'shared/constants.js'
     ]),
     'relay integration': Object.freeze([
@@ -50,10 +51,12 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
         'scripts/prepare-release.mjs',
         'scripts/release-local-gate.mjs',
         'scripts/release-preflight.mjs',
+        'scripts/sync-store-badges.mjs',
         'scripts/test-audio-settings.mjs',
         'scripts/test-chat-settings.mjs',
         'scripts/test-content-video-finder.cjs',
         'scripts/test-locales.cjs',
+        'scripts/test-mockup-parity.mjs',
         'scripts/test-popup-refresh-cooldown.mjs',
         'scripts/test-server-routes.mjs',
         'scripts/test-server-ws.mjs',
