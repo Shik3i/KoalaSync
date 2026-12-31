@@ -279,12 +279,12 @@ html.theme-light .koala-speech-bubble::after {
 /* Quiet trust line under the install buttons; answers "is it free, is it
    legit, do I need an account" right at the moment of the click decision. */
 .hero-text .cta-trust {
-    margin-top: 1.55rem;
+    margin-top: 1.45rem;
     margin-bottom: 0;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 500;
     color: var(--text-muted);
-    opacity: 0.75;
+    opacity: 0.85;
     letter-spacing: 0.01em;
     max-width: none;
 }
