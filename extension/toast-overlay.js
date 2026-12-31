@@ -25,6 +25,7 @@
         force_sync_execute: '\u21C4',
         tab_auto_selected: '\u2713',
         lobby: '\u23F3',
+        countdown: '\u23F1',
         reconnecting: '\u21BB',
         info: '\u2022',
         warn: '\u26A0'
@@ -182,6 +183,10 @@
         }
         .toast[data-kind="pause"], .status-pill[data-kind="reconnecting"], .status-pill[data-kind="warn"] { border-left-color: var(--warn); }
         .status-pill[data-kind="reconnecting"], .status-pill[data-kind="warn"] { border-color: color-mix(in oklch, var(--warn), transparent 45%); }
+        .status-pill[data-kind="countdown"] { border-left-width: 3px; border-left-color: var(--accent); border-color: color-mix(in oklch, var(--accent), transparent 45%); }
+        .status-pill[data-kind="countdown"][data-warn="true"] { border-left-color: var(--warn); border-color: color-mix(in oklch, var(--warn), transparent 45%); }
+        .status-pill[data-kind="countdown"] .text { font-variant-numeric: tabular-nums; letter-spacing: 0.03em; font-weight: 700; }
+        .status-pill[data-kind="countdown"][data-warn="true"] .icon { color: var(--warn); }
         .toast[data-kind="left"] { border-left-color: var(--leave); }
         .toast.entering, .status-pill.entering { opacity: 0; transform: translate3d(14px, -4px, 0) scale(0.96); }
         .toast.leaving, .status-pill.leaving {
@@ -531,10 +536,43 @@
         return true;
     }
 
+    function formatCountdownText(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return `T- ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function stopEntryCountdown(entry) {
+        if (entry?.countdownTimer) {
+            globalThis.clearTimeout(entry.countdownTimer);
+            entry.countdownTimer = null;
+        }
+        if (entry) entry.countdownTargetAt = null;
+    }
+
+    function tickEntryCountdown(entry) {
+        if (!entry || destroyed || !Number.isFinite(entry.countdownTargetAt)) return;
+        const remaining = entry.countdownTargetAt - Date.now();
+        entry.textEl.textContent = entry.countdownPrefix
+            ? `${entry.countdownPrefix} ${formatCountdownText(remaining)}`
+            : formatCountdownText(remaining);
+        if (remaining <= 0) {
+            stopEntryCountdown(entry);
+            return;
+        }
+        if (document.hidden) return;
+        const nextDelay = Math.max(120, Math.min(1000, remaining % 1000 || 1000));
+        entry.countdownTimer = globalThis.setTimeout(() => tickEntryCountdown(entry), nextDelay);
+    }
+
     function clearStatus(slot) {
         if (typeof slot !== 'string' || !slot) return false;
         const existing = statusSlots.get(slot);
         if (!existing) return false;
+        stopEntryCountdown(existing);
         statusSlots.delete(slot);
         existing.el.remove();
         syncHostVisibility();
@@ -557,7 +595,7 @@
             }
             const nodes = createEntryElements(reducedMotion.matches ? 'status-pill' : 'status-pill entering');
             nodes.el.dataset.slot = slot;
-            entry = { ...nodes };
+            entry = { ...nodes, countdownTimer: null, countdownTargetAt: null, countdownPrefix: '' };
             statusSlots.set(slot, entry);
             statusList.append(entry.el);
             if (!reducedMotion.matches) {
@@ -566,13 +604,37 @@
                 });
             }
         }
+        stopEntryCountdown(entry);
+        if (payload.warn === true) {
+            entry.el.setAttribute('data-warn', 'true');
+        } else {
+            entry.el.setAttribute('data-warn', 'false');
+        }
         populateEntry(entry, {
             kind: payload.kind,
             text: payload.text.trim(),
             detail: typeof payload.detail === 'string' ? payload.detail : ''
         }, 'info');
+        if (Number.isFinite(payload.targetAt) && payload.targetAt > Date.now() - 1000) {
+            entry.countdownTargetAt = payload.targetAt;
+            entry.countdownPrefix = typeof payload.prefix === 'string' ? payload.prefix.trim() : '';
+            tickEntryCountdown(entry);
+        }
         syncHostVisibility();
         return true;
+    }
+
+    function handleVisibilityChange() {
+        if (destroyed || document.hidden) return;
+        for (const entry of statusSlots.values()) {
+            if (Number.isFinite(entry.countdownTargetAt)) {
+                if (entry.countdownTimer) {
+                    globalThis.clearTimeout(entry.countdownTimer);
+                    entry.countdownTimer = null;
+                }
+                tickEntryCountdown(entry);
+            }
+        }
     }
 
     function refresh() {
@@ -626,6 +688,7 @@
         }
         observedDockTarget = null;
         document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
         systemTheme.removeEventListener('change', handleSystemTheme);
         try { chrome.storage.onChanged.removeListener(handleStorage); } catch (_) { /* invalidated context */ }
         try { chrome.runtime.onMessage.removeListener(handleRuntime); } catch (_) { /* invalidated context */ }
@@ -637,6 +700,7 @@
     const api = { showToast, setStatus, clearStatus, dismissAll, refresh, destroy };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     systemTheme.addEventListener('change', handleSystemTheme);
     chrome.storage.onChanged.addListener(handleStorage);
     chrome.runtime.onMessage.addListener(handleRuntime);

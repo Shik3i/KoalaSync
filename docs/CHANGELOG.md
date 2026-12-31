@@ -5,6 +5,29 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
+## [v3.7.0] — 2026-12-31
+
+### Added
+- **Extension & Relay: Synchronized Scheduled Start / Countdown** — Added a *Scheduled Start* card under **Sync** supporting both relative countdowns (`T- HH:MM:SS` with `+1m`, `+5m`, `+15m`, `+1h` quick presets) and exact local clock times (`HH:MM:SS`, automatically rolling past times to tomorrow — perfect for exact midnight movie cues). Syncs across the room via the `scheduled-start` relay capability using `remainingMs` (immune to client clock skew), delivers active countdowns to late joiners via `ROOM_DATA`, respects `host-only` mode and co-hosts, survives MV3 worker suspension via `chrome.alarms` backup, and displays a performant in-video KoalaHUD countdown pill (with amber warnings when a tab or video is missing, autoplay-block fallback toast, and zero-IPC local ticking).
+- **Website: 15-language Help Center (`/help`)** — Localized the full Help Center across all 15 supported languages (`en`, `de`, `fr`, `es`, `it`, `nl`, `pl`, `pt`, `pt-BR`, `tr`, `ru`, `ja`, `ko`, `zh`, `uk`) with complete `hreflang` clusters, language switcher support, matching `FAQPage` / `BreadcrumbList` JSON-LD, localized `sitemap.xml` entries with Git-derived `lastmod` dates, and language-aware Help links across the landing and tutorial pages.
+
+### Changed
+- **Website: 9th animated FAQ guide (`#guide-countdown`)** — Added an interactive 1:1 tutorial guide for *Scheduled Start / Countdown* covering exact clock entry, amber missing-video warning, and green ready HUD states; extended `scripts/test-mockup-parity.mjs` to enforce parity.
+
+---
+
+## [v3.6.1] — 2026-12-31
+
+### Fixed
+- **Relay: Solo waiting host no longer evicted after 5 minutes** — Valid `PING` frames now refresh `peerData.lastSeen` without extending `room.lastActivity`, solo rooms keep the full 2-hour room inactivity TTL while waiting for invited friends, and waiting hosts receive a fresh grace window when the first peer joins (`solo -> multi`). Multi-peer rooms continue pruning silent ghost peers after 5 minutes.
+- **Website: 1:1 mockup parity & animated FAQ guides** — Replaced the obsolete *Drift tolerance* Settings tab in both `/tutorial` and `/join` sandboxes with the 5 real extension accordion groups, added 8 collapsible animated 1:1 FAQ guides (Room Chat, Audio Compressor & Boost, Privacy, Host Control & Co-Host, Themes, Episode Auto-Sync & Emby, Domain Blacklist, In-Video Activity Popups), streamlined the static chat callout (preserving `#chat`), removed duplicate check/cross icons from clarity headings, added `scripts/test-mockup-parity.mjs`, and documented mandatory extension/mockup parity in `AGENTS.md`.
+- **CI & tests** — Classified `toast-overlay.js`, `sync-store-badges.mjs`, and `test-mockup-parity.mjs` in `scripts/coverage-plan.mjs`, and hardened `tests/e2e/popup-invite-paste.spec.mjs` to await accordion input visibility and focus before paste.
+
+### Security
+- **Relay dependencies** — Bumped `ws` in `server/package-lock.json` from `8.23.1` to `8.23.4` (`0` production vulnerabilities).
+
+---
+
 ## [v3.6.0] — 2026-12-27
 
 ### Added

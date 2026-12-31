@@ -564,5 +564,16 @@
   "TUT_GUIDE_HUD_A": "Unter Optionen → Wiedergabe & Sync steuerst du „Video-Overlay-Popups“ (kurze Meldungen im Video bei Beitritt, Pause oder Spulen) und „Wiedergabe- & Raum-Benachrichtigungen“ (System-Meldungen im Hintergrund).",
   "TUT_GUIDE_HUD_STEP_1": "Video-Overlay-Popups sind standardmäßig an",
   "TUT_GUIDE_HUD_STEP_2": "Ausgeschaltet – komplett freies Videobild",
-  "TUT_GUIDE_HUD_STEP_3": "Overlay-Popups & System-Benachrichtigungen aktiv!"
+  "TUT_GUIDE_HUD_STEP_3": "Overlay-Popups & System-Benachrichtigungen aktiv!",
+  "TUT_GUIDE_CD_TITLE": "Geplanter Start",
+  "TUT_GUIDE_CD_REL": "Countdown (T-)",
+  "TUT_GUIDE_CD_CLOCK": "Uhrzeit",
+  "TUT_GUIDE_CD_START": "Countdown starten",
+  "TUT_GUIDE_CD_HUD_WARN": "Kein Video-Tab gewählt – startet nicht automatisch",
+  "TUT_GUIDE_CD_HUD_READY": "Bereit zum Start",
+  "TUT_GUIDE_CD_Q": "Wie plane ich einen synchronen Countdown-Start (z. B. genaue Uhrzeit)?",
+  "TUT_GUIDE_CD_A": "Öffne Sync → Geplanter Start. Wähle Countdown (T-) oder eine genaue Uhrzeit (z. B. 17:21:29 für das perfekte Mitternachts-Timing). Alle sehen den synchronen Countdown direkt im Video – inkl. Warnhinweis, falls ein Tab oder Video fehlt.",
+  "TUT_GUIDE_CD_STEP_1": "Schritt 1: T- Dauer oder genaue Uhrzeit wählen (z. B. 17:21:29)",
+  "TUT_GUIDE_CD_STEP_2": "Schritt 2: Countdown läuft – Warnhinweis falls kein Video gewählt ist",
+  "TUT_GUIDE_CD_STEP_3": "Schritt 3: Video bereit – startet synchron zur exakten Zielzeit!"
 }

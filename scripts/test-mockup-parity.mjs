@@ -90,11 +90,16 @@ for (const preset of ['recommended', 'dynamicRange', 'vocalEnhancement', 'smooth
   }
 }
 
-// 4. Ensure all 8 animated FAQ guides exist on tutorial.html.
-for (const id of ['chat', 'audio', 'privacy', 'host', 'theme', 'episode', 'blacklist', 'hud']) {
+// 4. Ensure all 9 animated FAQ guides exist on tutorial.html.
+for (const id of ['chat', 'audio', 'privacy', 'host', 'theme', 'episode', 'blacklist', 'hud', 'countdown']) {
   if (!tutorialHtml.includes(`data-ksm-guide="${id}"`)) {
     fail(`website/tutorial.html is missing animated guide "${id}"`);
   }
 }
 
-console.log('✓ Extension UI and website mockups are in parity (settings groups, audio presets, 8 animated guides)');
+// 5. Ensure Scheduled Start / Countdown exists in popup.html and matches the mockup.
+if (!popupHtml.includes('id="scheduledStartCard"') || !tutorialHtml.includes('data-kg-stage="countdown"')) {
+  fail('Scheduled Start / Countdown UI must exist in both extension/popup.html and website/tutorial.html');
+}
+
+console.log('✓ Extension UI and website mockups are in parity (settings groups, audio presets, 9 animated guides, scheduled start)');

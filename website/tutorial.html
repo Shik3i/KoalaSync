@@ -1306,6 +1306,81 @@
                     </div>
                 </div>
             </details>
+            <!-- Guide 9: Scheduled Start / Countdown (1:1 Sync tab + KoalaHUD countdown pill) -->
+            <details class="tut-guide-item" id="guide-countdown" data-ksm-guide="countdown">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_CD_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_CD_A}}</p>
+                    <div class="kg-stage" data-kg-stage="countdown"
+                         data-msg-s1="{{TUT_GUIDE_CD_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_CD_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_CD_STEP_3}}"
+                         data-msg-warn="{{TUT_GUIDE_CD_HUD_WARN}}"
+                         data-msg-ready="{{TUT_GUIDE_CD_HUD_READY}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_CD_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Sync — Scheduled Start">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc is-open">
+                                    <div class="kg-acc-head">
+                                        <span>⏱ {{TUT_GUIDE_CD_TITLE}}</span>
+                                        <span class="kg-cd-badge" data-kg-el="cd-badge" hidden>T- 00:05:12</span>
+                                    </div>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-cd-modes">
+                                            <button type="button" class="kg-cd-mode" data-kg-cd-mode="relative">{{TUT_GUIDE_CD_REL}}</button>
+                                            <button type="button" class="kg-cd-mode is-active" data-kg-cd-mode="clock">{{TUT_GUIDE_CD_CLOCK}}</button>
+                                        </div>
+                                        <div class="kg-cd-clock" data-kg-el="cd-clock">17:21:29</div>
+                                        <div class="kg-cd-label-mock">LotR Extended</div>
+                                        <div class="kg-cd-active" data-kg-el="cd-active" hidden>
+                                            <strong data-kg-el="cd-live">T- 00:08:31</strong>
+                                            <span>LotR Extended · 17:21:29</span>
+                                        </div>
+                                        <button type="button" class="kg-btn-primary" style="width:100%;" data-kg-el="cd-start">{{TUT_GUIDE_CD_START}}</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kg-preview-video">
+                                <div class="kg-video-screen">
+                                    <div class="kg-video-label">Lord of the Rings · 00:00</div>
+                                    <div class="kg-cd-hud is-warn" data-kg-el="cd-hud" hidden>
+                                        <span class="kg-cd-hud-ico" aria-hidden="true">⏱</span>
+                                        <div>
+                                            <strong data-kg-el="cd-hud-time">LotR Extended · T- 00:08:31</strong>
+                                            <span data-kg-el="cd-hud-detail">{{TUT_GUIDE_CD_HUD_WARN}}</span>
+                                        </div>
+                                    </div>
+                                    <div class="kg-video-playbar"><span></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
         </section>
 
         <section class="tut-faq" data-reveal>

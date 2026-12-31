@@ -260,8 +260,48 @@ try {
     assert.ok(capData.capabilities.includes('chat-v1'), 'ROOM_DATA advertises the versioned chat capability');
     assert.ok(capData.capabilities.includes('media-state-v1'), 'ROOM_DATA advertises canonical media state v1');
     assert.ok(capData.capabilities.includes('episode-sync-v2'), 'ROOM_DATA advertises Episode Sync v2');
+    assert.ok(capData.capabilities.includes('scheduled-start'), 'ROOM_DATA advertises scheduled-start');
+    assert.equal(capData.scheduledStart, null, 'a new room starts with no scheduled countdown');
     assert.equal(capData.mediaState, null, 'a new room starts without invented canonical media state');
     assert.equal(capData.chatHistory, undefined, 'ROOM_DATA never contains chat history');
+    close();
+    resetConnectionRate();
+
+    // --- Scheduled Start / Countdown: broadcast, late-join snapshot, host-only gate, cancel ---
+    const schedRid = 'sched-'+Date.now();
+    const schedHost = await c(), schedGuest = await c();
+    await j(schedHost, schedRid, 'sched-host');
+    await j(schedGuest, schedRid, 'sched-guest');
+    schedHost._m.length = schedGuest._m.length = 0;
+
+    s(schedHost, 'scheduled_start', { remainingMs: 60000, label: 'LotR Extended' });
+    const hostSched = await w(schedHost, 'scheduled_start');
+    const guestSched = await w(schedGuest, 'scheduled_start');
+    assert.equal(hostSched.label, 'LotR Extended');
+    assert.equal(guestSched.initiatorPeerId, 'sched-host');
+    assert.ok(guestSched.remainingMs > 50000 && guestSched.remainingMs <= 60000);
+
+    // Late joiner receives live scheduledStart snapshot in ROOM_DATA.
+    const schedLate = await c();
+    const schedLateRoomData = await j(schedLate, schedRid, 'sched-late');
+    assert.ok(schedLateRoomData.scheduledStart && schedLateRoomData.scheduledStart.label === 'LotR Extended',
+        'late joiner receives active scheduledStart');
+
+    // Host-only blocks guest from overwriting or cancelling the countdown.
+    s(schedHost, 'set_control_mode', { controlMode: 'host-only' });
+    await w(schedGuest, 'control_mode');
+    schedHost._m.length = schedGuest._m.length = 0;
+    s(schedGuest, 'scheduled_start', { remainingMs: 90000, label: 'Evil' });
+    s(schedGuest, 'scheduled_start_cancel', {});
+    await delay(60);
+    assert.equal(mod.rooms.get(schedRid).scheduledStart.label, 'LotR Extended',
+        'host-only mode blocks guest countdown override and cancel');
+
+    // Authorized host cancel broadcasts to everyone and clears room state.
+    s(schedHost, 'scheduled_start_cancel', {});
+    const guestCancel = await w(schedGuest, 'scheduled_start_cancel');
+    assert.equal(guestCancel.senderId, 'sched-host');
+    assert.equal(mod.rooms.get(schedRid).scheduledStart, null, 'cancel clears server scheduledStart');
     close();
     resetConnectionRate();
 

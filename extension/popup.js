@@ -1,4 +1,5 @@
 import { normalizePeerUrl, peerLinkHost } from './peer-links.js';
+import { formatClockTime, formatRemaining, parseExactClockTime, parseRelativeCountdown } from './scheduled-start.js';
 import { EVENTS, OFFICIAL_LANDING_PAGE_URL, SUPPORT_URL, getReviewUrl } from './shared/constants.js';
 import {
     BLACKLIST_OVERRIDES_STORAGE_KEY,
@@ -4038,3 +4039,208 @@ elements.restartTourBtn?.addEventListener('click', () => {
     onboardingStep = 0;
     showOnboarding();
 });
+
+// --- Scheduled Start / Countdown ---
+(function initScheduledStartUI() {
+    const card = document.getElementById('scheduledStartCard');
+    if (!card) return;
+    const summaryBadge = document.getElementById('countdownSummaryBadge');
+    const activeBox = document.getElementById('countdownActiveBox');
+    const activeTime = document.getElementById('countdownActiveTime');
+    const activeMeta = document.getElementById('countdownActiveMeta');
+    const setupForm = document.getElementById('countdownSetupForm');
+    const modeRelBtn = document.getElementById('cdModeRelative');
+    const modeClockBtn = document.getElementById('cdModeClock');
+    const relPane = document.getElementById('cdRelativePane');
+    const clockPane = document.getElementById('cdClockPane');
+    const hoursInput = document.getElementById('cdHours');
+    const minsInput = document.getElementById('cdMinutes');
+    const secsInput = document.getElementById('cdSeconds');
+    const clockInput = document.getElementById('countdownClockInput');
+    const clockHint = document.getElementById('cdClockHint');
+    const labelInput = document.getElementById('countdownLabelInput');
+    const startBtn = document.getElementById('startCountdownBtn');
+    const cancelBtn = document.getElementById('cancelCountdownBtn');
+    const blockerHint = document.getElementById('countdownBlockerHint');
+
+    let mode = 'relative';
+    let currentScheduled = null;
+    let currentBlockers = [];
+    let currentCanControl = true;
+    let tickTimer = null;
+    let localErrorKey = null;
+
+    const blockerMessage = (code) => {
+        const map = {
+            no_tab: 'COUNTDOWN_BLOCKER_NO_TAB',
+            no_video: 'COUNTDOWN_BLOCKER_NO_VIDEO',
+            host_only: 'COUNTDOWN_BLOCKER_HOST_ONLY',
+            relay_unsupported: 'COUNTDOWN_BLOCKER_RELAY',
+            invalid_time: 'COUNTDOWN_ERR_INVALID',
+            too_soon: 'COUNTDOWN_ERR_TOO_SOON',
+            too_far: 'COUNTDOWN_ERR_TOO_FAR',
+            not_in_room: 'COUNTDOWN_ERR_ROOM'
+        };
+        return getMessage(map[code] || 'COUNTDOWN_ERR_INVALID');
+    };
+
+    const updateClockPreview = () => {
+        if (!clockHint || mode !== 'clock') return;
+        const parsed = parseExactClockTime(clockInput?.value || '');
+        if (!parsed.ok) {
+            clockHint.textContent = blockerMessage(parsed.error);
+            return;
+        }
+        clockHint.textContent = parsed.rolledToTomorrow
+            ? `${getMessage('COUNTDOWN_TOMORROW')} · ${formatRemaining(parsed.remainingMs)}`
+            : `${formatRemaining(parsed.remainingMs)}`;
+    };
+
+    const setMode = (nextMode) => {
+        mode = nextMode === 'clock' ? 'clock' : 'relative';
+        modeRelBtn?.classList.toggle('active', mode === 'relative');
+        modeRelBtn?.setAttribute('aria-pressed', String(mode === 'relative'));
+        modeClockBtn?.classList.toggle('active', mode === 'clock');
+        modeClockBtn?.setAttribute('aria-pressed', String(mode === 'clock'));
+        if (relPane) relPane.hidden = mode !== 'relative';
+        if (clockPane) clockPane.hidden = mode !== 'clock';
+        localErrorKey = null;
+        if (mode === 'clock' && clockInput && (!clockInput.value || clockInput.value === '00:00:00')) {
+            const plus10 = new Date(Date.now() + 10 * 60 * 1000);
+            clockInput.value = formatClockTime(plus10.getTime());
+        }
+        updateClockPreview();
+        render();
+    };
+
+    const stopTick = () => {
+        if (tickTimer) {
+            clearTimeout(tickTimer);
+            tickTimer = null;
+        }
+    };
+
+    const render = () => {
+        stopTick();
+        const isActive = !!(currentScheduled && Number.isFinite(currentScheduled.localTargetAt));
+        const hasPlaybackBlocker = currentBlockers.includes('no_tab') || currentBlockers.includes('no_video');
+
+        if (summaryBadge) {
+            summaryBadge.hidden = !isActive;
+            if (isActive) {
+                summaryBadge.textContent = formatRemaining(currentScheduled.localTargetAt - Date.now());
+            }
+        }
+        if (activeBox) {
+            activeBox.hidden = !isActive;
+            activeBox.classList.toggle('is-warn', isActive && hasPlaybackBlocker);
+        }
+        if (setupForm) setupForm.hidden = isActive;
+
+        if (isActive) {
+            const remaining = currentScheduled.localTargetAt - Date.now();
+            if (activeTime) activeTime.textContent = formatRemaining(remaining);
+            if (activeMeta) {
+                const parts = [`${getMessage('COUNTDOWN_STARTS_AT')} ${formatClockTime(currentScheduled.localTargetAt)}`];
+                if (currentScheduled.label) parts.unshift(currentScheduled.label);
+                activeMeta.textContent = parts.join(' · ');
+            }
+            if (cancelBtn) cancelBtn.disabled = !currentCanControl;
+            if (remaining > 0) {
+                const delay = Math.max(150, Math.min(1000, remaining % 1000 || 1000));
+                tickTimer = setTimeout(render, delay);
+            }
+        }
+
+        if (startBtn) {
+            startBtn.disabled = !currentCanControl || currentBlockers.includes('relay_unsupported');
+        }
+
+        const displayCodes = [...currentBlockers];
+        if (localErrorKey) displayCodes.unshift(localErrorKey);
+        if (blockerHint) {
+            if (displayCodes.length === 0) {
+                blockerHint.hidden = true;
+                blockerHint.textContent = '';
+            } else {
+                blockerHint.hidden = false;
+                blockerHint.textContent = displayCodes.map(c => `⚠ ${blockerMessage(c)}`).join(' · ');
+            }
+        }
+    };
+
+    const refresh = () => {
+        chrome.runtime.sendMessage({ type: 'GET_SCHEDULED_START' }, (res) => {
+            if (chrome.runtime.lastError || !res) return;
+            currentScheduled = res.scheduledStart || null;
+            currentBlockers = Array.isArray(res.blockers) ? res.blockers : [];
+            currentCanControl = res.canControl !== false;
+            render();
+        });
+    };
+
+    modeRelBtn?.addEventListener('click', () => setMode('relative'));
+    modeClockBtn?.addEventListener('click', () => setMode('clock'));
+    clockInput?.addEventListener('input', () => { localErrorKey = null; updateClockPreview(); render(); });
+    [hoursInput, minsInput, secsInput].forEach(inp => inp?.addEventListener('input', () => { localErrorKey = null; render(); }));
+
+    card.querySelectorAll('[data-cd-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const total = Number(btn.getAttribute('data-cd-preset')) || 0;
+            if (hoursInput) hoursInput.value = String(Math.floor(total / 3600));
+            if (minsInput) minsInput.value = String(Math.floor((total % 3600) / 60));
+            if (secsInput) secsInput.value = String(total % 60);
+            localErrorKey = null;
+            render();
+        });
+    });
+
+    startBtn?.addEventListener('click', () => {
+        localErrorKey = null;
+        const preview = mode === 'clock'
+            ? parseExactClockTime(clockInput?.value || '')
+            : parseRelativeCountdown(hoursInput?.value, minsInput?.value, secsInput?.value);
+        if (!preview.ok) {
+            localErrorKey = preview.error;
+            render();
+            return;
+        }
+        chrome.runtime.sendMessage({
+            type: 'START_SCHEDULED_START',
+            mode,
+            hours: hoursInput?.value,
+            minutes: minsInput?.value,
+            seconds: secsInput?.value,
+            clockTime: clockInput?.value,
+            label: labelInput?.value || ''
+        }, (res) => {
+            if (chrome.runtime.lastError || !res?.ok) {
+                localErrorKey = res?.error || 'invalid_time';
+                render();
+                return;
+            }
+            currentScheduled = res.scheduledStart || null;
+            card.open = true;
+            refresh();
+        });
+    });
+
+    cancelBtn?.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ type: 'CANCEL_SCHEDULED_START' }, () => refresh());
+    });
+
+    chrome.runtime.onMessage.addListener((msg) => {
+        if (msg?.type === 'SCHEDULED_START_UPDATE') {
+            currentScheduled = msg.scheduledStart || null;
+            currentBlockers = Array.isArray(msg.blockers) ? msg.blockers : [];
+            render();
+        } else if (msg?.type === 'CONTROL_MODE_UPDATE' || msg?.type === 'PEER_UPDATE') {
+            refresh();
+        }
+    });
+
+    card.addEventListener('toggle', () => {
+        if (card.open) refresh();
+    });
+    refresh();
+})();

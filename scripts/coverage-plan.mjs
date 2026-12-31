@@ -20,6 +20,7 @@ export const VITEST_COVERAGE_INCLUDE = Object.freeze([
     'extension/title-privacy.js',
     'extension/peer-links.js',
     'extension/peer-navigation.js',
+    'extension/scheduled-start.js',
     'scripts/release-artifact-checks.mjs'
 ]);
 

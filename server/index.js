@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { Server } from 'socket.io';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-import { EVENTS, ERROR_CODES, OFFICIAL_SERVER_TOKEN, PROTOCOL_VERSION, CONTROL_MODES, CAPABILITIES, FORCE_SYNC_TARGET_DELAY_WARNING, MAX_MEDIA_TIME, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT } from '../shared/constants.js';
+import { EVENTS, ERROR_CODES, OFFICIAL_SERVER_TOKEN, PROTOCOL_VERSION, CONTROL_MODES, CAPABILITIES, FORCE_SYNC_TARGET_DELAY_WARNING, MAX_MEDIA_TIME, MAX_SCHEDULED_START_MS, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT } from '../shared/constants.js';
 import { createChatEnvelope } from './chat.js';
 import {
     commitForceSyncMediaState,
@@ -226,7 +226,9 @@ const HOST_ONLY_GATED_EVENTS = new Set([
     EVENTS.FORCE_SYNC_PREPARE,
     EVENTS.FORCE_SYNC_EXECUTE,
     EVENTS.EPISODE_LOBBY,
-    EVENTS.EPISODE_LOBBY_CANCEL
+    EVENTS.EPISODE_LOBBY_CANCEL,
+    EVENTS.SCHEDULED_START,
+    EVENTS.SCHEDULED_START_CANCEL
 ]);
 
 // Current clients sequence room-moving media commands. The relay mirrors the
@@ -262,8 +264,27 @@ const SERVER_CAPABILITIES = [
     CAPABILITIES.CHAT,
     CAPABILITIES.CHAT_V1,
     CAPABILITIES.MEDIA_STATE_V1,
-    CAPABILITIES.EPISODE_SYNC_V2
+    CAPABILITIES.EPISODE_SYNC_V2,
+    CAPABILITIES.SCHEDULED_START
 ];
+
+function snapshotScheduledStart(room, now = Date.now()) {
+    const active = room?.scheduledStart;
+    if (!active || !Number.isFinite(active.targetAt)) return null;
+    if (active.targetAt <= now) {
+        room.scheduledStart = null;
+        return null;
+    }
+    return {
+        targetAt: active.targetAt,
+        remainingMs: Math.max(0, active.targetAt - now),
+        serverNow: now,
+        initiatorPeerId: active.initiatorPeerId || null,
+        initiatorName: active.initiatorName || null,
+        label: active.label || '',
+        createdAt: active.createdAt || now
+    };
+}
 
 function normalizeClientCapabilities(value) {
     if (!Array.isArray(value)) return [];
@@ -666,6 +687,7 @@ io.on('connection', (socket) => {
                         controlMode: existingRoom.controlMode || CONTROL_MODES.EVERYONE,
                         controllers: existingRoom.controllers ? Array.from(existingRoom.controllers) : [],
                         mediaState: snapshotMediaState(existingRoom.mediaState, snapshotAt),
+                        scheduledStart: snapshotScheduledStart(existingRoom, snapshotAt),
                         episodeSyncV2: existingRoom.episodeSyncV2?.participants.includes(peerId)
                             && clientSupportsEpisodeSyncV2(socket)
                             ? publicEpisodeSyncV2(existingRoom.episodeSyncV2)
@@ -739,6 +761,7 @@ io.on('connection', (socket) => {
                             // transaction explicitly replaced by newer room playback.
                             forceSyncSuperseded: false,
                             activeLobby: null,
+                            scheduledStart: null,
                             episodeSyncV2: null,
                             lastEpisodeSyncV2Id: null
                         };
@@ -853,6 +876,7 @@ io.on('connection', (socket) => {
                 controlMode: room.controlMode || CONTROL_MODES.EVERYONE,
                 controllers: room.controllers ? Array.from(room.controllers) : [],
                 mediaState: snapshotMediaState(room.mediaState, snapshotAt),
+                scheduledStart: snapshotScheduledStart(room, snapshotAt),
                 episodeSyncV2: room.episodeSyncV2?.participants.includes(peerId)
                     && clientSupportsEpisodeSyncV2(socket)
                     ? publicEpisodeSyncV2(room.episodeSyncV2)
@@ -1586,6 +1610,80 @@ io.on('connection', (socket) => {
         }
     });
 
+    socket.on(EVENTS.SCHEDULED_START, (data) => {
+        try {
+            if (!checkEventRate(socket.id)) {
+                log('SECURITY', `Event rate limit exceeded for socket (SCHEDULED_START): ${socket.id}`);
+                socket.disconnect(true);
+                return;
+            }
+            if (!data || typeof data !== 'object') return;
+            const mapping = socketToRoom.get(socket.id);
+            if (!mapping) return;
+            const room = rooms.get(mapping.roomId);
+            if (!room) return;
+
+            if (room.controlMode === CONTROL_MODES.HOST_ONLY
+                && !(room.controllers && room.controllers.has(mapping.peerId))) {
+                log('ROOM', `Dropped SCHEDULED_START from guest ${mapping.peerId} in host-only room ${mapping.roomId.substring(0, 3)}***`);
+                return;
+            }
+
+            const now = Date.now();
+            const rawRemaining = typeof data.remainingMs === 'number' && Number.isFinite(data.remainingMs)
+                ? data.remainingMs
+                : (typeof data.targetAt === 'number' && Number.isFinite(data.targetAt) ? data.targetAt - now : NaN);
+            if (!Number.isFinite(rawRemaining) || rawRemaining < 1000 || rawRemaining > MAX_SCHEDULED_START_MS + 60000) {
+                log('ROOM', `Dropped invalid SCHEDULED_START from ${mapping.peerId}`);
+                return;
+            }
+
+            const senderData = room.peerData.get(socket.id);
+            const label = typeof data.label === 'string'
+                ? data.label.replace(/[\r\n\x00-\x1f\x7f]/g, '').trim().slice(0, 48)
+                : '';
+            room.scheduledStart = {
+                targetAt: now + Math.round(rawRemaining),
+                initiatorPeerId: mapping.peerId,
+                initiatorName: senderData?.username || mapping.peerId,
+                label,
+                createdAt: now
+            };
+            room.lastActivity = now;
+            if (senderData) senderData.lastSeen = now;
+            io.to(mapping.roomId).emit(EVENTS.SCHEDULED_START, snapshotScheduledStart(room, now));
+        } catch (err) {
+            log('ERROR', `SCHEDULED_START handler error: ${err.message}`);
+        }
+    });
+
+    socket.on(EVENTS.SCHEDULED_START_CANCEL, () => {
+        try {
+            if (!checkEventRate(socket.id)) {
+                log('SECURITY', `Event rate limit exceeded for socket (SCHEDULED_START_CANCEL): ${socket.id}`);
+                socket.disconnect(true);
+                return;
+            }
+            const mapping = socketToRoom.get(socket.id);
+            if (!mapping) return;
+            const room = rooms.get(mapping.roomId);
+            if (!room || !room.scheduledStart) return;
+
+            if (room.controlMode === CONTROL_MODES.HOST_ONLY
+                && !(room.controllers && room.controllers.has(mapping.peerId))) {
+                log('ROOM', `Dropped SCHEDULED_START_CANCEL from guest ${mapping.peerId} in host-only room ${mapping.roomId.substring(0, 3)}***`);
+                return;
+            }
+
+            const now = Date.now();
+            room.scheduledStart = null;
+            room.lastActivity = now;
+            io.to(mapping.roomId).emit(EVENTS.SCHEDULED_START_CANCEL, { senderId: mapping.peerId });
+        } catch (err) {
+            log('ERROR', `SCHEDULED_START_CANCEL handler error: ${err.message}`);
+        }
+    });
+
     socket.on('disconnect', () => {
         eventCounts.delete(socket.id);
         chatMessageCounts.delete(socket.id);
@@ -1613,6 +1711,10 @@ export function cleanupInactiveRooms(now = Date.now()) {
     for (const roomId of roomIds) {
         const room = rooms.get(roomId);
         if (!room) continue; // Room may have been deleted between snapshot and now
+        // 0. Drop expired scheduled-start countdowns
+        if (room.scheduledStart && room.scheduledStart.targetAt <= now) {
+            room.scheduledStart = null;
+        }
         // 1. Prune dead peers
         // Snapshot keys first — we must not mutate peerData while iterating it.
         // Solo rooms suppress PEER_STATUS for privacy and may be waiting hours

@@ -1,5 +1,13 @@
 import { EVENTS, ERROR_CODES, CONTROL_MODES, CAPABILITIES, PROTOCOL_VERSION, OFFICIAL_SERVER_URL, OFFICIAL_SERVER_TOKEN, EPISODE_LOBBY_TIMEOUT, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT, FORCE_SYNC_TIMEOUT, HEARTBEAT_INTERVAL } from './shared/constants.js';
 import { generateUsername } from './shared/names.js';
+import {
+    formatClockTime,
+    formatRemaining,
+    getCountdownBlockers,
+    parseExactClockTime,
+    parseRelativeCountdown,
+    sanitizeCountdownLabel
+} from './scheduled-start.js';
 import { loadLocale, getMessage, getSystemLanguage } from './i18n.js';
 import { createEpisodeWireIdentity, createLocalEpisodeDeadline, extractEpisodeId, isEpisodeSyncV2StartContextCurrent, matchesEpisodeSyncV2StartRejection, sameEpisode, sameEpisodeIdentity, toEpisodeWireTitle } from './episode-utils.js';
 import { applyTitlePrivacyToPayload, sanitizeSharedTitle, sanitizeTabTitle, normalizeSendTabTitle, normalizeTitlePrivacyMode } from './title-privacy.js';
@@ -608,7 +616,7 @@ function ensureState() {
                 'forceSyncDeadline', 'reconnectFailed', 'reconnectStartTime', 'reconnectAttempts', 'currentTabId', 'currentTabTitle',
                 'currentTargetFrameId', 'currentTargetDocumentId', 'currentTargetHasVideo',
                 'selectedTabId', 'selectedTabTitle', 'selectionErrorTabId', 'selectionErrorMessage',
-                'episodeLobby', 'episodeSyncV2', 'localSeq', 'lastSeqBySender', 'expectedAcksCount', 'roomIdleSince', 'lastContentHeartbeatAt',
+                'episodeLobby', 'episodeSyncV2', 'scheduledStart', 'localSeq', 'lastSeqBySender', 'expectedAcksCount', 'roomIdleSince', 'lastContentHeartbeatAt',
                 'hcmDesynced', 'chatActivityTimeline', 'canonicalMediaRecovery'
             ], (data) => {
                 // A late callback must not resurrect a room, queue or canonical
@@ -695,6 +703,14 @@ function ensureState() {
                 if (data.reconnectAttempts !== undefined) reconnectAttempts = data.reconnectAttempts;
                 if (data.roomIdleSince !== undefined) roomIdleSince = data.roomIdleSince;
                 if (data.lastContentHeartbeatAt !== undefined) lastContentHeartbeatAt = data.lastContentHeartbeatAt;
+                if (currentRoom && data.scheduledStart && Number.isFinite(data.scheduledStart.localTargetAt)) {
+                    if (data.scheduledStart.localTargetAt > Date.now() - 2000) {
+                        scheduledStart = data.scheduledStart;
+                        scheduleLocalCountdownTimer();
+                    } else {
+                        scheduledStart = null;
+                    }
+                }
 
                 // Recover Force Sync Timeout
                 if (currentRoom && Number.isFinite(data.forceSyncDeadline)) {
@@ -786,6 +802,9 @@ let reconnectAttempts = 0;
 let currentServerUrl = null;
 let roomIdleSince = null;
 let lastContentHeartbeatAt = null;
+let scheduledStart = null;
+let scheduledStartTimer = null;
+let scheduledStartLastHudSig = '';
 let connectIntent = false;
 let roomTeardownPromise = null;
 const MAX_RECONNECT_ATTEMPTS = 20;
@@ -1082,6 +1101,10 @@ function markRoomUseful() {
     roomIdleSince = null;
     lastContentHeartbeatAt = Date.now();
     persistRoomIdleState();
+    if (scheduledStart) {
+        syncHudScheduledStartStatus();
+        broadcastScheduledStart();
+    }
 }
 
 function markRoomPotentiallyIdle() {
@@ -1581,6 +1604,7 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
         expectedAcksCount: 0,
         episodeLobby: null,
         episodeSyncV2: null,
+        scheduledStart: null,
         hcmDesynced: false,
         reconnectFailed: false,
         reconnectAttempts: 0,
@@ -1588,7 +1612,9 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
     }).catch(() => {});
     chrome.runtime.sendMessage({ type: 'PEER_UPDATE', peers: [] }).catch(() => {});
     forceDisconnect();
+    clearScheduledStartState({ reason: null, clearStorage: false });
     chrome.alarms?.clear?.('keepAlive');
+    chrome.alarms?.clear?.('scheduledStart');
     addLog(reason, 'info');
     updateBadgeStatus();
 }
@@ -2105,6 +2131,194 @@ function syncHudConnectionStatus(status) {
             }
         });
     })().catch(() => {});
+}
+
+function computeScheduledStartBlockers() {
+    const peers = Array.isArray(currentRoom?.peers) ? currentRoom.peers : [];
+    const hasOtherPeers = peers.filter(p => (typeof p === 'object' ? p.peerId : p) !== peerId).length > 0;
+    const canControl = controlMode !== CONTROL_MODES.HOST_ONLY || amController();
+    return getCountdownBlockers({
+        inRoom: !!currentRoom,
+        hasOtherPeers,
+        relaySupported: serverSupports(CAPABILITIES.SCHEDULED_START),
+        canControl,
+        hasTab: currentTabId !== null,
+        hasVideo: currentTabId !== null && currentTargetHasVideo === true,
+        active: !!scheduledStart
+    });
+}
+
+function broadcastScheduledStart() {
+    chrome.runtime.sendMessage({
+        type: 'SCHEDULED_START_UPDATE',
+        scheduledStart,
+        blockers: computeScheduledStartBlockers()
+    }).catch(() => {});
+}
+
+function clearScheduledStartState({ reason = null, clearStorage = true } = {}) {
+    if (scheduledStartTimer) {
+        clearTimeout(scheduledStartTimer);
+        scheduledStartTimer = null;
+    }
+    chrome.alarms?.clear?.('scheduledStart');
+    scheduledStart = null;
+    scheduledStartLastHudSig = '';
+    if (clearStorage && storageInitialized) {
+        chrome.storage.session.set({ scheduledStart: null }).catch(() => {});
+    }
+    const snapshot = captureHudTargetSnapshot();
+    if (snapshot) {
+        sendHudMessage(snapshot, { type: 'HUD_STATUS', slot: 'countdown', status: null });
+    }
+    broadcastScheduledStart();
+    if (reason) addLog(reason, 'info');
+}
+
+function syncHudScheduledStartStatus({ force = false } = {}) {
+    const snapshot = captureHudTargetSnapshot();
+    if (!snapshot) return;
+    if (!scheduledStart || !Number.isFinite(scheduledStart.localTargetAt)) {
+        scheduledStartLastHudSig = '';
+        sendHudMessage(snapshot, { type: 'HUD_STATUS', slot: 'countdown', status: null });
+        return;
+    }
+    const blockers = computeScheduledStartBlockers();
+    const playbackBlocker = blockers.find(b => b === 'no_tab' || b === 'no_video') || null;
+    const sig = `${scheduledStart.localTargetAt}:${playbackBlocker || 'ok'}:${scheduledStart.label || ''}`;
+    if (!force && sig === scheduledStartLastHudSig) return;
+    scheduledStartLastHudSig = sig;
+    const targetClock = formatClockTime(scheduledStart.localTargetAt);
+    (async () => {
+        const settings = await readHudSettings();
+        await loadLocale(settings.locale || getSystemLanguage());
+        if (!isHudTargetSnapshotCurrent(snapshot, { requireRoom: true }) || !scheduledStart) return;
+        const prefix = scheduledStart.label ? `${scheduledStart.label} ·` : '';
+        const statusDetail = playbackBlocker
+            ? `${targetClock} · ${getMessage(playbackBlocker === 'no_tab' ? 'COUNTDOWN_BLOCKER_NO_TAB' : 'COUNTDOWN_BLOCKER_NO_VIDEO')}`
+            : `${targetClock} · ${getMessage('COUNTDOWN_READY_HUD')}`;
+        sendHudMessage(snapshot, {
+            type: 'HUD_STATUS',
+            slot: 'countdown',
+            status: {
+                kind: 'countdown',
+                warn: !!playbackBlocker,
+                prefix,
+                targetAt: scheduledStart.localTargetAt,
+                text: `${prefix ? `${prefix} ` : ''}${formatRemaining(scheduledStart.localTargetAt - Date.now())}`,
+                detail: statusDetail
+            }
+        });
+    })().catch(() => {});
+}
+
+async function triggerScheduledStartPlayback() {
+    if (!scheduledStart) return;
+    const fired = scheduledStart;
+    clearScheduledStartState({ reason: `Scheduled start fired (${formatClockTime(fired.localTargetAt)})`, clearStorage: true });
+    if (!currentRoom) return;
+
+    const settings = await readHudSettings();
+    await loadLocale(settings.locale || getSystemLanguage());
+
+    if (currentTabId === null || currentTargetHasVideo !== true) {
+        const snapshot = captureHudTargetSnapshot();
+        if (snapshot) {
+            sendHudMessage(snapshot, {
+                type: 'HUD_TOAST',
+                toast: {
+                    id: `cd_fail_${Date.now()}`,
+                    kind: 'warn',
+                    text: getMessage(currentTabId === null ? 'COUNTDOWN_BLOCKER_NO_TAB' : 'COUNTDOWN_BLOCKER_NO_VIDEO'),
+                    duration: 5000
+                }
+            });
+        }
+        addLog('Scheduled start skipped locally — no playable video tab selected.', 'warn');
+        return;
+    }
+
+    const res = await sendMessageToCurrentContent({
+        type: 'SERVER_COMMAND',
+        action: EVENTS.PLAY,
+        payload: { source: 'scheduled_start' }
+    }).catch(() => ({ ok: false }));
+
+    const snapshot = captureHudTargetSnapshot();
+    if (snapshot) {
+        sendHudMessage(snapshot, {
+            type: 'HUD_TOAST',
+            toast: {
+                id: `cd_go_${Date.now()}`,
+                kind: res && res.status === 'error' ? 'warn' : 'play',
+                text: getMessage(res && res.status === 'error' ? 'COUNTDOWN_AUTOPLAY_BLOCKED' : 'COUNTDOWN_STARTING_NOW'),
+                detail: fired.label || formatClockTime(fired.localTargetAt),
+                duration: 4000
+            }
+        });
+    }
+
+    const peers = Array.isArray(currentRoom?.peers) ? currentRoom.peers : [];
+    const hasOtherPeers = peers.filter(p => (typeof p === 'object' ? p.peerId : p) !== peerId).length > 0;
+    if (hasOtherPeers && fired.initiatorPeerId === peerId && (!res || res.status !== 'error')) {
+        localSeq++;
+        emit(EVENTS.PLAY, {
+            peerId,
+            seq: localSeq,
+            playbackState: 'playing',
+            actionTimestamp: Date.now()
+        });
+    }
+}
+
+function scheduleLocalCountdownTimer() {
+    if (scheduledStartTimer) {
+        clearTimeout(scheduledStartTimer);
+        scheduledStartTimer = null;
+    }
+    chrome.alarms?.clear?.('scheduledStart');
+    if (!scheduledStart || !Number.isFinite(scheduledStart.localTargetAt)) return;
+    const remaining = scheduledStart.localTargetAt - Date.now();
+    if (remaining <= 0) {
+        triggerScheduledStartPlayback().catch(() => {});
+        return;
+    }
+    // Backup alarm wakes the MV3 worker for long multi-hour countdowns (e.g. LotR NYE!).
+    if (chrome.alarms?.create && remaining > 5000) {
+        chrome.alarms.create('scheduledStart', { when: scheduledStart.localTargetAt });
+    }
+    // Cap setTimeout to 24.8 days (well within int32) and trigger directly when reached.
+    scheduledStartTimer = setTimeout(() => {
+        scheduledStartTimer = null;
+        triggerScheduledStartPlayback().catch(() => {});
+    }, remaining);
+    syncHudScheduledStartStatus({ force: true });
+    broadcastScheduledStart();
+}
+
+function applyIncomingScheduledStart(payload, { localOnly = false } = {}) {
+    if (!payload || typeof payload !== 'object') return;
+    const rawRemaining = Number.isFinite(payload.remainingMs)
+        ? payload.remainingMs
+        : (Number.isFinite(payload.targetAt) ? payload.targetAt - Date.now() : NaN);
+    if (!Number.isFinite(rawRemaining) || rawRemaining <= 0) {
+        clearScheduledStartState();
+        return;
+    }
+    const localTargetAt = Date.now() + Math.round(rawRemaining);
+    scheduledStart = {
+        localTargetAt,
+        targetAt: Number.isFinite(payload.targetAt) ? payload.targetAt : localTargetAt,
+        remainingMs: Math.round(rawRemaining),
+        initiatorPeerId: typeof payload.initiatorPeerId === 'string' ? payload.initiatorPeerId : peerId,
+        initiatorName: typeof payload.initiatorName === 'string' ? payload.initiatorName : null,
+        label: sanitizeCountdownLabel(payload.label || ''),
+        localOnly
+    };
+    if (storageInitialized) {
+        chrome.storage.session.set({ scheduledStart }).catch(() => {});
+    }
+    scheduleLocalCountdownTimer();
 }
 
 function syncHudLobbyStatus(lobby) {
@@ -2849,6 +3063,11 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 }
             }
             if (storageInitialized) chrome.storage.session.set({ currentRoom });
+            if (data.scheduledStart && Number.isFinite(data.scheduledStart.remainingMs) && data.scheduledStart.remainingMs > 0) {
+                applyIncomingScheduledStart(data.scheduledStart);
+            } else if (scheduledStart && !scheduledStart.localOnly) {
+                clearScheduledStartState();
+            }
             addLog(`Joined Room: ${data?.roomId || 'unknown'}`, 'success');
             chrome.runtime.sendMessage({ type: 'PEER_UPDATE', peers: peersWithUrls() }).catch(() => {});
                         
@@ -3432,6 +3651,13 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 clearEpisodeLobbyState();
                 addLog(`Episode lobby for "${title}" cancelled by ${data.senderId || 'peer'}`, 'warn');
             }
+            break;
+        case EVENTS.SCHEDULED_START:
+            applyIncomingScheduledStart(data);
+            addLog(`Scheduled start set for ${formatClockTime(scheduledStart?.localTargetAt)}`, 'info');
+            break;
+        case EVENTS.SCHEDULED_START_CANCEL:
+            clearScheduledStartState({ reason: `Scheduled start cancelled by ${data.senderId || 'peer'}` });
             break;
         case EVENTS.PONG:
             if (data && typeof data.t === 'number' && Number.isFinite(data.t)) {
@@ -5363,6 +5589,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     await ensureState();
     peerNavigator.resume().catch(() => {});
     updatePeerLinks();
+    if (alarm.name === 'scheduledStart') {
+        if (scheduledStart && scheduledStart.localTargetAt - Date.now() <= 2000) {
+            await triggerScheduledStartPlayback();
+        }
+        return;
+    }
     if (alarm.name === 'keepAlive') {
         chrome.storage.session.get('keepAlive', () => {});
         if (!socket || socket.readyState !== WebSocket.OPEN) {
@@ -6702,6 +6934,73 @@ async function handleAsyncMessage(message, sender, sendResponse) {
         } else {
             sendResponse({ error: 'No active lobby' });
         }
+    } else if (message.type === 'GET_SCHEDULED_START') {
+        sendResponse({
+            scheduledStart,
+            blockers: computeScheduledStartBlockers(),
+            relaySupported: serverSupports(CAPABILITIES.SCHEDULED_START),
+            canControl: controlMode !== CONTROL_MODES.HOST_ONLY || amController()
+        });
+    } else if (message.type === 'START_SCHEDULED_START') {
+        if (!currentRoom) {
+            sendResponse({ ok: false, error: 'not_in_room' });
+            return;
+        }
+        if (controlMode === CONTROL_MODES.HOST_ONLY && !amController()) {
+            sendResponse({ ok: false, error: 'host_only' });
+            return;
+        }
+        const parsed = message.mode === 'clock'
+            ? parseExactClockTime(message.clockTime)
+            : parseRelativeCountdown(message.hours, message.minutes, message.seconds);
+        if (!parsed.ok) {
+            sendResponse({ ok: false, error: parsed.error });
+            return;
+        }
+        const label = sanitizeCountdownLabel(message.label || '');
+        const peers = Array.isArray(currentRoom?.peers) ? currentRoom.peers : [];
+        const hasOtherPeers = peers.filter(p => (typeof p === 'object' ? p.peerId : p) !== peerId).length > 0;
+        if (hasOtherPeers && !serverSupports(CAPABILITIES.SCHEDULED_START)) {
+            sendResponse({ ok: false, error: 'relay_unsupported' });
+            return;
+        }
+        if (serverSupports(CAPABILITIES.SCHEDULED_START) && socket && socket.readyState === WebSocket.OPEN) {
+            emit(EVENTS.SCHEDULED_START, {
+                remainingMs: parsed.remainingMs,
+                targetAt: parsed.targetAt,
+                label
+            });
+            // Optimistically apply locally immediately so UI feels instant; server echo refreshes it cleanly.
+            applyIncomingScheduledStart({
+                remainingMs: parsed.remainingMs,
+                targetAt: parsed.targetAt,
+                initiatorPeerId: peerId,
+                label
+            }, { localOnly: false });
+        } else {
+            applyIncomingScheduledStart({
+                remainingMs: parsed.remainingMs,
+                targetAt: parsed.targetAt,
+                initiatorPeerId: peerId,
+                label
+            }, { localOnly: true });
+        }
+        sendResponse({ ok: true, scheduledStart, rolledToTomorrow: parsed.rolledToTomorrow });
+    } else if (message.type === 'CANCEL_SCHEDULED_START') {
+        if (!scheduledStart) {
+            sendResponse({ ok: false, error: 'none' });
+            return;
+        }
+        if (controlMode === CONTROL_MODES.HOST_ONLY && !amController()) {
+            sendResponse({ ok: false, error: 'host_only' });
+            return;
+        }
+        const wasLocal = scheduledStart.localOnly === true;
+        clearScheduledStartState({ reason: 'Scheduled start cancelled by user' });
+        if (!wasLocal && serverSupports(CAPABILITIES.SCHEDULED_START) && socket && socket.readyState === WebSocket.OPEN) {
+            emit(EVENTS.SCHEDULED_START_CANCEL, {});
+        }
+        sendResponse({ ok: true });
     } else {
         // Final fallback to prevent channel hanging
         sendResponse({ error: 'unhandled_message' });

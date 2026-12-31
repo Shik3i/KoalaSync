@@ -1773,6 +1773,156 @@
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-4px); }
         }
+        /* --- Scheduled Start / Countdown Card --- */
+        #scheduledStartCard {
+            margin-bottom: 14px;
+        }
+        #scheduledStartCard > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .cd-summary-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cd-summary-badge {
+            margin-left: auto;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: color-mix(in oklch, var(--accent), transparent 82%);
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.03em;
+        }
+        .cd-summary-badge[hidden] { display: none; }
+        .cd-mode-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border-strong);
+            margin-bottom: 10px;
+        }
+        .cd-mode-btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 6px 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 0;
+        }
+        .cd-mode-btn.active {
+            background: var(--accent);
+            color: var(--text-on-green);
+        }
+        .cd-hms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .cd-hms-field {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .cd-hms-field label {
+            margin: 0;
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .cd-hms-field input,
+        #countdownClockInput,
+        #countdownLabelInput {
+            padding: 7px 8px;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            margin: 0;
+        }
+        #countdownLabelInput {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+        .cd-presets {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+        .cd-preset {
+            flex: 1;
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 0;
+        }
+        .cd-preset:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .cd-clock-hint {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin: 4px 0 8px 0;
+            min-height: 1.2em;
+        }
+        .cd-blocker {
+            margin: 6px 0 8px 0;
+            padding: 7px 9px;
+            border-radius: 8px;
+            border: 1px solid color-mix(in oklch, var(--warning), transparent 50%);
+            background: color-mix(in oklch, var(--warning), transparent 88%);
+            color: var(--status-warning-text);
+            font-size: 11px;
+            line-height: 1.35;
+        }
+        .cd-active-box {
+            padding: 10px;
+            border-radius: 9px;
+            background: var(--bg);
+            border: 1px solid color-mix(in oklch, var(--accent), transparent 55%);
+            border-left: 3px solid var(--accent);
+            margin-bottom: 8px;
+        }
+        .cd-active-box.is-warn {
+            border-left-color: var(--warning);
+            border-color: color-mix(in oklch, var(--warning), transparent 50%);
+        }
+        .cd-active-time {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            line-height: 1.15;
+        }
+        .cd-active-box.is-warn .cd-active-time { color: var(--status-warning-text); }
+        .cd-active-meta {
+            margin-top: 3px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cd-summary-badge { animation: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -1950,6 +2100,61 @@
         </div>
 
         <div id="peerListSync" class="info-card" style="display:none;"></div>
+
+        <!-- Scheduled Start / Countdown -->
+        <details id="scheduledStartCard" class="form-group">
+            <summary>
+                <span class="cd-summary-title">⏱ <span data-i18n="COUNTDOWN_TITLE">Scheduled Start</span></span>
+                <span id="countdownSummaryBadge" class="cd-summary-badge" hidden>T- 00:00:00</span>
+            </summary>
+            <div class="details-content">
+                <div id="countdownActiveBox" class="cd-active-box" hidden>
+                    <div id="countdownActiveTime" class="cd-active-time">T- 00:00:00</div>
+                    <div id="countdownActiveMeta" class="cd-active-meta"></div>
+                    <button type="button" id="cancelCountdownBtn" class="secondary" style="margin-top:8px; color:var(--status-error-text); border-color:var(--error);" data-i18n="COUNTDOWN_CANCEL">Cancel Countdown</button>
+                </div>
+
+                <div id="countdownSetupForm">
+                    <div class="cd-mode-switch" role="group" aria-label="Countdown mode">
+                        <button type="button" id="cdModeRelative" class="cd-mode-btn active" data-cd-mode="relative" aria-pressed="true" data-i18n="COUNTDOWN_MODE_RELATIVE">Countdown (T-)</button>
+                        <button type="button" id="cdModeClock" class="cd-mode-btn" data-cd-mode="clock" aria-pressed="false" data-i18n="COUNTDOWN_MODE_CLOCK">Exact time</button>
+                    </div>
+
+                    <div id="cdRelativePane">
+                        <div class="cd-hms-grid">
+                            <div class="cd-hms-field">
+                                <label for="cdHours" data-i18n="COUNTDOWN_HOURS">Hours</label>
+                                <input id="cdHours" type="number" min="0" max="24" step="1" value="0">
+                            </div>
+                            <div class="cd-hms-field">
+                                <label for="cdMinutes" data-i18n="COUNTDOWN_MINUTES">Min</label>
+                                <input id="cdMinutes" type="number" min="0" max="59" step="1" value="5">
+                            </div>
+                            <div class="cd-hms-field">
+                                <label for="cdSeconds" data-i18n="COUNTDOWN_SECONDS">Sec</label>
+                                <input id="cdSeconds" type="number" min="0" max="59" step="1" value="0">
+                            </div>
+                        </div>
+                        <div class="cd-presets">
+                            <button type="button" class="cd-preset" data-cd-preset="60">+1m</button>
+                            <button type="button" class="cd-preset" data-cd-preset="300">+5m</button>
+                            <button type="button" class="cd-preset" data-cd-preset="900">+15m</button>
+                            <button type="button" class="cd-preset" data-cd-preset="3600">+1h</button>
+                        </div>
+                    </div>
+
+                    <div id="cdClockPane" hidden>
+                        <input id="countdownClockInput" type="time" step="1" value="00:00:00" aria-label="Exact start time">
+                        <div id="cdClockHint" class="cd-clock-hint"></div>
+                    </div>
+
+                    <input id="countdownLabelInput" type="text" maxlength="48" data-i18n-placeholder="COUNTDOWN_LABEL_PLACEHOLDER" placeholder="Label (optional, e.g. LotR Extended)">
+                    <button type="button" id="startCountdownBtn" class="primary" data-i18n="COUNTDOWN_START">Start Countdown</button>
+                </div>
+
+                <div id="countdownBlockerHint" class="cd-blocker" role="status" aria-live="polite" hidden></div>
+            </div>
+        </details>
         </div>
         
         <!-- SYNC INACTIVE: Visible when not in a room -->

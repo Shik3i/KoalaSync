@@ -1559,6 +1559,55 @@
             hideCursor();
         };
 
+        // --- Guide 9: Scheduled Start / Countdown ---
+        const resetCountdown = () => {
+            if (el('cd-active')) el('cd-active').hidden = true;
+            if (el('cd-badge')) {
+                el('cd-badge').hidden = true;
+                el('cd-badge').textContent = 'T- 00:08:31';
+            }
+            if (el('cd-hud')) {
+                el('cd-hud').hidden = true;
+                el('cd-hud').classList.add('is-warn');
+            }
+            if (el('cd-hud-detail')) el('cd-hud-detail').textContent = msg('msgWarn');
+            if (el('cd-live')) el('cd-live').textContent = 'T- 00:08:31';
+            if (el('cd-hud-time')) el('cd-hud-time').textContent = 'LotR Extended · T- 00:08:31';
+            setStatus(msg('msgS1'));
+        };
+
+        const playCountdown = async (id) => {
+            resetCountdown();
+            if (reducedMotion) {
+                if (el('cd-active')) el('cd-active').hidden = false;
+                if (el('cd-badge')) el('cd-badge').hidden = false;
+                if (el('cd-hud')) {
+                    el('cd-hud').hidden = false;
+                    el('cd-hud').classList.remove('is-warn');
+                }
+                if (el('cd-hud-detail')) el('cd-hud-detail').textContent = msg('msgReady');
+                setStatus(msg('msgS3'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            moveCursorTo(el('cd-start'), true);
+            if (el('cd-active')) el('cd-active').hidden = false;
+            if (el('cd-badge')) el('cd-badge').hidden = false;
+            if (el('cd-hud')) el('cd-hud').hidden = false;
+            setStatus(msg('msgS2'));
+            for (const val of ['T- 00:08:30', 'T- 00:08:29']) {
+                if (!(await wait(950, id))) return;
+                if (el('cd-live')) el('cd-live').textContent = val;
+                if (el('cd-badge')) el('cd-badge').textContent = val;
+                if (el('cd-hud-time')) el('cd-hud-time').textContent = `LotR Extended · ${val}`;
+            }
+            if (el('cd-hud')) el('cd-hud').classList.remove('is-warn');
+            if (el('cd-hud-detail')) el('cd-hud-detail').textContent = msg('msgReady');
+            setStatus(msg('msgS3'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
         const start = () => {
             clearTimers();
             hideCursor();
@@ -1571,6 +1620,7 @@
             else if (kind === 'episode') playEpisode(current);
             else if (kind === 'blacklist') playBlacklist(current);
             else if (kind === 'hud') playHud(current);
+            else if (kind === 'countdown') playCountdown(current);
         };
 
         // Direct interactive controls inside each mockup
@@ -1661,6 +1711,27 @@
         } else if (kind === 'hud') {
             el('hud-toasts')?.addEventListener('change', () => { stopOnUserInput(); applyHudState(); });
             el('hud-notif')?.addEventListener('change', () => { stopOnUserInput(); applyHudState(); });
+        } else if (kind === 'countdown') {
+            el('cd-start')?.addEventListener('click', () => {
+                stopOnUserInput();
+                if (el('cd-active')) el('cd-active').hidden = false;
+                if (el('cd-badge')) el('cd-badge').hidden = false;
+                if (el('cd-hud')) {
+                    el('cd-hud').hidden = false;
+                    el('cd-hud').classList.remove('is-warn');
+                }
+                if (el('cd-hud-detail')) el('cd-hud-detail').textContent = msg('msgReady');
+                setStatus(msg('msgS3'));
+            });
+            stage.querySelectorAll('[data-kg-cd-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    stopOnUserInput();
+                    stage.querySelectorAll('[data-kg-cd-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+                    if (el('cd-clock')) {
+                        el('cd-clock').textContent = btn.getAttribute('data-kg-cd-mode') === 'clock' ? '17:21:29' : 'T- 00:05:00';
+                    }
+                });
+            });
         }
 
         if (replayBtn) replayBtn.addEventListener('click', start);

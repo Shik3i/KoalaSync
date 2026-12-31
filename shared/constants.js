@@ -58,6 +58,10 @@ export const EVENTS = {
     EPISODE_LOBBY_CANCEL: "episode_lobby_cancel", // Broadcast: cancel active lobby and resume
     EPISODE_SYNC_V2: "episode_sync_v2", // Capability-gated, relay-authoritative episode transaction
 
+    // Synchronized Scheduled Start / Countdown
+    SCHEDULED_START: "scheduled_start",
+    SCHEDULED_START_CANCEL: "scheduled_start_cancel",
+
     // Ephemeral end-to-end encrypted chat
     CHAT_MESSAGE: "chat_message", // Ciphertext relay; no server history
 
@@ -93,7 +97,8 @@ export const CAPABILITIES = {
     CHAT: 'chat',        // legacy server capability used by the first chat beta
     CHAT_V1: 'chat-v1',  // versioned client/server chat wire contract
     MEDIA_STATE_V1: 'media-state-v1', // server-authoritative room playback recovery snapshot
-    EPISODE_SYNC_V2: 'episode-sync-v2' // transaction IDs + relay-owned load/prepare/execute phases
+    EPISODE_SYNC_V2: 'episode-sync-v2', // transaction IDs + relay-owned load/prepare/execute phases
+    SCHEDULED_START: 'scheduled-start' // room-synchronized T- / exact clock start countdown
 };
 
 // Relay and extension media-time validation must use the same upper bound.
@@ -110,3 +115,5 @@ export const EPISODE_SYNC_V2_LOAD_TIMEOUT = 300000;
 export const EPISODE_SYNC_V2_PREPARE_TIMEOUT = 15000; // pause, seek, buffer and 1s stable verification
 export const EPISODE_SYNC_V2_EXECUTE_TIMEOUT = 10000; // apply playback and acknowledge before commit
 export const EPISODE_SYNC_V2_STABILITY_MS = 1000;
+export const MIN_SCHEDULED_START_MS = 3000; // 3s minimum lead time for countdown broadcast
+export const MAX_SCHEDULED_START_MS = 24 * 60 * 60 * 1000; // 24h maximum ahead
