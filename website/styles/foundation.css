@@ -987,6 +987,39 @@ html.theme-light .footer-disclaimer {
     line-height: 1.55;
 }
 
+.cta-edge-note {
+    margin: 0.65rem 0 0 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.cta-edge-note-center {
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+.cta-edge-note a {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklch, var(--text-muted) 45%, transparent);
+    transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.cta-edge-note a:hover,
+.cta-edge-note a:focus-visible {
+    color: var(--accent-green);
+    text-decoration-color: var(--accent-green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cta-edge-note a {
+        transition: none;
+    }
+}
+
 section[id] {
     scroll-margin-top: 96px;
 }

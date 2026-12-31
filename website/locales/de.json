@@ -575,5 +575,6 @@
   "TUT_GUIDE_CD_A": "Öffne Sync → Geplanter Start. Wähle Countdown (T-) oder eine genaue Uhrzeit (z. B. 17:21:29 für das perfekte Mitternachts-Timing). Alle sehen den synchronen Countdown direkt im Video – inkl. Warnhinweis, falls ein Tab oder Video fehlt.",
   "TUT_GUIDE_CD_STEP_1": "Schritt 1: T- Dauer oder genaue Uhrzeit wählen (z. B. 17:21:29)",
   "TUT_GUIDE_CD_STEP_2": "Schritt 2: Countdown läuft – Warnhinweis falls kein Video gewählt ist",
-  "TUT_GUIDE_CD_STEP_3": "Schritt 3: Video bereit – startet synchron zur exakten Zielzeit!"
+  "TUT_GUIDE_CD_STEP_3": "Schritt 3: Video bereit – startet synchron zur exakten Zielzeit!",
+  "ALSO_ON_EDGE": "Auch für Microsoft Edge verfügbar"
 }

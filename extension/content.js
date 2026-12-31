@@ -134,9 +134,45 @@
     // Minimum seek delta (seconds) to report. Prevents HLS/DASH buffering micro-seeks
     // from being relayed to peers as user-initiated seeks.
     const MIN_SEEK_DELTA = 2.0;
+    const MAX_SEEK_PROJECTION_SEC = 2.0;
     let lastReportedSeekTime = null;  // last currentTime we relayed as a SEEK
+    let lastPlaybackTime = null;      // last non-seeking currentTime observed during playback
+    let lastPlaybackWallMs = null;    // wall-clock timestamp when lastPlaybackTime was observed
+    let lastPlaybackPaused = true;
+    let lastPlaybackRate = 1;
+    let pendingSeekBaseline = null;   // baseline captured when a seek starts
+    let pendingSeekBaselineAt = 0;
     let seekDebounceTimer = null;     // debounce timer for rapid seek events
     let expectedSeekTime = null;      // strictly track programmatic seeks
+
+    function resetSeekTracking() {
+        lastPlaybackTime = null;
+        lastPlaybackWallMs = null;
+        lastPlaybackPaused = true;
+        lastPlaybackRate = 1;
+        pendingSeekBaseline = null;
+        pendingSeekBaselineAt = 0;
+    }
+
+    function recordPlaybackSample(video, time = getSyncCurrentTime(video), now = Date.now()) {
+        if (!video || time === null || !Number.isFinite(time)) return;
+        lastPlaybackTime = time;
+        lastPlaybackWallMs = now;
+        lastPlaybackPaused = !!video.paused || !!video.ended;
+        const rate = Number(video.playbackRate);
+        lastPlaybackRate = Number.isFinite(rate) && rate > 0 ? rate : 1;
+    }
+
+    function getSeekBaseline(now = Date.now()) {
+        if (pendingSeekBaseline !== null) return pendingSeekBaseline;
+        if (lastPlaybackTime !== null && lastPlaybackWallMs !== null) {
+            const elapsedSec = lastPlaybackPaused
+                ? 0
+                : Math.min(MAX_SEEK_PROJECTION_SEC, Math.max(0, (now - lastPlaybackWallMs) / 1000));
+            return lastPlaybackTime + elapsedSec * lastPlaybackRate;
+        }
+        return lastReportedSeekTime;
+    }
 
     const PAGE_API_PLAYER_BRIDGE = 1;
     const PAGE_API_ACTION_TIMEOUT_MS = 2000;
@@ -3322,6 +3358,9 @@
                 const syncTime = getSyncCurrentTime(v);
                 if (syncTime === null) return;
                 lastReportedSeekTime = syncTime;
+                pendingSeekBaseline = null;
+                pendingSeekBaselineAt = 0;
+                recordPlaybackSample(v, syncTime);
                 reportLog(`[Seek] Debounce flushed immediately due to ${action.toUpperCase()}`, 'info');
                 reportEvent(EVENTS.SEEK);
             }
@@ -3492,6 +3531,7 @@
 
     const handlePlay = event => {
         if (!isCurrentVideoEvent(event)) return;
+        if (!event.currentTarget.seeking) recordPlaybackSample(event.currentTarget);
         if (consumeApplePlayEcho(event.currentTarget)) {
             videoKnownPlaying = true;
             return;
@@ -3501,6 +3541,7 @@
     const handlePlaying = event => {
         if (!isCurrentVideoEvent(event)) return;
         const video = event.currentTarget;
+        if (!video.seeking) recordPlaybackSample(video);
         noteApplePlayEvent(video);
         if (!videoKnownPlaying
             && !video.paused
@@ -3515,9 +3556,24 @@
     };
     const handlePause = event => {
         if (!isCurrentVideoEvent(event)) return;
+        if (!event.currentTarget.seeking) recordPlaybackSample(event.currentTarget);
         videoKnownPlaying = false;
         if (consumeApplePlayRejection(event.currentTarget)) return;
         reportEvent(EVENTS.PAUSE);
+    };
+    const handleTimeUpdate = event => {
+        if (!isCurrentVideoEvent(event)) return;
+        const video = event.currentTarget;
+        if (video.seeking) return;
+        if (pendingSeekBaseline !== null) {
+            if (!seekDebounceTimer && Date.now() - pendingSeekBaselineAt > 2000) {
+                pendingSeekBaseline = null;
+                pendingSeekBaselineAt = 0;
+            } else {
+                return;
+            }
+        }
+        recordPlaybackSample(video);
     };
     // Host Control Mode: a 'waiting' (buffering) event opens a grace window so the
     // pause it may trigger isn't misread as a deliberate guest action (EC-1).
@@ -3541,6 +3597,9 @@
             episodeSyncV2State.programmaticSeekPending = false;
             expectedSeekTime = null;
             lastReportedSeekTime = current;
+            pendingSeekBaseline = null;
+            pendingSeekBaselineAt = 0;
+            recordPlaybackSample(video, current);
             return;
         }
 
@@ -3550,6 +3609,9 @@
                 // Video arrived at expected time. Safely clear and ignore.
                 expectedSeekTime = null;
                 lastReportedSeekTime = current;
+                pendingSeekBaseline = null;
+                pendingSeekBaselineAt = 0;
+                recordPlaybackSample(video, current);
                 return;
             } else {
                 // User manually scrubbed to a DIFFERENT time while we were buffering
@@ -3558,13 +3620,23 @@
         }
 
         // Step 2: Suppress during visibility grace period (tab re-focus ghost events)
-        if (Date.now() < visibilityGraceUntil) return;
+        if (Date.now() < visibilityGraceUntil) {
+            pendingSeekBaseline = null;
+            pendingSeekBaselineAt = 0;
+            recordPlaybackSample(video, current);
+            return;
+        }
 
-        const delta = lastReportedSeekTime !== null ? Math.abs(current - lastReportedSeekTime) : null;
+        const now = Date.now();
+        const baseline = getSeekBaseline(now);
+        const delta = baseline !== null ? Math.abs(current - baseline) : null;
         const deltaStr = delta !== null ? `Δ${delta.toFixed(2)}s` : 'Δ?';
 
-        // Step 3: Delta check — skip micro-seeks (buffering, chapter markers, etc.)
-        if (lastReportedSeekTime !== null && delta < MIN_SEEK_DELTA) {
+        // Step 3: Delta check — skip micro-seeks (HLS/DASH segment gaps, buffering, etc.)
+        if (baseline !== null && delta < MIN_SEEK_DELTA) {
+            pendingSeekBaseline = null;
+            pendingSeekBaselineAt = 0;
+            recordPlaybackSample(video, current, now);
             reportLog(`[Seek] Filtered (${deltaStr} < ${MIN_SEEK_DELTA}s threshold) @ ${current.toFixed(2)}s — not relayed`, 'warn');
             return;
         }
@@ -3585,9 +3657,12 @@
             const v = video;
             const settled = getSyncCurrentTime(v);
             if (settled === null) return;
-            const finalDelta = lastReportedSeekTime !== null ? Math.abs(settled - lastReportedSeekTime) : null;
+            const finalDelta = baseline !== null ? Math.abs(settled - baseline) : null;
             const finalDeltaStr = finalDelta !== null ? `Δ${finalDelta.toFixed(2)}s` : 'Δ?';
             lastReportedSeekTime = settled;
+            pendingSeekBaseline = null;
+            pendingSeekBaselineAt = 0;
+            recordPlaybackSample(v, settled);
             reportLog(`[Seek] Relayed @ ${settled.toFixed(2)}s (${finalDeltaStr})`, 'info');
             // A relayed seek while a play watchdog is pending means the player
             // state moved on — the pending play can no longer be confirmed.
@@ -3607,7 +3682,15 @@
             && Math.abs(current) < EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS) return;
         if (expectedSeekTime !== null && Math.abs(current - expectedSeekTime) < 1.0) return;
         if (Date.now() < visibilityGraceUntil) return;
-        const delta = lastReportedSeekTime !== null ? Math.abs(current - lastReportedSeekTime) : null;
+        const now = Date.now();
+        if (pendingSeekBaseline === null) {
+            const b = getSeekBaseline(now);
+            if (b !== null) {
+                pendingSeekBaseline = b;
+                pendingSeekBaselineAt = now;
+            }
+        }
+        const delta = pendingSeekBaseline !== null ? Math.abs(current - pendingSeekBaseline) : null;
         if (delta !== null && delta < MIN_SEEK_DELTA) return;
         cancelCanonicalMediaApply(EVENTS.SEEK, video);
     };
@@ -3629,6 +3712,7 @@
     const handleEmptied = event => {
         if (!isCurrentVideoEvent(event)) return;
         videoKnownPlaying = false;
+        resetSeekTracking();
         cancelPlayPauseCoalesce();
         checkEpisodeTransition('emptied');
     };
@@ -3654,6 +3738,7 @@
             video.removeEventListener('play', handlers.play);
             if (handlers.playing) video.removeEventListener('playing', handlers.playing);
             video.removeEventListener('pause', handlers.pause);
+            if (handlers.timeupdate) video.removeEventListener('timeupdate', handlers.timeupdate);
             if (handlers.seeking) video.removeEventListener('seeking', handlers.seeking);
             video.removeEventListener('seeked', handlers.seeked);
             video.removeEventListener('loadeddata', handlers.loadeddata);
@@ -3673,6 +3758,8 @@
      */
     function cancelPendingVideoEvents({ preserveEpisodeCandidate = false } = {}) {
         if (seekDebounceTimer) { clearTimeout(seekDebounceTimer); seekDebounceTimer = null; }
+        pendingSeekBaseline = null;
+        pendingSeekBaselineAt = 0;
         cancelPlayPauseCoalesce();
         cancelApplePlayWatchdog('video_events_cancelled');
         discardEpisodeTransitionQuarantine();
@@ -3693,6 +3780,7 @@
         const playerChanged = !!previousVideo && previousVideo !== video;
         if (activeVideo !== video) {
             videoKnownPlaying = false;
+            resetSeekTracking();
             const briefUnmount = !video && !!previousVideo && !!lastKnownMediaTitle;
             cancelPendingVideoEvents({ preserveEpisodeCandidate: briefUnmount });
             if (briefUnmount) {
@@ -3721,6 +3809,7 @@
                 play: handlePlay,
                 playing: handlePlaying,
                 pause: handlePause,
+                timeupdate: handleTimeUpdate,
                 seeking: handleSeeking,
                 seeked: handleSeeked,
                 loadeddata: handleLoadedData,
@@ -3732,6 +3821,7 @@
             video.addEventListener('play', handlePlay);
             video.addEventListener('playing', handlePlaying);
             video.addEventListener('pause', handlePause);
+            video.addEventListener('timeupdate', handleTimeUpdate);
             video.addEventListener('seeking', handleSeeking);
             video.addEventListener('seeked', handleSeeked);
             video.addEventListener('loadeddata', handleLoadedData);

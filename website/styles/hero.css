@@ -207,8 +207,10 @@ html.theme-light .koala-speech-bubble::after {
     }
     .hero-text p,
     .hero-subtitle,
-    .hero-text .cta-trust {
+    .hero-text .cta-trust,
+    .hero-text .cta-edge-note {
         margin-inline: auto;
+        text-align: center;
     }
     .cta-group {
         justify-content: center;

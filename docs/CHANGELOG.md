@@ -5,6 +5,20 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
+## [v3.7.1] — 2026-12-31
+
+### Fixed
+- **Extension: Stop relaying HLS/DASH segment-gap micro-seeks (Emby & MSE players)** — `handleSeeked` and `handleSeeking` previously compared the current time against a stale `lastReportedSeekTime` that was never updated during normal playback. After minutes of watching, tiny 0.1–0.3s segment-gap nudges emitted by Emby's HLS player produced huge fake deltas (e.g. `Δ1033.64s`, `Δ57.06s`, `Δ6.01s`) and relayed spurious seeks to peers. Playback progress is now sampled via `timeupdate`, `play`, `playing`, and `pause` (with bounded wall-clock projection, ignored while `seeking`, and reset on `emptied`/player swap) so genuine micro-seeks stay filtered while real user seeks continue relaying reliably.
+
+### Changed
+- **Website: Microsoft Edge Add-on link & tutorial polish** — Added a subtle localized *Also available for Microsoft Edge* link beneath all three Chrome download CTAs (`template.html` hero & bottom CTA, `tutorial.html` bottom CTA) across all 15 locales. Added the 1:1 *Scheduled Start* card to the interactive Sync tab sandbox on `/tutorial`, a compact `#countdown` callout strip, promoted `#guide-countdown` to Guide #3, and enabled `/tutorial#countdown` auto-open.
+- **Docs & Store Listing** — Rewrote the English Chrome Web Store description (`assets/StoreAssets/StoreDescription.md`) to cover Room Chat (E2EE), Scheduled Start, Host Control, Audio Boost, KoalaHUD, Themes, and the 15-language Help Center while trimming repetition; added timestamped cues (*drinking games & special moments*) to `docs/ROADMAP.md`.
+
+### CI
+- **Release workflow** — Fixed a GHCR eventual-consistency race in `.github/workflows/release.yml` by waiting for 3 consecutive HTTP 200 manifest reads (+ `docker buildx imagetools inspect`) and adding a 15s fallback retry before `actions/attest@v4`, and deduplicated the `latest` Docker tag via `flavor: latest=true`.
+
+---
+
 ## [v3.7.0] — 2026-12-31
 
 ### Added

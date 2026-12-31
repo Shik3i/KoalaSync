@@ -123,6 +123,16 @@ function createTryFixHarness({
         'let videoKnownPlaying = false;',
         'let episodeSyncV2State = null;',
         'let hcmDesynced = false;',
+        'let lastReportedSeekTime = null;',
+        'let lastPlaybackTime = null;',
+        'let lastPlaybackWallMs = null;',
+        'let lastPlaybackPaused = true;',
+        'let lastPlaybackRate = 1;',
+        'let pendingSeekBaseline = null;',
+        'let pendingSeekBaselineAt = 0;',
+        'const MAX_SEEK_PROJECTION_SEC = 2.0;',
+        extractFunction(contentSource, 'recordPlaybackSample'),
+        extractFunction(contentSource, 'getSeekBaseline'),
         'function hcmIsGuestGated() { return false; }',
         'const lifecycleTimeouts = new Set();',
         'const _suppressTimers = { playing: null, paused: null, seek: null };',
@@ -731,5 +741,113 @@ describe('Apple TV+ play watchdog', () => {
         // Explicitly opening the Status tab forces scrolling to the latest entry at the bottom.
         await runRefreshLogs(chromeMock, documentMock, { logList }, vi.fn(), { forceScrollToBottom: true });
         expect(logList.scrollTop).toBe(240);
+    });
+});
+
+describe('HLS/DASH micro-seek filtering', () => {
+    it('filters tiny Emby HLS segment-gap seeked events after minutes of playback while still relaying real user seeks', async () => {
+        vi.useFakeTimers();
+        try {
+            const listeners = new Map();
+            const video = {
+                currentTime: 440.83,
+                paused: false,
+                ended: false,
+                seeking: false,
+                playbackRate: 1,
+                addEventListener(type, fn) { listeners.set(type, fn); }
+            };
+            const relayed = [];
+            const logs = [];
+            const source = [
+                'const MIN_SEEK_DELTA = 2.0;',
+                'const MAX_SEEK_PROJECTION_SEC = 2.0;',
+                'const EPISODE_SYNC_V2_KEYFRAME_TOLERANCE_SECONDS = 1.0;',
+                'let activeVideo = video;',
+                'let episodeSyncV2State = null;',
+                'let expectedSeekTime = null;',
+                'let visibilityGraceUntil = 0;',
+                'let canonicalSupersedingLocalState = false;',
+                'let lastReportedSeekTime = 440.83;',
+                'let lastPlaybackTime = null;',
+                'let lastPlaybackWallMs = null;',
+                'let lastPlaybackPaused = true;',
+                'let lastPlaybackRate = 1;',
+                'let pendingSeekBaseline = null;',
+                'let pendingSeekBaselineAt = 0;',
+                'let seekDebounceTimer = null;',
+                'function findVideo() { return video; }',
+                'function getSyncCurrentTime(v) { return v.currentTime; }',
+                'function cancelCanonicalMediaApply() {}',
+                'function cancelApplePlayWatchdog() {}',
+                'function reportLog(msg, level) { logs.push({ msg, level }); }',
+                'function reportEvent(action) { relayed.push({ action, time: video.currentTime }); }',
+                extractFunction(contentSource, 'isCurrentVideoEvent'),
+                extractFunction(contentSource, 'recordPlaybackSample'),
+                extractFunction(contentSource, 'getSeekBaseline'),
+                extractConstArrow(contentSource, 'handleTimeUpdate'),
+                extractConstArrow(contentSource, 'handleSeeking'),
+                extractConstArrow(contentSource, 'handleSeeked'),
+                'video.addEventListener("timeupdate", handleTimeUpdate);',
+                'video.addEventListener("seeking", handleSeeking);',
+                'video.addEventListener("seeked", handleSeeked);'
+            ].join('\n');
+            new Function('video', 'EVENTS', 'logs', 'relayed', `"use strict";\n${source}`)(
+                video, EVENTS, logs, relayed
+            );
+            const emit = (type) => listeners.get(type)?.({ currentTarget: video });
+
+            // Normal playback advances ~17 minutes (no manual seeks)
+            video.currentTime = 1474.2;
+            emit('timeupdate');
+            await vi.advanceTimersByTimeAsync(200);
+
+            // Emby hits a 0.1s HLS segment gap and nudges +0.28s
+            video.seeking = true;
+            video.currentTime = 1474.48;
+            emit('seeking');
+            video.seeking = false;
+            emit('seeked');
+            await vi.advanceTimersByTimeAsync(400);
+            expect(relayed).toEqual([]);
+            expect(logs.some(entry => entry.msg.includes('[Seek] Filtered'))).toBe(true);
+
+            // Playback continues 57s later, hits another 0.1s segment gap
+            video.currentTime = 1729.2;
+            emit('timeupdate');
+            await vi.advanceTimersByTimeAsync(250);
+            video.seeking = true;
+            video.currentTime = 1729.74;
+            emit('seeking');
+            video.seeking = false;
+            emit('seeked');
+            await vi.advanceTimersByTimeAsync(400);
+            expect(relayed).toEqual([]);
+
+            // Real user forward seek (+10.26s) MUST be relayed
+            video.seeking = true;
+            video.currentTime = 1740.0;
+            emit('seeking');
+            // Player fires an intermediate timeupdate while seeking — must NOT clobber baseline
+            emit('timeupdate');
+            video.seeking = false;
+            emit('seeked');
+            await vi.advanceTimersByTimeAsync(400);
+            expect(relayed).toEqual([{ action: EVENTS.SEEK, time: 1740.0 }]);
+
+            // Real user backward seek (-20s) MUST also be relayed
+            video.seeking = true;
+            video.currentTime = 1720.0;
+            emit('seeking');
+            video.seeking = false;
+            emit('seeked');
+            await vi.advanceTimersByTimeAsync(400);
+            expect(relayed).toEqual([
+                { action: EVENTS.SEEK, time: 1740.0 },
+                { action: EVENTS.SEEK, time: 1720.0 }
+            ]);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

@@ -575,5 +575,6 @@
   "TUT_GUIDE_CD_A": "Open Sync → Scheduled Start. Choose Countdown (T-) for a relative delay or Exact time (e.g. 17:21:29 for a midnight movie cue). Everyone sees a synced T- countdown on their video page — including an amber warning if a tab or video is missing.",
   "TUT_GUIDE_CD_STEP_1": "Step 1: Pick T- duration or exact clock time (e.g. 17:21:29)",
   "TUT_GUIDE_CD_STEP_2": "Step 2: Countdown ticks — amber HUD warns if video is missing",
-  "TUT_GUIDE_CD_STEP_3": "Step 3: Video ready — starts in sync at exact target time!"
+  "TUT_GUIDE_CD_STEP_3": "Step 3: Video ready — starts in sync at exact target time!",
+  "ALSO_ON_EDGE": "Microsoft Edge için de mevcut"
 }
