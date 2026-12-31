@@ -821,6 +821,15 @@ io.on('connection', (socket) => {
 
             const snapshotAt = Date.now();
             room.lastActivity = snapshotAt;
+            // Give a solo waiting host a fresh grace window when the first peer
+            // joins so a reaper sweep immediately after join cannot evict them
+            // before their next PING or PEER_STATUS arrives.
+            if (room.peers.size === 1) {
+                const waitingPeer = room.peerData.values().next().value;
+                if (waitingPeer && (waitingPeer.lastSeen || 0) < snapshotAt) {
+                    waitingPeer.lastSeen = snapshotAt;
+                }
+            }
             socket.join(roomId);
             socket.data.clientCapabilities = clientCapabilities;
             room.peers.add(socket.id);
@@ -1496,8 +1505,16 @@ io.on('connection', (socket) => {
         }
         if (!data || typeof data.t !== 'number' || !Number.isFinite(data.t)) return;
 
+        const senderMapping = socketToRoom.get(socket.id);
+        if (senderMapping) {
+            const room = rooms.get(senderMapping.roomId);
+            const peerEntry = room?.peerData.get(socket.id);
+            if (peerEntry) {
+                peerEntry.lastSeen = Date.now();
+            }
+        }
+
         if (typeof data.target === 'string' && data.target.length > 0) {
-            const senderMapping = socketToRoom.get(socket.id);
             const targetSocketId = senderMapping
                 ? peerToSocket.get(peerSocketKey(senderMapping.roomId, data.target))
                 : null;
@@ -1598,9 +1615,12 @@ export function cleanupInactiveRooms(now = Date.now()) {
         if (!room) continue; // Room may have been deleted between snapshot and now
         // 1. Prune dead peers
         // Snapshot keys first — we must not mutate peerData while iterating it.
+        // Solo rooms suppress PEER_STATUS for privacy and may be waiting hours
+        // for an invited friend, so use the room TTL when alone.
+        const effectivePeerCutoff = room.peers.size <= 1 ? roomCutoff : peerCutoff;
         const staleSids = [];
         for (const [sid, data] of room.peerData.entries()) {
-            if (data.lastSeen && data.lastSeen < peerCutoff) {
+            if (data.lastSeen && data.lastSeen < effectivePeerCutoff) {
                 staleSids.push(sid);
             }
         }

@@ -109,7 +109,7 @@ Maintains continuous synchronized viewing when watching series:
 To maintain a clean room state and eliminate "Ghost Peers":
 - **Session Heartbeat (Background)**: Every 30 seconds, `background.js` sends an "I'm alive" signal to the server. This keeps you in the room even if no video is playing.
 - **Video Heartbeat (Content)**: Every 15 seconds, `content.js` sends current playback metadata (time, title, state) if a video is found.
-- **Server Pruning**: The server runs a "Reaper" every 2 minutes. If a peer has sent **zero** activity (no events and no heartbeats) for 5 minutes, they are forcefully disconnected.
+- **Server Pruning**: The server runs a "Reaper" every 2 minutes. Valid `PING` frames keep `peerData.lastSeen` fresh without extending `room.lastActivity`. In multi-peer rooms, a peer with zero activity for 5 minutes is forcefully disconnected. Solo rooms (where `PEER_STATUS` heartbeats are suppressed for privacy) use the 2-hour room inactivity TTL instead, and get a fresh grace window when the first peer joins.
 - **Immediate Cleanup**: Rooms are deleted instantly when the last peer leaves or disconnects.
 - **Reconnect Strategy (while in room)**: Aggressive backoff — 500ms base, 1.5x multiplier, capped at 5s. Max 20 attempts before marking as failed. Events are queued during disconnect and flushed after namespace rejoin. When not in a room, no reconnection occurs.
 

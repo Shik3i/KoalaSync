@@ -1023,8 +1023,672 @@
         }
     };
 
+    const AUDIO_PRESETS = {
+        recommended: { threshold: -24, ratio: 8, attack: 10, release: 300, knee: 15 },
+        dynamicRange: { threshold: -18, ratio: 4, attack: 20, release: 200, knee: 10 },
+        vocalEnhancement: { threshold: -12, ratio: 3, attack: 15, release: 150, knee: 5 },
+        smooth: { threshold: -30, ratio: 1.5, attack: 30, release: 250, knee: 20 },
+        custom: { threshold: -20, ratio: 6, attack: 12, release: 220, knee: 12 }
+    };
+
+    const initFaqGuide = (details) => {
+        if (!details || details.dataset.kgReady === '1') return;
+        details.dataset.kgReady = '1';
+
+        const stage = details.querySelector('[data-kg-stage]');
+        if (!stage) return;
+        const kind = stage.getAttribute('data-kg-stage');
+        const statusEl = stage.querySelector('[data-kg-status]');
+        const replayBtn = stage.querySelector('[data-kg-replay]');
+        const cursor = stage.querySelector('[data-kg-cursor]');
+        const reducedMotion = (() => {
+            try {
+                return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (_) {
+                return false;
+            }
+        })();
+
+        const el = (name) => stage.querySelector(`[data-kg-el="${name}"]`);
+        const msg = (key, fallback = '') => stage.dataset[key] || fallback;
+        const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
+        const clearFocus = () => stage.querySelectorAll('.is-kg-focus').forEach(n => n.classList.remove('is-kg-focus'));
+
+        let runId = 0;
+        let timers = [];
+        const clearTimers = () => {
+            timers.forEach(id => window.clearTimeout(id));
+            timers = [];
+        };
+        const wait = (ms, expectedRun) => new Promise((resolve) => {
+            const id = window.setTimeout(() => resolve(runId === expectedRun && details.open), ms);
+            timers.push(id);
+        });
+
+        const moveCursorTo = (target, click = false) => {
+            clearFocus();
+            if (!target) {
+                if (cursor) cursor.classList.remove('is-visible', 'is-clicking');
+                return;
+            }
+            target.classList.add('is-kg-focus');
+            if (!cursor || reducedMotion) return;
+            const sRect = stage.getBoundingClientRect();
+            const tRect = target.getBoundingClientRect();
+            if (!tRect.width && !tRect.height) return;
+            const x = tRect.left - sRect.left + tRect.width * 0.55;
+            const y = tRect.top - sRect.top + tRect.height * 0.52;
+            cursor.classList.add('is-visible');
+            cursor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+            if (click) {
+                cursor.classList.remove('is-clicking');
+                void cursor.offsetWidth;
+                cursor.classList.add('is-clicking');
+            }
+        };
+
+        const hideCursor = () => {
+            clearFocus();
+            if (cursor) cursor.classList.remove('is-visible', 'is-clicking');
+        };
+
+        // --- Guide 1: Room Chat ---
+        const applyChatState = () => {
+            const enabled = !!el('chat-enabled')?.checked;
+            const pos = el('chat-pos')?.value || 'right';
+            const start = el('chat-start')?.value || 'open';
+            const preview = el('chat-preview');
+            const cap = el('chat-preview-cap');
+            stage.querySelectorAll('[data-kg-chat-sub]').forEach(row => {
+                row.classList.toggle('is-dimmed', !enabled);
+                row.querySelectorAll('input, select').forEach(ctrl => { ctrl.disabled = !enabled; });
+            });
+            if (preview) {
+                preview.classList.toggle('is-chat-open', enabled && start === 'open');
+                preview.classList.toggle('is-bubble', enabled && start === 'bubble');
+                preview.classList.toggle('is-left', pos === 'left');
+                preview.classList.toggle('is-detached', pos === 'detached');
+            }
+            if (cap) {
+                cap.textContent = !enabled
+                    ? msg('msgOff')
+                    : (start === 'bubble' ? msg('msgBubble') : msg('msgOn'));
+            }
+        };
+
+        const resetChat = () => {
+            const acc = stage.querySelector('[data-kg-acc="chat"]');
+            if (acc) acc.classList.remove('is-open');
+            const toggle = el('chat-enabled');
+            const notif = el('chat-notif');
+            const pos = el('chat-pos');
+            const start = el('chat-start');
+            const react = el('chat-react');
+            if (toggle) toggle.checked = false;
+            if (notif) notif.checked = false;
+            if (pos) pos.value = 'right';
+            if (start) start.value = 'open';
+            if (react) react.value = 'chat';
+            el('chat-preview')?.classList.remove('is-reacting');
+            applyChatState();
+            setStatus(msg('msgS1'));
+        };
+
+        const playChat = async (id) => {
+            resetChat();
+            if (reducedMotion) {
+                stage.querySelector('[data-kg-acc="chat"]')?.classList.add('is-open');
+                if (el('chat-enabled')) el('chat-enabled').checked = true;
+                applyChatState();
+                setStatus(msg('msgS4'));
+                return;
+            }
+            if (!(await wait(500, id))) return;
+            moveCursorTo(el('chat-acc'), false);
+            if (!(await wait(650, id))) return;
+            moveCursorTo(el('chat-acc'), true);
+            stage.querySelector('[data-kg-acc="chat"]')?.classList.add('is-open');
+            setStatus(msg('msgS2'));
+            if (!(await wait(700, id))) return;
+            const chatToggleWrap = el('chat-enabled')?.closest('.kg-switch');
+            moveCursorTo(chatToggleWrap, false);
+            if (!(await wait(650, id))) return;
+            moveCursorTo(chatToggleWrap, true);
+            if (el('chat-enabled')) el('chat-enabled').checked = true;
+            applyChatState();
+            setStatus(msg('msgS3'));
+            if (!(await wait(1100, id))) return;
+            moveCursorTo(el('chat-pos'), true);
+            if (el('chat-pos')) el('chat-pos').value = 'left';
+            applyChatState();
+            if (!(await wait(1000, id))) return;
+            if (el('chat-pos')) el('chat-pos').value = 'right';
+            applyChatState();
+            if (el('chat-react')) el('chat-react').value = 'video';
+            el('chat-preview')?.classList.add('is-reacting');
+            setStatus(msg('msgS4'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 2: Audio Processing / Boost / Compressor ---
+        const applyAudioPreset = (presetKey) => {
+            const p = AUDIO_PRESETS[presetKey] || AUDIO_PRESETS.recommended;
+            stage.querySelectorAll('[data-kg-preset]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-kg-preset') === presetKey);
+            });
+            const setParam = (key, value, max, label, min = 0) => {
+                const bar = stage.querySelector(`[data-kg-bar="${key}"]`);
+                const val = stage.querySelector(`[data-kg-val="${key}"]`);
+                const pct = Math.max(4, Math.min(100, ((value - min) / (max - min)) * 100));
+                if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+                if (val) val.textContent = label;
+            };
+            setParam('threshold', p.threshold, 0, `${p.threshold} dB`, -60);
+            setParam('knee', p.knee, 40, `${p.knee} dB`, 0);
+            setParam('ratio', p.ratio, 20, `${p.ratio}:1`, 1);
+            setParam('attack', p.attack, 100, `${p.attack} ms`, 0);
+            setParam('release', p.release, 500, `${p.release} ms`, 0);
+        };
+
+        const applyAudioState = () => {
+            const master = !!el('audio-enabled')?.checked;
+            const comp = !!el('audio-comp-enabled')?.checked;
+            const boost = Number(el('audio-boost')?.value || 0);
+            const boostVal = el('audio-boost-val');
+            if (boostVal) boostVal.textContent = `${boost.toFixed(1)} dB`;
+            stage.querySelectorAll('[data-kg-audio-panel]').forEach(panel => {
+                panel.classList.toggle('is-dimmed', !master);
+            });
+            el('audio-meters')?.classList.toggle('is-balanced', master && comp);
+        };
+
+        const resetAudio = () => {
+            if (el('audio-popup')) el('audio-popup').hidden = false;
+            if (el('audio-page')) el('audio-page').hidden = true;
+            if (el('audio-enabled')) el('audio-enabled').checked = false;
+            if (el('audio-comp-enabled')) el('audio-comp-enabled').checked = false;
+            if (el('audio-boost')) el('audio-boost').value = '0';
+            applyAudioPreset('recommended');
+            applyAudioState();
+            setStatus(msg('msgS1'));
+        };
+
+        const playAudio = async (id) => {
+            resetAudio();
+            if (reducedMotion) {
+                if (el('audio-popup')) el('audio-popup').hidden = true;
+                if (el('audio-page')) el('audio-page').hidden = false;
+                if (el('audio-enabled')) el('audio-enabled').checked = true;
+                if (el('audio-comp-enabled')) el('audio-comp-enabled').checked = true;
+                if (el('audio-boost')) el('audio-boost').value = '6';
+                applyAudioPreset('vocalEnhancement');
+                applyAudioState();
+                setStatus(msg('msgS5'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            moveCursorTo(el('audio-open'), false);
+            if (!(await wait(700, id))) return;
+            moveCursorTo(el('audio-open'), true);
+            if (el('audio-popup')) el('audio-popup').hidden = true;
+            if (el('audio-page')) el('audio-page').hidden = false;
+            setStatus(msg('msgS2'));
+            if (!(await wait(650, id))) return;
+            const masterWrap = el('audio-enabled')?.closest('.kg-switch');
+            moveCursorTo(masterWrap, false);
+            if (!(await wait(650, id))) return;
+            moveCursorTo(masterWrap, true);
+            if (el('audio-enabled')) el('audio-enabled').checked = true;
+            applyAudioState();
+            setStatus(msg('msgS3'));
+            if (!(await wait(700, id))) return;
+            moveCursorTo(el('audio-boost'), false);
+            for (const stepVal of [2, 4, 6]) {
+                if (!(await wait(240, id))) return;
+                if (el('audio-boost')) el('audio-boost').value = String(stepVal);
+                applyAudioState();
+            }
+            if (!(await wait(600, id))) return;
+            const compWrap = el('audio-comp-enabled')?.closest('.kg-switch');
+            moveCursorTo(compWrap, true);
+            if (el('audio-comp-enabled')) el('audio-comp-enabled').checked = true;
+            applyAudioState();
+            setStatus(msg('msgS4'));
+            if (!(await wait(700, id))) return;
+            const vocalBtn = stage.querySelector('[data-kg-preset="vocalEnhancement"]');
+            moveCursorTo(vocalBtn, false);
+            if (!(await wait(600, id))) return;
+            moveCursorTo(vocalBtn, true);
+            applyAudioPreset('vocalEnhancement');
+            setStatus(msg('msgS5'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 3: Privacy & Shared Link ---
+        const applyPrivacyState = () => {
+            const shareLink = !!el('priv-link')?.checked;
+            const sendTab = !!el('priv-tab')?.checked;
+            const mode = el('priv-mode')?.value || 'full';
+            const pill = el('priv-link-pill');
+            const mediaOut = el('priv-media-out');
+            const tabOut = el('priv-tab-out');
+            if (pill) pill.hidden = !shareLink;
+            if (mediaOut) {
+                mediaOut.textContent = mode === 'full'
+                    ? 'Stranger Things · S04E01 Chapter One'
+                    : (mode === 'episode' ? 'S04E01' : msg('msgHidden', 'Hidden'));
+            }
+            if (tabOut) {
+                tabOut.textContent = sendTab ? 'Stranger Things | Netflix' : '—';
+            }
+        };
+
+        const resetPrivacy = () => {
+            if (el('priv-link')) el('priv-link').checked = false;
+            if (el('priv-tab')) el('priv-tab').checked = true;
+            if (el('priv-mode')) el('priv-mode').value = 'full';
+            applyPrivacyState();
+            setStatus(msg('msgS1'));
+        };
+
+        const playPrivacy = async (id) => {
+            resetPrivacy();
+            if (reducedMotion) {
+                if (el('priv-mode')) el('priv-mode').value = 'episode';
+                if (el('priv-link')) el('priv-link').checked = true;
+                applyPrivacyState();
+                setStatus(msg('msgS4'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            moveCursorTo(el('priv-mode'), true);
+            if (el('priv-mode')) el('priv-mode').value = 'episode';
+            applyPrivacyState();
+            setStatus(msg('msgS2'));
+            if (!(await wait(1100, id))) return;
+            if (el('priv-mode')) el('priv-mode').value = 'hidden';
+            applyPrivacyState();
+            setStatus(msg('msgS3'));
+            if (!(await wait(1000, id))) return;
+            const linkWrap = el('priv-link')?.closest('.kg-switch');
+            moveCursorTo(linkWrap, true);
+            if (el('priv-link')) el('priv-link').checked = true;
+            applyPrivacyState();
+            setStatus(msg('msgS4'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 4: Host Control & Co-Host ---
+        let isCohost = false;
+        const applyHostState = () => {
+            const locked = !!el('host-only')?.checked;
+            const promoteBtn = el('host-promote');
+            const stateOut = el('host-state-out');
+            const b1 = el('host-guest-btn');
+            const b2 = el('host-guest-btn2');
+            if (promoteBtn) {
+                promoteBtn.classList.toggle('is-active', isCohost);
+                promoteBtn.setAttribute('aria-pressed', String(isCohost));
+                promoteBtn.textContent = isCohost ? msg('msgDemote') : msg('msgPromote');
+            }
+            if (b1) b1.classList.toggle('is-locked', locked && !isCohost);
+            if (b2) b2.classList.toggle('is-locked', locked && !isCohost);
+            if (stateOut) {
+                stateOut.textContent = !locked
+                    ? msg('msgOpen')
+                    : (isCohost ? msg('msgCohost') : msg('msgLocked'));
+            }
+        };
+
+        const resetHost = () => {
+            isCohost = false;
+            if (el('host-only')) el('host-only').checked = false;
+            applyHostState();
+            setStatus(msg('msgS1'));
+        };
+
+        const playHost = async (id) => {
+            resetHost();
+            if (reducedMotion) {
+                if (el('host-only')) el('host-only').checked = true;
+                isCohost = true;
+                applyHostState();
+                setStatus(msg('msgS3'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            const hostWrap = el('host-only')?.closest('.kg-switch');
+            moveCursorTo(hostWrap, true);
+            if (el('host-only')) el('host-only').checked = true;
+            applyHostState();
+            setStatus(msg('msgS2'));
+            if (!(await wait(1100, id))) return;
+            moveCursorTo(el('host-promote'), true);
+            isCohost = true;
+            applyHostState();
+            setStatus(msg('msgS3'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 5: Profile, Appearance & Palette ---
+        const applyThemeState = (palette, mode) => {
+            const host = el('theme-popup');
+            if (host) {
+                host.setAttribute('data-kg-palette', palette);
+                host.classList.toggle('is-preview-light', mode === 'light');
+            }
+            stage.querySelectorAll('[data-kg-pal]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-kg-pal') === palette);
+            });
+            stage.querySelectorAll('[data-kg-mode]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-kg-mode') === mode);
+            });
+        };
+
+        let curPalette = 'eucalyptus';
+        let curMode = 'system';
+        const resetTheme = () => {
+            curPalette = 'eucalyptus';
+            curMode = 'system';
+            applyThemeState(curPalette, curMode);
+            setStatus(msg('msgS1'));
+        };
+
+        const playTheme = async (id) => {
+            resetTheme();
+            if (reducedMotion) {
+                curPalette = 'cyber';
+                applyThemeState(curPalette, 'dark');
+                setStatus(msg('msgS4'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            moveCursorTo(stage.querySelector('[data-kg-pal="cyber"]'), true);
+            curPalette = 'cyber';
+            applyThemeState(curPalette, curMode);
+            setStatus(msg('msgS2'));
+            if (!(await wait(950, id))) return;
+            moveCursorTo(stage.querySelector('[data-kg-pal="graphite"]'), true);
+            curPalette = 'graphite';
+            applyThemeState(curPalette, curMode);
+            if (!(await wait(950, id))) return;
+            moveCursorTo(stage.querySelector('[data-kg-mode="light"]'), true);
+            curMode = 'light';
+            applyThemeState(curPalette, curMode);
+            setStatus(msg('msgS3'));
+            if (!(await wait(1000, id))) return;
+            moveCursorTo(stage.querySelector('[data-kg-pal="eucalyptus"]'), true);
+            curPalette = 'eucalyptus';
+            curMode = 'dark';
+            applyThemeState(curPalette, curMode);
+            setStatus(msg('msgS4'));
+            if (!(await wait(850, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 6: Auto-Sync Next Episode & Emby Auto-Skip ---
+        const applyEpisodeState = (ready = false) => {
+            const autoOn = !!el('ep-auto')?.checked;
+            const embyRow = el('ep-emby-row');
+            const emby = el('ep-emby');
+            const lobby = el('ep-lobby');
+            const peers = el('ep-peers');
+            const timer = el('ep-timer');
+            if (embyRow) embyRow.classList.toggle('is-dimmed', !autoOn);
+            if (emby) emby.disabled = !autoOn;
+            if (lobby) lobby.classList.toggle('is-active', autoOn);
+            if (peers) peers.textContent = ready ? msg('msgReady') : msg('msgWait');
+            if (timer) timer.textContent = ready ? '0:00' : '4:58';
+        };
+
+        const resetEpisode = () => {
+            if (el('ep-auto')) el('ep-auto').checked = false;
+            if (el('ep-emby')) el('ep-emby').checked = false;
+            applyEpisodeState(false);
+            setStatus(msg('msgS1'));
+        };
+
+        const playEpisode = async (id) => {
+            resetEpisode();
+            if (reducedMotion) {
+                if (el('ep-auto')) el('ep-auto').checked = true;
+                applyEpisodeState(true);
+                setStatus(msg('msgS3'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            moveCursorTo(el('ep-auto')?.closest('.kg-switch'), true);
+            if (el('ep-auto')) el('ep-auto').checked = true;
+            applyEpisodeState(false);
+            setStatus(msg('msgS2'));
+            if (!(await wait(1100, id))) return;
+            moveCursorTo(el('ep-emby')?.closest('.kg-switch'), true);
+            if (el('ep-emby')) el('ep-emby').checked = true;
+            applyEpisodeState(true);
+            setStatus(msg('msgS3'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 7: Clutter Tab Filter & Domain Blacklist ---
+        let blSaved = false;
+        const applyBlacklistState = () => {
+            const on = !!el('bl-enabled')?.checked;
+            const sample = el('bl-sample-tab');
+            if (sample) sample.classList.toggle('is-filtered', on && blSaved);
+            const st = el('bl-status');
+            if (st) st.textContent = (on && blSaved) ? msg('msgSaved') : '';
+        };
+
+        const resetBlacklist = () => {
+            blSaved = false;
+            if (el('bl-enabled')) el('bl-enabled').checked = true;
+            if (el('bl-editor')) el('bl-editor').hidden = true;
+            if (el('bl-text')) el('bl-text').value = 'discord.com\nmail.google.com\ngithub.com';
+            applyBlacklistState();
+            setStatus(msg('msgS1'));
+        };
+
+        const playBlacklist = async (id) => {
+            resetBlacklist();
+            if (reducedMotion) {
+                if (el('bl-editor')) el('bl-editor').hidden = false;
+                if (el('bl-text')) el('bl-text').value = 'discord.com\nmail.google.com\ngithub.com\nmy-site.example';
+                blSaved = true;
+                applyBlacklistState();
+                setStatus(msg('msgS3'));
+                return;
+            }
+            if (!(await wait(550, id))) return;
+            moveCursorTo(el('bl-edit'), true);
+            if (el('bl-editor')) el('bl-editor').hidden = false;
+            setStatus(msg('msgS2'));
+            if (!(await wait(850, id))) return;
+            if (el('bl-text')) el('bl-text').value = 'discord.com\nmail.google.com\ngithub.com\nmy-site.example';
+            if (!(await wait(650, id))) return;
+            moveCursorTo(el('bl-save'), true);
+            blSaved = true;
+            applyBlacklistState();
+            setStatus(msg('msgS3'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        // --- Guide 8: In-Video Activity Popups & OS Notifications ---
+        const applyHudState = () => {
+            const toasts = !!el('hud-toasts')?.checked;
+            const os = !!el('hud-notif')?.checked;
+            el('hud-toast')?.classList.toggle('is-hidden', !toasts);
+            if (el('hud-os')) el('hud-os').hidden = !os;
+        };
+
+        const resetHud = () => {
+            if (el('hud-toasts')) el('hud-toasts').checked = true;
+            if (el('hud-notif')) el('hud-notif').checked = false;
+            applyHudState();
+            setStatus(msg('msgS1'));
+        };
+
+        const playHud = async (id) => {
+            resetHud();
+            if (reducedMotion) {
+                if (el('hud-notif')) el('hud-notif').checked = true;
+                applyHudState();
+                setStatus(msg('msgS3'));
+                return;
+            }
+            if (!(await wait(650, id))) return;
+            moveCursorTo(el('hud-toasts')?.closest('.kg-switch'), true);
+            if (el('hud-toasts')) el('hud-toasts').checked = false;
+            applyHudState();
+            setStatus(msg('msgS2'));
+            if (!(await wait(900, id))) return;
+            moveCursorTo(el('hud-toasts')?.closest('.kg-switch'), true);
+            if (el('hud-toasts')) el('hud-toasts').checked = true;
+            applyHudState();
+            if (!(await wait(700, id))) return;
+            moveCursorTo(el('hud-notif')?.closest('.kg-switch'), true);
+            if (el('hud-notif')) el('hud-notif').checked = true;
+            applyHudState();
+            setStatus(msg('msgS3'));
+            if (!(await wait(900, id))) return;
+            hideCursor();
+        };
+
+        const start = () => {
+            clearTimers();
+            hideCursor();
+            const current = ++runId;
+            if (kind === 'chat') playChat(current);
+            else if (kind === 'audio') playAudio(current);
+            else if (kind === 'privacy') playPrivacy(current);
+            else if (kind === 'host') playHost(current);
+            else if (kind === 'theme') playTheme(current);
+            else if (kind === 'episode') playEpisode(current);
+            else if (kind === 'blacklist') playBlacklist(current);
+            else if (kind === 'hud') playHud(current);
+        };
+
+        // Direct interactive controls inside each mockup
+        const stopOnUserInput = () => {
+            runId++;
+            clearTimers();
+            hideCursor();
+        };
+
+        if (kind === 'chat') {
+            el('chat-acc')?.addEventListener('click', () => {
+                stopOnUserInput();
+                stage.querySelector('[data-kg-acc="chat"]')?.classList.toggle('is-open');
+            });
+            ['chat-enabled', 'chat-pos', 'chat-start', 'chat-size', 'chat-react'].forEach(name => {
+                el(name)?.addEventListener('change', () => {
+                    stopOnUserInput();
+                    applyChatState();
+                    if (name === 'chat-react' && el('chat-react')?.value === 'video') {
+                        const pv = el('chat-preview');
+                        pv?.classList.remove('is-reacting');
+                        void pv?.offsetWidth;
+                        pv?.classList.add('is-reacting');
+                    }
+                });
+            });
+        } else if (kind === 'audio') {
+            el('audio-open')?.addEventListener('click', () => {
+                stopOnUserInput();
+                if (el('audio-popup')) el('audio-popup').hidden = true;
+                if (el('audio-page')) el('audio-page').hidden = false;
+            });
+            el('audio-back')?.addEventListener('click', () => {
+                stopOnUserInput();
+                if (el('audio-popup')) el('audio-popup').hidden = false;
+                if (el('audio-page')) el('audio-page').hidden = true;
+            });
+            ['audio-enabled', 'audio-comp-enabled', 'audio-boost'].forEach(name => {
+                el(name)?.addEventListener('input', () => { stopOnUserInput(); applyAudioState(); });
+                el(name)?.addEventListener('change', () => { stopOnUserInput(); applyAudioState(); });
+            });
+            stage.querySelectorAll('[data-kg-preset]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    stopOnUserInput();
+                    applyAudioPreset(btn.getAttribute('data-kg-preset'));
+                });
+            });
+        } else if (kind === 'privacy') {
+            ['priv-link', 'priv-tab', 'priv-mode'].forEach(name => {
+                el(name)?.addEventListener('change', () => { stopOnUserInput(); applyPrivacyState(); });
+            });
+        } else if (kind === 'host') {
+            el('host-only')?.addEventListener('change', () => { stopOnUserInput(); applyHostState(); });
+            el('host-promote')?.addEventListener('click', () => {
+                stopOnUserInput();
+                isCohost = !isCohost;
+                applyHostState();
+            });
+        } else if (kind === 'theme') {
+            stage.querySelectorAll('[data-kg-pal]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    stopOnUserInput();
+                    curPalette = btn.getAttribute('data-kg-pal');
+                    applyThemeState(curPalette, curMode);
+                });
+            });
+            stage.querySelectorAll('[data-kg-mode]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    stopOnUserInput();
+                    curMode = btn.getAttribute('data-kg-mode');
+                    applyThemeState(curPalette, curMode);
+                });
+            });
+        } else if (kind === 'episode') {
+            el('ep-auto')?.addEventListener('change', () => { stopOnUserInput(); applyEpisodeState(false); });
+            el('ep-emby')?.addEventListener('change', () => { stopOnUserInput(); applyEpisodeState(!!el('ep-emby')?.checked); });
+        } else if (kind === 'blacklist') {
+            el('bl-edit')?.addEventListener('click', () => {
+                stopOnUserInput();
+                if (el('bl-editor')) el('bl-editor').hidden = !el('bl-editor').hidden;
+            });
+            el('bl-save')?.addEventListener('click', () => {
+                stopOnUserInput();
+                blSaved = true;
+                applyBlacklistState();
+            });
+            el('bl-enabled')?.addEventListener('change', () => { stopOnUserInput(); applyBlacklistState(); });
+        } else if (kind === 'hud') {
+            el('hud-toasts')?.addEventListener('change', () => { stopOnUserInput(); applyHudState(); });
+            el('hud-notif')?.addEventListener('change', () => { stopOnUserInput(); applyHudState(); });
+        }
+
+        if (replayBtn) replayBtn.addEventListener('click', start);
+        details.addEventListener('toggle', () => {
+            if (details.open) {
+                start();
+            } else {
+                runId++;
+                clearTimers();
+                hideCursor();
+            }
+        });
+    };
+
+    const openGuideFromHash = () => {
+        if (!window.location.hash) return;
+        const hashId = window.location.hash.slice(1);
+        const target = document.getElementById(hashId === 'chat' ? 'guide-chat' : hashId);
+        if (target && target.matches('details[data-ksm-guide]')) {
+            target.open = true;
+        }
+    };
+
     const boot = () => {
         document.querySelectorAll('.ksm[data-ksm-sandbox]').forEach(initSandbox);
+        document.querySelectorAll('details[data-ksm-guide]').forEach(initFaqGuide);
+        openGuideFromHash();
+        window.addEventListener('hashchange', openGuideFromHash);
     };
 
     if (document.readyState === 'loading') {

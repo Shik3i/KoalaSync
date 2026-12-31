@@ -75,7 +75,7 @@ The following features are critical and must not be removed or fundamentally alt
 - **Dual Heartbeat**: 
     - **Background Heartbeat (1m)**: Ensures session persistence even without a video element.
     - **Content Heartbeat (15s)**: Transmits current video metadata (time, title).
-- **Dead Peer Pruning**: Server "Reaper" disconnects peers after 5 minutes of total silence (no heartbeats or events).
+- **Dead Peer Pruning**: Server "Reaper" disconnects peers after 5 minutes of total silence in multi-peer rooms (while `PING` refreshes `lastSeen` without extending `room.lastActivity`). Solo rooms use the 2-hour room TTL so hosts waiting for invites are not evicted early.
 - **Deduplication**: Server kills old sockets if a user re-joins with the same `peerId` to prevent ghosts.
 - **Platform Specifics**: Specialized click-logic for YouTube (`.ytp-play-button`), Twitch, and Apple TV+ (`.playback-play__play` / `.playback-play__pause` with post-play watchdog).
 - **pollSeekReady()**: Polling mechanism that checks `video.readyState` before acknowledging sync.

@@ -432,17 +432,50 @@
                         </div>
                     </div>
 
-                    <!-- SETTINGS TAB -->
+                    <!-- SETTINGS TAB (1:1 accordion groups of extension/popup.html) -->
                     <div class="ksm-pane" data-ksm-pane="settings" role="tabpanel" hidden>
-                        <div class="ksm-card">
-                            <div class="ksm-label">{{TUT_S_DRIFT_LABEL}}</div>
-                            <select class="ksm-mini-select" data-ksm-setting="threshold" aria-label="{{TUT_S_DRIFT_LABEL}}">
-                                <option value="1000">1.0 s</option>
-                                <option value="1500" selected>1.5 s</option>
-                                <option value="3000">3.0 s</option>
-                            </select>
+                        <div class="ksm-acc-list">
+                            <details class="ksm-acc-item" name="ksm-settings-acc" open>
+                                <summary>{{TUT_GUIDE_GRP_PROFILE}}</summary>
+                                <div class="ksm-acc-body">
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_THEME_USER}}</span><span class="ksm-mini-pill">Koala</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_THEME_APPEAR}}</span><span class="ksm-mini-pill">System / Dark / Light</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_THEME_PALETTE}}</span><span class="ksm-mini-pill">Eucalyptus</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_THEME_LANG}}</span><span class="ksm-mini-pill">EN / DE / …</span></div>
+                                </div>
+                            </details>
+                            <details class="ksm-acc-item" name="ksm-settings-acc">
+                                <summary>{{TUT_GUIDE_GRP_PRIVACY}}</summary>
+                                <div class="ksm-acc-body">
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_PRIV_LINK}}</span><span class="ksm-mini-pill">Off</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_PRIV_TAB}}</span><span class="ksm-mini-pill">On</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_PRIV_MEDIA}}</span><span class="ksm-mini-pill">{{TUT_GUIDE_PRIV_FULL}}</span></div>
+                                </div>
+                            </details>
+                            <details class="ksm-acc-item" name="ksm-settings-acc">
+                                <summary>{{TUT_GUIDE_GRP_CHAT}}</summary>
+                                <div class="ksm-acc-body">
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_CHAT_ENABLE}}</span><span class="ksm-mini-pill">Off</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_CHAT_POS}}</span><span class="ksm-mini-pill">{{TUT_GUIDE_CHAT_POS_RIGHT}}</span></div>
+                                </div>
+                            </details>
+                            <details class="ksm-acc-item" name="ksm-settings-acc">
+                                <summary>{{TUT_GUIDE_GRP_SYNC}}</summary>
+                                <div class="ksm-acc-body">
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_SYNC_AUTO_EP}}</span><span class="ksm-mini-pill">Off</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_SYNC_CLUTTER}}</span><span class="ksm-mini-pill">On</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_SYNC_TOASTS}}</span><span class="ksm-mini-pill">On</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_AUDIO_LABEL}}</span><span class="ksm-mini-pill">{{TUT_GUIDE_AUDIO_OPEN}}</span></div>
+                                </div>
+                            </details>
+                            <details class="ksm-acc-item" name="ksm-settings-acc">
+                                <summary>{{TUT_GUIDE_GRP_TROUBLE}}</summary>
+                                <div class="ksm-acc-body">
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_TROUBLE_TOUR}}</span><span class="ksm-mini-pill">↺</span></div>
+                                    <div class="ksm-mini-row"><span>{{TUT_GUIDE_TROUBLE_REGEN}}</span><span class="ksm-mini-pill">ID</span></div>
+                                </div>
+                            </details>
                         </div>
-                        <div class="ksm-card" style="font-size:11.5px; color:var(--ksm-ink-soft);">{{TUT_M_HOST_NOTE}}</div>
                     </div>
 
                     <!-- STATUS TAB -->
@@ -517,31 +550,762 @@
             <p>{{TUT_WHY_BODY}}</p>
         </section>
 
-        <section class="tut-chat" id="chat" data-hash-track="false" aria-labelledby="tut-chat-heading" data-reveal>
-            <div class="tut-chat-header">
+        <section class="tut-chat tut-chat-compact" id="chat" data-hash-track="false" aria-labelledby="tut-chat-heading" data-reveal>
+            <div class="tut-chat-header tut-chat-compact-row">
                 <span class="tut-chat-badge" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 </span>
-                <div>
+                <div class="tut-chat-compact-copy">
                     <h2 id="tut-chat-heading">{{TUT_CHAT_TITLE}}</h2>
                     <p class="tut-chat-lead">{{TUT_CHAT_BODY}}</p>
                 </div>
+                <div class="tut-chat-compact-links">
+                    <a class="tut-chat-jump" href="#guide-chat">{{TUT_CHAT_JUMP_GUIDE}} ↓</a>
+                    <a class="tut-chat-privacy" href="{{ASSET_PATH}}{{FOOTER_PRIVACY_LINK}}">{{TUT_CHAT_PRIVACY_LINK}} →</a>
+                </div>
             </div>
-            <div class="tut-chat-grid">
-                <article class="tut-chat-card">
-                    <h3>{{TUT_CHAT_1_TITLE}}</h3>
-                    <p>{{TUT_CHAT_1}}</p>
-                </article>
-                <article class="tut-chat-card">
-                    <h3>{{TUT_CHAT_2_TITLE}}</h3>
-                    <p>{{TUT_CHAT_2}}</p>
-                </article>
-                <article class="tut-chat-card">
-                    <h3>{{TUT_CHAT_3_TITLE}}</h3>
-                    <p>{{TUT_CHAT_3}}</p>
-                </article>
-            </div>
-            <p class="tut-chat-footer"><a href="{{ASSET_PATH}}{{FOOTER_PRIVACY_LINK}}">{{TUT_CHAT_PRIVACY_LINK}} →</a></p>
+        </section>
+
+        <section class="tut-faq tut-guides" id="guides" aria-labelledby="tut-guides-heading" data-reveal>
+            <h2 id="tut-guides-heading">{{TUT_GUIDES_TITLE}}</h2>
+            <p class="tut-guides-lead">{{TUT_GUIDES_LEAD}}</p>
+
+            <!-- Guide 1: Room Chat (1:1 Settings -> Room Chat + live overlay preview) -->
+            <details class="tut-guide-item" id="guide-chat" data-ksm-guide="chat">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_CHAT_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_CHAT_A}}</p>
+                    <div class="kg-stage" data-kg-stage="chat"
+                         data-msg-s1="{{TUT_GUIDE_CHAT_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_CHAT_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_CHAT_STEP_3}}"
+                         data-msg-s4="{{TUT_GUIDE_CHAT_STEP_4}}"
+                         data-msg-off="{{TUT_GUIDE_CHAT_OFF_STATE}}"
+                         data-msg-on="{{TUT_GUIDE_CHAT_ON_STATE}}"
+                         data-msg-bubble="{{TUT_GUIDE_CHAT_BUBBLE_STATE}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_CHAT_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <!-- 1:1 KoalaSync Popup replica -->
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Settings — Room Chat">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc" data-kg-acc="profile">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PROFILE}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                </div>
+                                <div class="kg-acc" data-kg-acc="privacy">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PRIVACY}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                </div>
+                                <div class="kg-acc" data-kg-acc="chat">
+                                    <button type="button" class="kg-acc-head" data-kg-el="chat-acc">
+                                        <span>{{TUT_GUIDE_GRP_CHAT}}</span>
+                                        <span class="kg-chev" aria-hidden="true">▸</span>
+                                    </button>
+                                    <div class="kg-acc-body">
+                                        <p class="kg-note">{{TUT_GUIDE_CHAT_NOTE}}</p>
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_CHAT_ENABLE}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="chat-enabled" aria-label="{{TUT_GUIDE_CHAT_ENABLE}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="kg-row" data-kg-chat-sub>
+                                            <span>{{TUT_GUIDE_CHAT_NOTIF}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="chat-notif" aria-label="{{TUT_GUIDE_CHAT_NOTIF}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="kg-row" data-kg-chat-sub>
+                                            <span>{{TUT_GUIDE_CHAT_POS}}</span>
+                                            <select class="kg-select" data-kg-el="chat-pos" aria-label="{{TUT_GUIDE_CHAT_POS}}">
+                                                <option value="right">{{TUT_GUIDE_CHAT_POS_RIGHT}}</option>
+                                                <option value="left">{{TUT_GUIDE_CHAT_POS_LEFT}}</option>
+                                                <option value="detached">{{TUT_GUIDE_CHAT_POS_DETACHED}}</option>
+                                            </select>
+                                        </div>
+                                        <div class="kg-row" data-kg-chat-sub>
+                                            <span>{{TUT_GUIDE_CHAT_SIZE}}</span>
+                                            <select class="kg-select" data-kg-el="chat-size" aria-label="{{TUT_GUIDE_CHAT_SIZE}}">
+                                                <option value="compact">{{TUT_GUIDE_CHAT_SIZE_COMPACT}}</option>
+                                                <option value="standard" selected>{{TUT_GUIDE_CHAT_SIZE_STD}}</option>
+                                                <option value="large">{{TUT_GUIDE_CHAT_SIZE_LARGE}}</option>
+                                            </select>
+                                        </div>
+                                        <div class="kg-row" data-kg-chat-sub>
+                                            <span>{{TUT_GUIDE_CHAT_START}}</span>
+                                            <select class="kg-select" data-kg-el="chat-start" aria-label="{{TUT_GUIDE_CHAT_START}}">
+                                                <option value="bubble">{{TUT_GUIDE_CHAT_START_BUBBLE}}</option>
+                                                <option value="open" selected>{{TUT_GUIDE_CHAT_START_OPEN}}</option>
+                                            </select>
+                                        </div>
+                                        <div class="kg-row" data-kg-chat-sub>
+                                            <span>{{TUT_GUIDE_CHAT_REACT}}</span>
+                                            <select class="kg-select" data-kg-el="chat-react" aria-label="{{TUT_GUIDE_CHAT_REACT}}">
+                                                <option value="chat">{{TUT_GUIDE_CHAT_REACT_CHAT}}</option>
+                                                <option value="video">{{TUT_GUIDE_CHAT_REACT_VIDEO}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="kg-acc" data-kg-acc="sync">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_SYNC}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Live Video + Encrypted Chat Overlay preview -->
+                            <div class="kg-preview-video" data-kg-el="chat-preview">
+                                <div class="kg-video-screen">
+                                    <div class="kg-video-label">Stranger Things · S4E1</div>
+                                    <div class="kg-video-playbar"><span></span></div>
+                                    <span class="kg-react-float" data-kg-el="chat-reaction" aria-hidden="true">🍿</span>
+                                    <div class="kg-chat-bubble" data-kg-el="chat-bubble" aria-hidden="true">💬</div>
+                                    <div class="kg-chat-overlay" data-kg-el="chat-overlay">
+                                        <div class="kg-chat-ov-head">
+                                            <span class="kg-chat-lock" aria-hidden="true">🔒</span>
+                                            <strong>{{TUT_GUIDE_GRP_CHAT}}</strong>
+                                            <span class="kg-chat-e2e">E2E</span>
+                                        </div>
+                                        <div class="kg-chat-msgs">
+                                            <div class="kg-chat-msg"><b>Mira</b> Ready?</div>
+                                            <div class="kg-chat-msg is-me"><b>{{TUT_M_YOU}}</b> Let’s go! 🍿</div>
+                                        </div>
+                                        <div class="kg-chat-ov-input">Aa…</div>
+                                    </div>
+                                </div>
+                                <div class="kg-preview-caption" data-kg-el="chat-preview-cap">{{TUT_GUIDE_CHAT_OFF_STATE}}</div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Guide 2: Audio Processing, Boost & Compressor (1:1 Popup -> audio-options.html) -->
+            <details class="tut-guide-item" id="guide-audio" data-ksm-guide="audio">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_AUDIO_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_AUDIO_A}}</p>
+                    <div class="kg-stage" data-kg-stage="audio"
+                         data-msg-s1="{{TUT_GUIDE_AUDIO_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_AUDIO_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_AUDIO_STEP_3}}"
+                         data-msg-s4="{{TUT_GUIDE_AUDIO_STEP_4}}"
+                         data-msg-s5="{{TUT_GUIDE_AUDIO_STEP_5}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_AUDIO_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-audio-flow">
+                            <!-- View A: Popup Settings -> Playback & Sync -> Audio Processing Open -->
+                            <div class="kg-popup kg-audio-step-popup" data-kg-el="audio-popup" role="group" aria-label="KoalaSync Settings — Playback &amp; Sync">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PROFILE}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PRIVACY}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_CHAT}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc is-open" data-kg-acc="sync">
+                                    <button type="button" class="kg-acc-head" data-kg-el="audio-sync-acc">
+                                        <span>{{TUT_GUIDE_GRP_SYNC}}</span>
+                                        <span class="kg-chev" aria-hidden="true">▸</span>
+                                    </button>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-row"><span>{{TUT_GUIDE_SYNC_AUTO_EP}}</span><span class="kg-switch is-static"><span class="kg-slider"></span></span></div>
+                                        <div class="kg-row"><span>{{TUT_GUIDE_SYNC_CLUTTER}}</span><span class="kg-switch is-static is-on"><span class="kg-slider"></span></span></div>
+                                        <div class="kg-row"><span>{{TUT_GUIDE_SYNC_TOASTS}}</span><span class="kg-switch is-static is-on"><span class="kg-slider"></span></span></div>
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_AUDIO_LABEL}}</span>
+                                            <button type="button" class="kg-action-btn" data-kg-el="audio-open">{{TUT_GUIDE_AUDIO_OPEN}}</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- View B: 1:1 audio-options.html replica -->
+                            <div class="kg-audio-page" data-kg-el="audio-page" hidden>
+                                <div class="kg-audio-header">
+                                    <div>
+                                        <button type="button" class="kg-audio-back" data-kg-el="audio-back">{{TUT_GUIDE_AUDIO_BACK}}</button>
+                                        <div class="kg-audio-eyebrow">KOALASYNC</div>
+                                        <h3>{{TUT_GUIDE_AUDIO_PAGE_TITLE}}</h3>
+                                    </div>
+                                    <label class="kg-audio-master">
+                                        <span>{{TUT_GUIDE_AUDIO_LABEL}}</span>
+                                        <span class="kg-switch">
+                                            <input type="checkbox" data-kg-el="audio-enabled" aria-label="{{TUT_GUIDE_AUDIO_LABEL}}">
+                                            <span class="kg-slider"></span>
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <div class="kg-audio-panel" data-kg-audio-panel>
+                                    <div class="kg-audio-panel-head">
+                                        <div>
+                                            <h4>{{TUT_GUIDE_AUDIO_BOOST}}</h4>
+                                            <p>{{TUT_GUIDE_AUDIO_BOOST_HELP}}</p>
+                                        </div>
+                                    </div>
+                                    <div class="kg-slider-row">
+                                        <span>{{TUT_GUIDE_AUDIO_BOOST_PARAM}}</span>
+                                        <input type="range" min="0" max="20" step="0.5" value="0" data-kg-el="audio-boost" aria-label="{{TUT_GUIDE_AUDIO_BOOST_PARAM}}">
+                                        <strong data-kg-el="audio-boost-val">0.0 dB</strong>
+                                    </div>
+                                </div>
+
+                                <div class="kg-audio-panel" data-kg-audio-panel>
+                                    <div class="kg-audio-panel-head">
+                                        <h4>{{TUT_GUIDE_AUDIO_COMP}}</h4>
+                                        <label class="kg-inline-toggle">
+                                            <span>{{TUT_GUIDE_AUDIO_COMP_ON}}</span>
+                                            <span class="kg-switch">
+                                                <input type="checkbox" data-kg-el="audio-comp-enabled" aria-label="{{TUT_GUIDE_AUDIO_COMP}}">
+                                                <span class="kg-slider"></span>
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <div class="kg-preset-grid" role="radiogroup" aria-label="{{TUT_GUIDE_AUDIO_COMP}}">
+                                        <button type="button" class="kg-preset is-active" data-kg-preset="recommended">{{TUT_GUIDE_AUDIO_P_REC}}</button>
+                                        <button type="button" class="kg-preset" data-kg-preset="dynamicRange">{{TUT_GUIDE_AUDIO_P_DYN}}</button>
+                                        <button type="button" class="kg-preset" data-kg-preset="vocalEnhancement">{{TUT_GUIDE_AUDIO_P_VOCAL}}</button>
+                                        <button type="button" class="kg-preset" data-kg-preset="smooth">{{TUT_GUIDE_AUDIO_P_SMOOTH}}</button>
+                                        <button type="button" class="kg-preset" data-kg-preset="custom">{{TUT_GUIDE_AUDIO_P_CUSTOM}}</button>
+                                    </div>
+                                    <div class="kg-param-grid">
+                                        <div class="kg-param"><span>Threshold</span><div class="kg-bar"><i data-kg-bar="threshold"></i></div><strong data-kg-val="threshold">-24 dB</strong></div>
+                                        <div class="kg-param"><span>Knee</span><div class="kg-bar"><i data-kg-bar="knee"></i></div><strong data-kg-val="knee">15 dB</strong></div>
+                                        <div class="kg-param"><span>Ratio</span><div class="kg-bar"><i data-kg-bar="ratio"></i></div><strong data-kg-val="ratio">8:1</strong></div>
+                                        <div class="kg-param"><span>Attack</span><div class="kg-bar"><i data-kg-bar="attack"></i></div><strong data-kg-val="attack">10 ms</strong></div>
+                                        <div class="kg-param"><span>Release</span><div class="kg-bar"><i data-kg-bar="release"></i></div><strong data-kg-val="release">300 ms</strong></div>
+                                    </div>
+                                </div>
+
+                                <div class="kg-audio-meters" data-kg-el="audio-meters">
+                                    <span class="kg-meter-label">{{TUT_GUIDE_AUDIO_WAVE_LABEL}}</span>
+                                    <div class="kg-bars" aria-hidden="true">
+                                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                                    </div>
+                                </div>
+
+                                <div class="kg-audio-panel is-muted">
+                                    <div class="kg-audio-panel-head"><h4>Equalizer</h4><span>{{TUT_GUIDE_AUDIO_SOON}}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Guide 3: Privacy, Media Title & Video Link (1:1 Settings -> Privacy) -->
+            <details class="tut-guide-item" id="guide-privacy" data-ksm-guide="privacy">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_PRIV_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_PRIV_A}}</p>
+                    <div class="kg-stage" data-kg-stage="privacy"
+                         data-msg-s1="{{TUT_GUIDE_PRIV_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_PRIV_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_PRIV_STEP_3}}"
+                         data-msg-s4="{{TUT_GUIDE_PRIV_STEP_4}}"
+                         data-msg-hidden="{{TUT_GUIDE_PRIV_HIDDEN_OUT}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_PRIV_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Settings — Privacy">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PROFILE}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc is-open" data-kg-acc="privacy">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PRIVACY}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_PRIV_LINK}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="priv-link" aria-label="{{TUT_GUIDE_PRIV_LINK}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                        <p class="kg-note">{{TUT_GUIDE_PRIV_LINK_NOTE}}</p>
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_PRIV_TAB}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="priv-tab" checked aria-label="{{TUT_GUIDE_PRIV_TAB}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_PRIV_MEDIA}}</span>
+                                            <select class="kg-select" data-kg-el="priv-mode" aria-label="{{TUT_GUIDE_PRIV_MEDIA}}">
+                                                <option value="full">{{TUT_GUIDE_PRIV_FULL}}</option>
+                                                <option value="episode">{{TUT_GUIDE_PRIV_EP}}</option>
+                                                <option value="hidden">{{TUT_GUIDE_PRIV_HIDDEN}}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_CHAT}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_SYNC}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                            </div>
+
+                            <div class="kg-preview-card">
+                                <div class="kg-preview-eyebrow">{{TUT_GUIDE_PRIV_PREVIEW_TITLE}}</div>
+                                <div class="kg-peer-card">
+                                    <div class="kg-peer-head">
+                                        <span class="kg-avatar">Y</span>
+                                        <strong>{{TUT_M_YOU}}</strong>
+                                        <span class="kg-link-pill" data-kg-el="priv-link-pill" hidden>🔗 E2E</span>
+                                    </div>
+                                    <div class="kg-peer-meta" data-kg-el="priv-media-out">Stranger Things · S04E01 Chapter One</div>
+                                    <div class="kg-peer-sub" data-kg-el="priv-tab-out">Stranger Things | Netflix</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Guide 4: Host Control & Co-Host (1:1 Room tab active) -->
+            <details class="tut-guide-item" id="guide-host-control" data-ksm-guide="host">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_HOST_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_HOST_A}}</p>
+                    <div class="kg-stage" data-kg-stage="host"
+                         data-msg-s1="{{TUT_GUIDE_HOST_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_HOST_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_HOST_STEP_3}}"
+                         data-msg-open="{{TUT_GUIDE_HOST_STATE_OPEN}}"
+                         data-msg-locked="{{TUT_GUIDE_HOST_STATE_LOCKED}}"
+                         data-msg-cohost="{{TUT_GUIDE_HOST_STATE_COHOST}}"
+                         data-msg-promote="{{TUT_GUIDE_HOST_PROMOTE}}"
+                         data-msg-demote="{{TUT_GUIDE_HOST_DEMOTE}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_HOST_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Room — Host Control">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-info-card is-accent-left">
+                                    <div class="kg-mini-label">{{TUT_EXT_ACTIVE_ROOM}}</div>
+                                    <div class="kg-room-id">SILENT-EAGLE-90</div>
+                                </div>
+                                <div class="kg-info-card">
+                                    <div class="kg-row-between">
+                                        <span class="kg-mini-label" style="margin:0;">{{TUT_EXT_HOST_CONTROL}}</span>
+                                        <span class="kg-role-badge">HOST</span>
+                                    </div>
+                                    <div class="kg-row" style="margin-top:8px;">
+                                        <span>{{TUT_EXT_HOST_ONLY}}</span>
+                                        <label class="kg-switch">
+                                            <input type="checkbox" data-kg-el="host-only" aria-label="{{TUT_EXT_HOST_ONLY}}">
+                                            <span class="kg-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="kg-info-card">
+                                    <div class="kg-mini-label">{{TUT_M_PEERS}}</div>
+                                    <div class="kg-peer-row">
+                                        <span><span class="kg-avatar">Y</span>{{TUT_M_YOU}}</span>
+                                        <span class="kg-role-badge">HOST</span>
+                                    </div>
+                                    <div class="kg-peer-row">
+                                        <span><span class="kg-avatar is-alt">M</span>Mira</span>
+                                        <button type="button" class="kg-cohost-btn" data-kg-el="host-promote" aria-pressed="false">{{TUT_GUIDE_HOST_PROMOTE}}</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kg-preview-card">
+                                <div class="kg-preview-eyebrow">{{TUT_GUIDE_HOST_PREVIEW}}</div>
+                                <div class="kg-peer-card">
+                                    <div class="kg-guest-status" data-kg-el="host-state-out">{{TUT_GUIDE_HOST_STATE_OPEN}}</div>
+                                    <div class="kg-guest-btns">
+                                        <span class="kg-guest-btn" data-kg-el="host-guest-btn">▶ {{TUT_M_PLAY}}</span>
+                                        <span class="kg-guest-btn" data-kg-el="host-guest-btn2">❚❚ {{TUT_M_PAUSE}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            <!-- Guide 5: Profile, Appearance & Color Themes (1:1 Settings -> Profile & Appearance) -->
+            <details class="tut-guide-item" id="guide-theme" data-ksm-guide="theme">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_THEME_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_THEME_A}}</p>
+                    <div class="kg-stage" data-kg-stage="theme"
+                         data-msg-s1="{{TUT_GUIDE_THEME_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_THEME_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_THEME_STEP_3}}"
+                         data-msg-s4="{{TUT_GUIDE_THEME_STEP_4}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_THEME_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-single">
+                            <div class="kg-popup kg-palette-host" data-kg-el="theme-popup" data-kg-palette="eucalyptus" role="group" aria-label="KoalaSync Settings — Profile &amp; Appearance">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc is-open">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PROFILE}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_THEME_USER}}</span>
+                                            <span class="kg-input-mock">Koala</span>
+                                        </div>
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_THEME_APPEAR}}</span>
+                                            <div class="kg-seg" role="group" aria-label="{{TUT_GUIDE_THEME_APPEAR}}">
+                                                <button type="button" class="kg-seg-btn is-active" data-kg-mode="system">System</button>
+                                                <button type="button" class="kg-seg-btn" data-kg-mode="dark">Dark</button>
+                                                <button type="button" class="kg-seg-btn" data-kg-mode="light">Light</button>
+                                            </div>
+                                        </div>
+                                        <div class="kg-palette-label">{{TUT_GUIDE_THEME_PALETTE}}</div>
+                                        <div class="kg-palette-grid" role="group" aria-label="{{TUT_GUIDE_THEME_PALETTE}}">
+                                            <button type="button" class="kg-palette-card is-active" data-kg-pal="eucalyptus">
+                                                <span class="kg-swatches" aria-hidden="true"><i style="background:oklch(0.73 0.13 155)"></i><i style="background:oklch(0.62 0.14 45)"></i><i style="background:oklch(0.30 0.035 150)"></i></span>
+                                                <strong>Eucalyptus</strong>
+                                            </button>
+                                            <button type="button" class="kg-palette-card" data-kg-pal="cyber">
+                                                <span class="kg-swatches" aria-hidden="true"><i style="background:oklch(0.64 0.19 275)"></i><i style="background:oklch(0.64 0.21 320)"></i><i style="background:oklch(0.185 0.04 265)"></i></span>
+                                                <strong>Cyber</strong>
+                                            </button>
+                                            <button type="button" class="kg-palette-card" data-kg-pal="graphite">
+                                                <span class="kg-swatches" aria-hidden="true"><i style="background:oklch(0.95 0.004 260)"></i><i style="background:oklch(0.55 0.006 260)"></i><i style="background:oklch(0.20 0.004 260)"></i></span>
+                                                <strong>Graphite</strong>
+                                            </button>
+                                        </div>
+                                        <div class="kg-row" style="margin-top:6px;">
+                                            <span>{{TUT_GUIDE_THEME_LANG}}</span>
+                                            <span class="kg-select">English / Deutsch / …</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_PRIVACY}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_CHAT}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                                <div class="kg-acc"><div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_SYNC}}</span><span class="kg-chev" aria-hidden="true">▸</span></div></div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Guide 6: Auto-Sync Next Episode & Emby Auto-Skip -->
+            <details class="tut-guide-item" id="guide-episode" data-ksm-guide="episode">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_EP_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_EP_A}}</p>
+                    <div class="kg-stage" data-kg-stage="episode"
+                         data-msg-s1="{{TUT_GUIDE_EP_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_EP_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_EP_STEP_3}}"
+                         data-msg-ready="{{TUT_GUIDE_EP_READY}}"
+                         data-msg-wait="{{TUT_GUIDE_EP_WAIT}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_EP_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Settings — Episode Auto-Sync">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc is-open">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_SYNC}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_SYNC_AUTO_EP}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="ep-auto" aria-label="{{TUT_GUIDE_SYNC_AUTO_EP}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="kg-row" data-kg-el="ep-emby-row">
+                                            <span>{{TUT_GUIDE_EP_EMBY}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="ep-emby" aria-label="{{TUT_GUIDE_EP_EMBY}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kg-preview-card">
+                                <div class="kg-preview-eyebrow">{{TUT_M_TAB_SYNC}}</div>
+                                <div class="kg-lobby-card" data-kg-el="ep-lobby">
+                                    <div class="kg-lobby-head">
+                                        <span>⏳ <strong>{{TUT_GUIDE_EP_LOBBY_HDR}}</strong></span>
+                                        <span class="kg-lobby-timer" data-kg-el="ep-timer">4:58</span>
+                                    </div>
+                                    <div class="kg-lobby-title">Stranger Things · S04E02</div>
+                                    <div class="kg-lobby-peers" data-kg-el="ep-peers">{{TUT_GUIDE_EP_WAIT}}</div>
+                                    <span class="kg-lobby-skip">{{TUT_GUIDE_EP_SKIP}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Guide 7: Missing video tab? Clutter Tab Filter & Domain Blacklist -->
+            <details class="tut-guide-item" id="guide-blacklist" data-ksm-guide="blacklist">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_BL_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_BL_A}}</p>
+                    <div class="kg-stage" data-kg-stage="blacklist"
+                         data-msg-s1="{{TUT_GUIDE_BL_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_BL_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_BL_STEP_3}}"
+                         data-msg-saved="{{TUT_GUIDE_BL_SAVED}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_BL_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Settings — Hide Clutter Tabs">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc is-open">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_SYNC}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_SYNC_CLUTTER}}</span>
+                                            <span class="kg-inline-actions">
+                                                <button type="button" class="kg-action-btn" data-kg-el="bl-edit">{{TUT_GUIDE_BL_EDIT}}</button>
+                                                <label class="kg-switch">
+                                                    <input type="checkbox" data-kg-el="bl-enabled" checked aria-label="{{TUT_GUIDE_SYNC_CLUTTER}}">
+                                                    <span class="kg-slider"></span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                        <div class="kg-bl-editor" data-kg-el="bl-editor" hidden>
+                                            <div class="kg-mini-label">{{TUT_GUIDE_BL_LABEL}}</div>
+                                            <textarea class="kg-bl-textarea" data-kg-el="bl-text" rows="4" readonly>discord.com&#10;mail.google.com&#10;github.com</textarea>
+                                            <div class="kg-bl-actions">
+                                                <span class="kg-btn-ghost">{{TUT_GUIDE_BL_RESET}}</span>
+                                                <button type="button" class="kg-btn-primary" data-kg-el="bl-save">{{TUT_GUIDE_BL_SAVE}}</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kg-preview-card">
+                                <div class="kg-preview-eyebrow">{{TUT_M_SELECT}}</div>
+                                <div class="kg-tablist">
+                                    <div class="kg-tab-opt is-visible">▶ Stranger Things · Netflix</div>
+                                    <div class="kg-tab-opt" data-kg-el="bl-sample-tab">🌐 my-site.example</div>
+                                    <div class="kg-tab-opt is-filtered">discord.com (filtered)</div>
+                                </div>
+                                <div class="kg-bl-toast" data-kg-el="bl-status"></div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Guide 8: In-Video Activity Popups (KoalaHUD) & Notifications -->
+            <details class="tut-guide-item" id="guide-hud" data-ksm-guide="hud">
+                <summary>
+                    <span class="tut-guide-summary-text">{{TUT_GUIDE_HUD_Q}}</span>
+                    <span class="tut-guide-badge">{{TUT_GUIDES_ANIM_BADGE}}</span>
+                </summary>
+                <div class="tut-guide-body">
+                    <p class="tut-guide-desc">{{TUT_GUIDE_HUD_A}}</p>
+                    <div class="kg-stage" data-kg-stage="hud"
+                         data-msg-s1="{{TUT_GUIDE_HUD_STEP_1}}"
+                         data-msg-s2="{{TUT_GUIDE_HUD_STEP_2}}"
+                         data-msg-s3="{{TUT_GUIDE_HUD_STEP_3}}">
+                        <div class="kg-controls">
+                            <span class="kg-status" data-kg-status aria-live="polite">{{TUT_GUIDE_HUD_STEP_1}}</span>
+                            <button type="button" class="kg-replay" data-kg-replay>↺ {{TUT_GUIDES_REPLAY}}</button>
+                        </div>
+                        <div class="kg-layout kg-layout-split">
+                            <div class="kg-popup" role="group" aria-label="KoalaSync Settings — Popups &amp; Notifications">
+                                <div class="kg-popup-head">
+                                    <span class="kg-brand"><img src="{{ASSET_PATH}}assets/NewLogoIcon_128.webp" alt="" width="24" height="24" loading="lazy" decoding="async">KoalaSync</span>
+                                    <span class="kg-head-actions">
+                                        <span class="kg-head-link">{{TUT_NAV_LABEL}}</span>
+                                        <span class="kg-ver">v{{VERSION}}</span>
+                                    </span>
+                                </div>
+                                <div class="kg-tabs">
+                                    <span class="kg-tab">{{TUT_M_TAB_ROOM}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_SYNC}}</span>
+                                    <span class="kg-tab is-active">{{TUT_M_TAB_SETTINGS}}</span>
+                                    <span class="kg-tab">{{TUT_M_TAB_STATUS}}</span>
+                                </div>
+                                <div class="kg-acc is-open">
+                                    <div class="kg-acc-head"><span>{{TUT_GUIDE_GRP_SYNC}}</span><span class="kg-chev" aria-hidden="true">▸</span></div>
+                                    <div class="kg-acc-body">
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_SYNC_TOASTS}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="hud-toasts" checked aria-label="{{TUT_GUIDE_SYNC_TOASTS}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                        <div class="kg-row">
+                                            <span>{{TUT_GUIDE_HUD_NOTIF}}</span>
+                                            <label class="kg-switch">
+                                                <input type="checkbox" data-kg-el="hud-notif" aria-label="{{TUT_GUIDE_HUD_NOTIF}}">
+                                                <span class="kg-slider"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="kg-preview-video">
+                                <div class="kg-video-screen">
+                                    <div class="kg-video-label">Stranger Things · S4E1</div>
+                                    <div class="kg-hud-toast" data-kg-el="hud-toast">⏸ Mira paused · 12:34</div>
+                                    <div class="kg-os-notif" data-kg-el="hud-os" hidden>
+                                        <strong>KoalaSync</strong>
+                                        <span>Mira joined SILENT-EAGLE-90</span>
+                                    </div>
+                                    <div class="kg-video-playbar"><span></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="kg-cursor" data-kg-cursor aria-hidden="true">
+                            <span class="kg-cursor-ring"></span>
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M5 3L19 12L12.5 13.5L9.5 20L5 3Z" fill="#fff" stroke="#111812" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </details>
         </section>
 
         <section class="tut-faq" data-reveal>

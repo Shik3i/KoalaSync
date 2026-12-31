@@ -182,15 +182,63 @@ try {
     assert.equal(coalescedLateRoom.mediaState.playbackState, 'paused');
     assert.equal(coalescedLateRoom.mediaState.currentTime, 605);
     assert.equal(coalescedLateRoom.mediaState.updatedBy, 'coalesce-sender');
-    // --- Stale peer reaper: terminal timeout + clean rejoin ---
+    // --- Stale peer reaper: solo invite grace, ping liveness, multi-peer pruning & clean rejoin ---
     const staleClient = await c();
     const staleRoomId = 'stale-'+Date.now();
     await j(staleClient, staleRoomId, 'stale-peer');
     staleClient._m.length = 0;
     const staleRoom = mod.rooms.get(staleRoomId);
-    staleRoom.peerData.values().next().value.lastSeen = 1;
+    const stalePeerEntry = staleRoom.peerData.values().next().value;
+
+    // 1. Solo peer waiting 10 minutes (past the 5m multi-peer cutoff, within
+    //    the 2h room TTL) must NOT be evicted.
+    stalePeerEntry.lastSeen = Date.now() - (10 * 60 * 1000);
+    staleRoom.lastActivity = Date.now() - (10 * 60 * 1000);
     mod.cleanupInactiveRooms(Date.now());
-    const [staleEvent, staleData] = await a(staleClient);
+    await delay(50);
+    assert.equal(mod.rooms.has(staleRoomId), true, 'solo peer waiting 10m is kept in room');
+    assert.deepEqual(staleClient._m, [], 'solo peer receives no timeout error within room TTL');
+
+    // 2. Server-echo PING refreshes peerData.lastSeen without extending room.lastActivity.
+    const activityBeforePing = staleRoom.lastActivity;
+    const seenBeforePing = stalePeerEntry.lastSeen;
+    s(staleClient, 'ping', { t: Date.now() });
+    await w(staleClient, 'pong');
+    assert.ok(stalePeerEntry.lastSeen > seenBeforePing, 'PING refreshes peer lastSeen');
+    assert.equal(staleRoom.lastActivity, activityBeforePing, 'PING does not extend room lastActivity');
+
+    // 3. When a second peer joins a solo room whose host had an old lastSeen,
+    //    the waiting host gets a fresh grace window so an immediate sweep does
+    //    not evict them before their next PING/PEER_STATUS lands.
+    const joiningFriend = await c();
+    stalePeerEntry.lastSeen = Date.now() - (10 * 60 * 1000);
+    await j(joiningFriend, staleRoomId, 'joining-friend');
+    staleClient._m.length = 0;
+    mod.cleanupInactiveRooms(Date.now());
+    await delay(50);
+    assert.equal(staleRoom.peers.size, 2, 'waiting host survives immediate reaper sweep when friend joins');
+    assert.deepEqual(staleClient._m, [], 'waiting host is not evicted on solo->multi transition');
+
+    // 4. Multi-peer room still prunes a truly silent peer after 5 minutes.
+    joiningFriend._m.length = 0;
+    stalePeerEntry.lastSeen = Date.now() - (10 * 60 * 1000);
+    mod.cleanupInactiveRooms(Date.now());
+    const [multiStaleEvent, multiStaleData] = await a(staleClient);
+    assert.equal(multiStaleEvent, 'error');
+    assert.equal(multiStaleData.code, 'peer_timed_out');
+    assert.equal(multiStaleData.message, 'Removed from room after inactivity');
+    const friendLeftNotice = await w(joiningFriend, 'peer_status');
+    assert.equal(friendLeftNotice.status, 'left');
+    assert.equal(friendLeftNotice.peerId, 'stale-peer');
+    assert.equal(mod.rooms.has(staleRoomId), true, 'active friend remains after silent peer is pruned');
+    assert.equal(staleRoom.peers.size, 1, 'only active friend remains in room');
+
+    // 5. Solo peer past the 2h room TTL is pruned cleanly and can rejoin.
+    const remainingEntry = staleRoom.peerData.values().next().value;
+    joiningFriend._m.length = 0;
+    remainingEntry.lastSeen = 1;
+    mod.cleanupInactiveRooms(Date.now());
+    const [staleEvent, staleData] = await a(joiningFriend);
     assert.equal(staleEvent, 'error');
     assert.equal(staleData.code, 'peer_timed_out');
     assert.equal(staleData.message, 'Removed from room after inactivity');

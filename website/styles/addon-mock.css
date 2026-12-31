@@ -1326,6 +1326,75 @@ html.theme-light .ksm-avatar-alt {
     font-size: 11.5px;
 }
 
+/* 1:1 Settings tab accordions in top sandbox */
+.ksm-acc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ksm-acc-item {
+    border-radius: 9px;
+    border: 1px solid var(--ksm-card-border);
+    background: var(--ksm-card);
+    overflow: hidden;
+}
+
+.ksm-acc-item > summary {
+    cursor: pointer;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ksm-ink);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ksm-acc-item > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ksm-acc-item > summary::after {
+    content: "▸";
+    color: var(--ksm-ink-muted);
+    font-size: 10px;
+}
+
+.ksm-acc-item[open] > summary::after {
+    content: "▾";
+    color: var(--ksm-accent);
+}
+
+.ksm-acc-body {
+    border-top: 1px solid var(--ksm-line);
+    padding: 6px 10px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.ksm-mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ksm-ink-soft);
+}
+
+.ksm-mini-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--ksm-card-border);
+    background: var(--ksm-field);
+    color: var(--ksm-ink);
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 /* Inactive Sync tab lock view */
 .ksm-sync-lock {
     text-align: center;

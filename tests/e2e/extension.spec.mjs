@@ -1771,7 +1771,7 @@ test('clears the selected target after inactivity removal and room closure', asy
         const timeoutRoom = relay.rooms.get(timeoutRoomId);
         expect(timeoutRoom).toBeTruthy();
         for (const peer of timeoutRoom.peerData.values()) {
-            peer.lastSeen = Date.now() - (10 * 60 * 1000);
+            peer.lastSeen = Date.now() - (3 * 60 * 60 * 1000);
         }
         relay.cleanupInactiveRooms(Date.now());
         await expectTargetCleared(popup);
