@@ -5,59 +5,34 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
-## [v3.7.4] — 2026-12-31
+## [v3.7.5] — 2026-12-31
 
-### Fixed
-- **Extension: seek threshold lowered to 1s** — `MIN_SEEK_DELTA` is now 1.0s (was 2.0s) for the local micro-seek filter, remote-seek guard and drift checks, so real user seeks of 1s+ are never swallowed while 0.1–0.3s Emby HLS buffer-hole nudges stay filtered.
-- **Extension: shorter copy-logs toast** — copying the debug report now only shows "Copied!" (2s) instead of a multi-line summary.
-- **Extension: confirm before clearing logs** — first click on *Clear* arms a red "Click again to clear" state for 4s; only a second click clears the log output. Localized in all 15 languages.
-
----
-
-## [v3.7.3] — 2026-12-31
-
-### Fixed
-- **Extension: ignore remote micro-seeks from legacy peers** — A peer on an extension older than 3.7.1 still relays every Emby/HLS 0.1–0.3s segment-gap nudge as a real `SEEK`; receivers (including fixed 3.7.2 clients) applied those and stuttered/skipped every few seconds. Incoming remote SEEKs whose target already lies within the 2s relay threshold of the local playhead are now acknowledged without touching the player and logged as legacy micro-seeks.
-
----
-
-## [v3.7.2] — 2026-12-31
-
-### Fixed
-- **Extension: seek echo & keyframe snapping** — Remote/page-API seeks now record `expectedSeekTime` (including Netflix/Disney+ bridge seeks), keep the echo-suppression window armed for the full bridge timeout, and accept keyframe-snapped landings up to 5s around the requested target instead of echoing the settled position back to the room. Expected seeks expire after 15s. A settled seek that never left the micro-seek threshold is no longer relayed.
-- **Extension: seek baseline during stalls and hidden tabs** — `waiting` now freezes the wall-clock projection in `getSeekBaseline()`, and seeks observed while the tab is hidden are absorbed into the baseline, so buffering pauses and background-tab throttling can no longer turn 0.1s HLS segment gaps into fake multi-second seeks. Seek state resets on `emptied`, source changes and teardown.
-- **Extension: stale play/pause trailing flush & ended-video quarantine** — Incoming remote/canonical commands cancel a pending coalesced play/pause flush so it cannot invert the room state, and `ended` no longer marks single films/YouTube videos as transition-like (which blocked replay/seek for 30s). Scheduled Start only broadcasts `PLAY` after the local player confirmed it applied the play command.
-- **Extension: audio route survives bfcache/unmount** — `closeAudioContext()` suspends instead of closing while a `MediaElementSource` is bound, so the same video element resumes instead of staying permanently silent.
-- **Extension: MV3 reconnect & sequence integrity** — Boot recovery (`FORCE_SYNC_EXECUTE`, lobby timeout cancel, countdown timers) now runs after `localSeq`/`eventQueue`/`lastSeqBySender` are restored; ping-timeout reconnects preserve the event queue, lobby and Force Sync state; per-sender sequence guards reset on peer join/reconnect, room change and exit; `FORCE_SYNC_ACK` is sent through the queue (no more higher-seq ACKs overtaking queued `PLAY`); a legacy lobby cancels immediately when its initiator leaves; the receiver-side host-only gate lets the server-authorized Force Sync initiator's `EXECUTE` through; live commands stay queued until canonical ROOM_DATA recovery resolved.
-- **Relay: dedupe, stale state and countdown rooms** — Dedupe replacement no longer broadcasts `left` or dissolves the active lobby; stale episode lobbies (5m) and unresolved Force Sync targets (60s) expire and no longer block new Episode Sync v2 transactions; manual playback supersedes an executing v2 transaction; Scheduled Start enforces the shared 3s minimum lead time; rooms with an active countdown, lobby or sync transaction are not closed by the 2h inactivity sweep, and only validated relay frames refresh `lastActivity`.
-
-### Tests
-- Added regression guards for the seek/keyframe/stall paths, background restore/reconnect ordering, relay dedupe/TTL/cleanup behaviour and the v3.7.2 source invariants.
-
----
-
-## [v3.7.1] — 2026-12-31
-
-### Fixed
-- **Extension: Stop relaying HLS/DASH segment-gap micro-seeks (Emby & MSE players)** — `handleSeeked` and `handleSeeking` previously compared the current time against a stale `lastReportedSeekTime` that was never updated during normal playback. After minutes of watching, tiny 0.1–0.3s segment-gap nudges emitted by Emby's HLS player produced huge fake deltas (e.g. `Δ1033.64s`, `Δ57.06s`, `Δ6.01s`) and relayed spurious seeks to peers. Playback progress is now sampled via `timeupdate`, `play`, `playing`, and `pause` (with bounded wall-clock projection, ignored while `seeking`, and reset on `emptied`/player swap) so genuine micro-seeks stay filtered while real user seeks continue relaying reliably.
-
-### Changed
-- **Website: Microsoft Edge Add-on link & tutorial polish** — Added a subtle localized *Also available for Microsoft Edge* link beneath all three Chrome download CTAs (`template.html` hero & bottom CTA, `tutorial.html` bottom CTA) across all 15 locales. Added the 1:1 *Scheduled Start* card to the interactive Sync tab sandbox on `/tutorial`, a compact `#countdown` callout strip, promoted `#guide-countdown` to Guide #3, and enabled `/tutorial#countdown` auto-open.
-- **Docs & Store Listing** — Rewrote the English Chrome Web Store description (`assets/StoreAssets/StoreDescription.md`) to cover Room Chat (E2EE), Scheduled Start, Host Control, Audio Boost, KoalaHUD, Themes, and the 15-language Help Center while trimming repetition; added timestamped cues (*drinking games & special moments*) to `docs/ROADMAP.md`.
-
-### CI
-- **Release workflow** — Fixed a GHCR eventual-consistency race in `.github/workflows/release.yml` by waiting for 3 consecutive HTTP 200 manifest reads (+ `docker buildx imagetools inspect`) and adding a 15s fallback retry before `actions/attest@v4`, and deduplicated the `latest` Docker tag via `flavor: latest=true`.
-
----
-
-## [v3.7.0] — 2026-12-31
+> Consolidates every fix from the withdrawn v3.7.0–v3.7.4 builds into one release.
 
 ### Added
-- **Extension & Relay: Synchronized Scheduled Start / Countdown** — Added a *Scheduled Start* card under **Sync** supporting both relative countdowns (`T- HH:MM:SS` with `+1m`, `+5m`, `+15m`, `+1h` quick presets) and exact local clock times (`HH:MM:SS`, automatically rolling past times to tomorrow — perfect for exact midnight movie cues). Syncs across the room via the `scheduled-start` relay capability using `remainingMs` (immune to client clock skew), delivers active countdowns to late joiners via `ROOM_DATA`, respects `host-only` mode and co-hosts, survives MV3 worker suspension via `chrome.alarms` backup, and displays a performant in-video KoalaHUD countdown pill (with amber warnings when a tab or video is missing, autoplay-block fallback toast, and zero-IPC local ticking).
-- **Website: 15-language Help Center (`/help`)** — Localized the full Help Center across all 15 supported languages (`en`, `de`, `fr`, `es`, `it`, `nl`, `pl`, `pt`, `pt-BR`, `tr`, `ru`, `ja`, `ko`, `zh`, `uk`) with complete `hreflang` clusters, language switcher support, matching `FAQPage` / `BreadcrumbList` JSON-LD, localized `sitemap.xml` entries with Git-derived `lastmod` dates, and language-aware Help links across the landing and tutorial pages.
+- **Extension & Relay: Synchronized Scheduled Start / Countdown** — *Scheduled Start* card under **Sync** with relative countdowns (`T- HH:MM:SS`, `+1m`/`+5m`/`+15m`/`+1h` presets) and exact local clock times (`HH:MM:SS`, rolling past times to tomorrow). Syncs over the `scheduled-start` relay capability via `remainingMs`, reaches late joiners through `ROOM_DATA`, respects `host-only`/co-hosts, survives MV3 suspension with `chrome.alarms`, and shows an in-video KoalaHUD countdown pill with amber missing-tab/video warnings and autoplay-block fallback.
+- **Website: 15-language Help Center (`/help`)** — Full Help Center in all 15 languages (`en`, `de`, `fr`, `es`, `it`, `nl`, `pl`, `pt`, `pt-BR`, `tr`, `ru`, `ja`, `ko`, `zh`, `uk`) with complete `hreflang` clusters, language switcher, `FAQPage`/`BreadcrumbList` JSON-LD, localized `sitemap.xml` entries with Git-derived `lastmod`, and language-aware Help links on landing and tutorial pages.
+- **Website: 9th animated FAQ guide (`#guide-countdown`)** — Interactive 1:1 tutorial guide for *Scheduled Start* including exact clock entry and amber/green HUD states; `scripts/test-mockup-parity.mjs` enforces parity.
 
 ### Changed
-- **Website: 9th animated FAQ guide (`#guide-countdown`)** — Added an interactive 1:1 tutorial guide for *Scheduled Start / Countdown* covering exact clock entry, amber missing-video warning, and green ready HUD states; extended `scripts/test-mockup-parity.mjs` to enforce parity.
+- **Website: Edge links, tutorial polish & docs** — Localized *Also available for Microsoft Edge* link under the Chrome download CTAs (15 locales), 1:1 *Scheduled Start* card in the tutorial sandbox with `#countdown` callout, rewritten English Chrome Web Store description (Room Chat, Scheduled Start, Host Control, Audio Boost, KoalaHUD, Themes, 15-language Help), and timestamped cues in `docs/ROADMAP.md`.
+- **Extension: short copy-logs toast** — Copying the debug report shows only "Copied!" (2s) instead of a multi-line summary.
+- **Extension: confirm before clearing logs** — First click on *Clear* arms a red "Click again to clear" state for 4s; only a second click clears the log output. Localized in all 15 languages.
+
+### Fixed
+- **Extension: Emby/HLS micro-seek filtering (root fix)** — `handleSeeked`/`handleSeeking` previously compared against a stale `lastReportedSeekTime` that was never updated during playback, so each 0.1–0.3s HLS buffer-hole nudge became a fake multi-second seek. Playback is now sampled via `timeupdate`/`play`/`playing`/`pause` with bounded wall-clock projection (frozen across `waiting` stalls and hidden tabs), and seek state resets on `emptied`, source changes and teardown. `MIN_SEEK_DELTA` is 1.0s (was 2.0s) so real user seeks of 1s+ are never swallowed.
+- **Extension: receiver-side micro-seek guard** — Incoming remote SEEKs from legacy peers (<3.7.1) whose target lies within the 1s relay threshold of the local playhead are acknowledged without touching the player.
+- **Extension: seek echo & keyframe snapping** — Remote/page-API seeks (including Netflix/Disney+ bridge seeks) record `expectedSeekTime`, keep echo suppression armed for the full bridge timeout, accept keyframe-snapped landings up to 5s around the target, and expire after 15s. A settled seek that never left the threshold is no longer relayed.
+- **Extension: play/pause & episode edge cases** — Remote/canonical commands cancel a pending coalesced play/pause flush; `ended` no longer marks single films/YouTube as transition-like (30s replay/seek block); Scheduled Start only broadcasts `PLAY` after the local player confirmed it.
+- **Extension: audio route on bfcache/unmount** — `closeAudioContext()` suspends instead of closing while a `MediaElementSource` is bound, so the same video element resumes instead of staying silent.
+- **Extension: MV3 reconnect & sequence integrity** — Boot recovery (`FORCE_SYNC_EXECUTE`, lobby timeout cancel, countdown timers) runs after `localSeq`/`eventQueue`/`lastSeqBySender` are restored; ping-timeout reconnects preserve queue, lobby and Force Sync state; per-sender sequence guards reset on peer join/reconnect, room change and exit; `FORCE_SYNC_ACK` goes through the queue; a legacy lobby cancels immediately when its initiator leaves; the receiver-side host-only gate lets the server-authorized Force Sync initiator's `EXECUTE` through; live commands stay queued until canonical `ROOM_DATA` recovery resolved.
+- **Relay: dedupe, stale state and countdown rooms** — Dedupe replacement no longer broadcasts `left` or dissolves the active lobby; stale episode lobbies (5m) and unresolved Force Sync targets (60s) expire and no longer block Episode Sync v2; manual playback supersedes an executing v2 transaction; Scheduled Start enforces the shared 3s minimum lead time; rooms with an active countdown, lobby or sync transaction survive the 2h inactivity sweep; only validated relay frames refresh `lastActivity`; canonical state uses the updated sender playback state.
+
+### CI
+- **Release workflow** — Waits for 3 consecutive GHCR manifest 200 reads (+ `docker buildx imagetools inspect`) and adds a 15s fallback retry before `actions/attest@v4`; deduplicated `latest` Docker tag via `flavor: latest=true`.
+
+### Tests
+- Added regression guards for seek/keyframe/stall paths, background restore/reconnect ordering, relay dedupe/TTL/cleanup behaviour, and 1s seek threshold invariants.
 
 ---
 
