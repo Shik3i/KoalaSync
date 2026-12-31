@@ -267,6 +267,7 @@ let pendingRoomDataRoomId = null;
 let lastActionState = { action: null, senderId: null, timestamp: 0, acks: [] };
 let localSeq = 0;                         // Monotonically increasing command sequence for this peer
 const lastSeqBySender = {};               // senderId → last received seq (stale command guard)
+let lastForceSyncPrepareSenderId = null;  // H-1 receiver-side mirror: initiator of the in-flight FORCE_SYNC_PREPARE
 const canonicalMediaStateTracker = createCanonicalMediaStateTracker();
 const CANONICAL_RECOVERY_RETRY_DELAYS = Object.freeze([250, 750, 1500, 3000]);
 const CANONICAL_RECOVERY_RETRYABLE = new Set([
@@ -593,6 +594,12 @@ function _persistLastSeq() {
     }, 500);
 }
 
+function resetLastSeqBySender() {
+    Object.keys(lastSeqBySender).forEach(pId => delete lastSeqBySender[pId]);
+    lastForceSyncPrepareSenderId = null;
+    _persistLastSeq();
+}
+
 // --- Boot Sequence Lock ---
 let restorationTask = null;
 
@@ -703,47 +710,6 @@ function ensureState() {
                 if (data.reconnectAttempts !== undefined) reconnectAttempts = data.reconnectAttempts;
                 if (data.roomIdleSince !== undefined) roomIdleSince = data.roomIdleSince;
                 if (data.lastContentHeartbeatAt !== undefined) lastContentHeartbeatAt = data.lastContentHeartbeatAt;
-                if (currentRoom && data.scheduledStart && Number.isFinite(data.scheduledStart.localTargetAt)) {
-                    if (data.scheduledStart.localTargetAt > Date.now() - 2000) {
-                        scheduledStart = data.scheduledStart;
-                        scheduleLocalCountdownTimer();
-                    } else {
-                        scheduledStart = null;
-                    }
-                }
-
-                // Recover Force Sync Timeout
-                if (currentRoom && Number.isFinite(data.forceSyncDeadline)) {
-                    const remaining = data.forceSyncDeadline - Date.now();
-                    if (remaining > 0 && isForceSyncInitiator) {
-                        forceSyncTimeout = setTimeout(() => {
-                            if (isForceSyncInitiator) {
-                                addLog('Force Sync: Recovered timeout triggered, executing...', 'warn');
-                                executeForceSync();
-                            }
-                        }, remaining);
-                    } else if (remaining <= 0 && isForceSyncInitiator) {
-                        executeForceSync();
-                    }
-                }
-
-                // Recover Episode Lobby
-                const restoredEpisodeLobby = currentRoom
-                    ? normalizeEpisodeLobby(
-                        data.episodeLobby,
-                        Date.now(),
-                        new Set(currentRoom.peers.map(candidate => candidate.peerId))
-                    )
-                    : null;
-                if (restoredEpisodeLobby && !episodeLobby) {
-                    episodeLobby = restoredEpisodeLobby;
-                    const lobbyRemaining = (episodeLobby.createdAt + EPISODE_LOBBY_TIMEOUT) - Date.now();
-                    if (lobbyRemaining > 0) {
-                        episodeLobbyTimeout = setTimeout(() => cancelEpisodeLobby('Timeout'), lobbyRemaining);
-                    } else {
-                        cancelEpisodeLobby('Timeout (recovered)');
-                    }
-                }
 
                 const restoredEpisodeSyncV2 = currentRoom
                     ? normalizeEpisodeSyncV2(
@@ -772,6 +738,53 @@ function ensureState() {
 
                 storageInitialized = true;
                 chrome.storage.session.set({ eventQueue, localSeq }).catch(() => {});
+
+                // Recovered timers/state can emit room commands (FORCE_SYNC_EXECUTE,
+                // EPISODE_LOBBY_CANCEL, PLAY). Run them only after localSeq,
+                // eventQueue and storageInitialized were restored — otherwise the
+                // first command takes seq 1 ahead of queued frames and recovered
+                // cancellations are not persisted.
+                if (currentRoom && data.scheduledStart && Number.isFinite(data.scheduledStart.localTargetAt)) {
+                    if (data.scheduledStart.localTargetAt > Date.now() - 2000) {
+                        scheduledStart = data.scheduledStart;
+                        scheduleLocalCountdownTimer();
+                    } else {
+                        scheduledStart = null;
+                    }
+                }
+
+                // Recover Force Sync Timeout
+                if (currentRoom && Number.isFinite(data.forceSyncDeadline)) {
+                    const remaining = data.forceSyncDeadline - Date.now();
+                    if (remaining > 0 && isForceSyncInitiator) {
+                        forceSyncTimeout = setTimeout(() => {
+                            if (isForceSyncInitiator) {
+                                addLog('Force Sync: Recovered timeout triggered, executing...', 'warn');
+                                executeForceSync();
+                            }
+                        }, remaining);
+                    } else if (remaining <= 0 && isForceSyncInitiator) {
+                        executeForceSync();
+                    }
+                }
+
+                // Recover Episode Lobby (legacy v1 only; v2 takes precedence)
+                const restoredEpisodeLobby = currentRoom && !episodeSyncV2
+                    ? normalizeEpisodeLobby(
+                        data.episodeLobby,
+                        Date.now(),
+                        new Set(currentRoom.peers.map(candidate => candidate.peerId))
+                    )
+                    : null;
+                if (restoredEpisodeLobby && !episodeLobby) {
+                    episodeLobby = restoredEpisodeLobby;
+                    const lobbyRemaining = (episodeLobby.createdAt + EPISODE_LOBBY_TIMEOUT) - Date.now();
+                    if (lobbyRemaining > 0) {
+                        episodeLobbyTimeout = setTimeout(() => cancelEpisodeLobby('Timeout'), lobbyRemaining);
+                    } else {
+                        cancelEpisodeLobby('Timeout (recovered)');
+                    }
+                }
                 
                 // Process any early logs/history that weren't captured in the spread
                 if (pendingLogs.length > 0) {
@@ -1032,7 +1045,7 @@ function resolveServerUrl(settings) {
     return (settings.serverUrl && settings.useCustomServer) ? settings.serverUrl : OFFICIAL_SERVER_URL;
 }
 
-function forceDisconnect({ preserveEventQueue = false } = {}) {
+function forceDisconnect({ preserveEventQueue = false, preserveSession = false } = {}) {
     resetPeerLinks();
     connectionGeneration++;
     resetCanonicalMediaRecoveryRetries();
@@ -1040,14 +1053,20 @@ function forceDisconnect({ preserveEventQueue = false } = {}) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
     }
-    if (episodeLobbyTimeout) {
-        clearTimeout(episodeLobbyTimeout);
-        episodeLobbyTimeout = null;
-    }
-    episodeLobby = null;
-    if (forceSyncTimeout) {
-        clearTimeout(forceSyncTimeout);
-        forceSyncTimeout = null;
+    // preserveSession keeps room-scoped transient state (lobby, force sync
+    // choreography, pending ACK snapshot) across an automatic reconnect after
+    // a ping timeout. Dropping it there silently threw away offline intents and
+    // left peers paused waiting for a FORCE_SYNC_EXECUTE that was never sent.
+    if (!preserveSession) {
+        if (episodeLobbyTimeout) {
+            clearTimeout(episodeLobbyTimeout);
+            episodeLobbyTimeout = null;
+        }
+        episodeLobby = null;
+        if (forceSyncTimeout) {
+            clearTimeout(forceSyncTimeout);
+            forceSyncTimeout = null;
+        }
     }
     stopPing();
     if (socket) {
@@ -1064,27 +1083,34 @@ function forceDisconnect({ preserveEventQueue = false } = {}) {
     awaitingRoomData = false;
     pendingRoomDataRoomId = null;
     invalidateChatSession();
-    isForceSyncInitiator = false;
-    expectedAcksCount = 0;
+    if (!preserveSession) {
+        isForceSyncInitiator = false;
+        expectedAcksCount = 0;
+        forceSyncAcks.clear();
+    }
     roomIdleSince = null;
     lastContentHeartbeatAt = null;
-    forceSyncAcks.clear();
     if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
     flushInProgress = null;
     if (!preserveEventQueue) {
         eventQueue = [];
         eventQueueVersion++;
     }
-    chrome.storage.session.set({
-        isForceSyncInitiator: false,
-        forceSyncAcks: [],
-        forceSyncDeadline: null,
-        expectedAcksCount: 0,
+    const sessionUpdate = {
         eventQueue,
-        episodeLobby: null,
         roomIdleSince: null,
         lastContentHeartbeatAt: null
-    }).catch(() => {});
+    };
+    if (!preserveSession) {
+        Object.assign(sessionUpdate, {
+            isForceSyncInitiator: false,
+            forceSyncAcks: [],
+            forceSyncDeadline: null,
+            expectedAcksCount: 0,
+            episodeLobby: null
+        });
+    }
+    chrome.storage.session.set(sessionUpdate).catch(() => {});
     if (currentRoom) {
         currentRoom.peers = [];
         if (storageInitialized) chrome.storage.session.set({ currentRoom });
@@ -1560,6 +1586,7 @@ async function performRoomSessionTeardown({ notifyServer = false, reason = 'Left
     else clearEpisodeSyncV2State({ reason: 'room_exit' });
     clearEpisodeLobbyState();
     currentRoom = null;
+    resetLastSeqBySender();
     clearCanonicalMediaRecovery();
     clearChatActivity();
     controlMode = CONTROL_MODES.EVERYONE;
@@ -2260,15 +2287,23 @@ async function triggerScheduledStartPlayback() {
 
     const peers = Array.isArray(currentRoom?.peers) ? currentRoom.peers : [];
     const hasOtherPeers = peers.filter(p => (typeof p === 'object' ? p.peerId : p) !== peerId).length > 0;
-    if (hasOtherPeers && fired.initiatorPeerId === peerId && (!res || res.status !== 'error')) {
-        localSeq++;
-        emit(EVENTS.PLAY, {
-            peerId,
-            seq: localSeq,
-            playbackState: 'playing',
-            actionTimestamp: Date.now()
-        });
+    if (!hasOtherPeers || fired.initiatorPeerId !== peerId) return;
+    if (!res || res.status !== 'ok') {
+        addLog('Scheduled start playback was not confirmed by the player — not broadcasting PLAY.', 'warn');
+        return;
     }
+    if (controlMode === CONTROL_MODES.HOST_ONLY && hostPeerId && !amController()) {
+        addLog('Scheduled start skipped broadcast: host-only room and this peer is no longer a controller.', 'warn');
+        return;
+    }
+    localSeq++;
+    chrome.storage.session.set({ localSeq });
+    emit(EVENTS.PLAY, {
+        peerId,
+        seq: localSeq,
+        playbackState: 'playing',
+        actionTimestamp: Date.now()
+    });
 }
 
 function scheduleLocalCountdownTimer() {
@@ -2721,7 +2756,7 @@ function sendPing() {
         if (missedPongs >= MAX_MISSED_PONGS) {
             addLog(`${missedPongs} consecutive pings unanswered — force disconnecting to trigger reconnect`, 'warn');
             missedPongs = 0;
-            forceDisconnect();
+            forceDisconnect({ preserveEventQueue: true, preserveSession: true });
             if (currentRoom || connectIntent) {
                 scheduleReconnect();
             }
@@ -2931,8 +2966,16 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
         hostPeerId &&
         HOST_ONLY_GATED_ACTIONS.includes(event) &&
         data.senderId && data.senderId !== hostPeerId && !controllers.includes(data.senderId)) {
-        addLog(`Ignored ${event} from non-controller ${data.senderId} (host-only)`, 'warn');
-        return;
+        // H-1 receiver-side mirror: the server lets the PREPARE initiator's
+        // FORCE_SYNC_EXECUTE through after demotion; the receiver must not drop
+        // it again or peers stay paused waiting to be released.
+        const isOwnForceSyncExecute = event === EVENTS.FORCE_SYNC_EXECUTE
+            && !!data.senderId
+            && data.senderId === lastForceSyncPrepareSenderId;
+        if (!isOwnForceSyncExecute) {
+            addLog(`Ignored ${event} from non-controller ${data.senderId} (host-only)`, 'warn');
+            return;
+        }
     }
     switch (event) {
         case EVENTS.ROOM_DATA: {
@@ -2948,6 +2991,9 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 seenChatCiphertexts.clear();
                 invalidateChatSession();
                 clearChatActivity();
+                // Sequence counters are per-room and per-sender session. A
+                // different room starts from a fresh namespace.
+                resetLastSeqBySender();
             }
             currentRoom = data;
             // Host Control Mode: adopt room role/mode on (re)join.
@@ -3061,6 +3107,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 if (!episodeLobbyTimeout) {
                     episodeLobbyTimeout = setTimeout(() => cancelEpisodeLobby('Timeout'), EPISODE_LOBBY_TIMEOUT);
                 }
+                checkEpisodeLobbyCompletion();
             }
             if (storageInitialized) chrome.storage.session.set({ currentRoom });
             if (data.scheduledStart && Number.isFinite(data.scheduledStart.remainingMs) && data.scheduledStart.remainingMs > 0) {
@@ -3085,8 +3132,6 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 : null;
             if (expectedConnectionGeneration !== connectionGeneration
                 || currentRoom?.roomId !== data.roomId) return;
-            awaitingRoomData = false;
-            pendingRoomDataRoomId = null;
 
             const lostRoomAuthority = controlMode === CONTROL_MODES.HOST_ONLY
                 && hostPeerId
@@ -3101,6 +3146,10 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 : ((episodeLobby || episodeSyncV2) ? 'Active Episode Sync takes precedence' : 'Reconnect queue policy'));
 
             await handleCanonicalRoomData(data, queuePolicy.hasPendingLocalIntent);
+            // Keep local commands queued until canonical recovery has resolved so
+            // no new live command can overtake the replay queue.
+            awaitingRoomData = false;
+            pendingRoomDataRoomId = null;
             await flushEventQueue(replaySettings);
             break;
         }
@@ -3234,6 +3283,9 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 lastSeqBySender[data.senderId] = data.seq;
                 _persistLastSeq();
             }
+            if (event === EVENTS.FORCE_SYNC_PREPARE && data.senderId) {
+                lastForceSyncPrepareSenderId = data.senderId;
+            }
             if (isCanonicalSupersedingControl(event, data)) {
                 supersedeCanonicalMediaRecovery(`newer ${event}`, event, data);
             }
@@ -3305,6 +3357,7 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                 lastSeqBySender[data.senderId] = data.seq;
                 _persistLastSeq();
             }
+            if (lastForceSyncPrepareSenderId === data?.senderId) lastForceSyncPrepareSenderId = null;
             supersedeCanonicalMediaRecovery(`newer ${event}`, event, data);
             if (data?.senderId) {
                 addToHistory(event, data.senderId);
@@ -3358,10 +3411,16 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
             if (currentRoom) {
                 if (!Array.isArray(currentRoom.peers)) currentRoom.peers = [];
                 if (data.status === 'joined') {
+                    // A (re)joining peer may have restarted its worker/extension;
+                    // its sequence counter starts over. Always reset our guard for
+                    // that sender, even when the peer is already in our cached
+                    // peer list (dedupe reconnect / second tab) — otherwise every
+                    // new command from them is silently dropped as stale.
+                    delete lastSeqBySender[data.peerId];
+                    forceSyncAcks.delete(data.peerId);
+                    _persistLastSeq();
                     if (!currentRoom.peers.find(p => (p.peerId || p) === data.peerId)) {
                         const wasSolo = currentRoom.peers.filter(p => (p.peerId || p) !== peerId).length === 0;
-                        delete lastSeqBySender[data.peerId];
-                        _persistLastSeq();
 
                         currentRoom.peers.push(createPeerData(data));
                         if (storageInitialized) chrome.storage.session.set({ currentRoom });
@@ -3398,7 +3457,14 @@ async function handleServerEvent(event, data, expectedConnectionGeneration = con
                     chrome.runtime.sendMessage({ type: 'PEER_UPDATE', peers: peersWithUrls() }).catch(() => {});
 
                     if (episodeLobby) {
-                        checkEpisodeLobbyPeerDeparture();
+                        if (episodeLobby.initiatorPeerId === data.peerId) {
+                            // The initiator is gone; no remaining peer may finish
+                            // or cancel this legacy lobby — drop it now instead of
+                            // leaving everyone paused until the 5-minute timeout.
+                            cancelEpisodeLobby('All other peers left');
+                        } else {
+                            checkEpisodeLobbyPeerDeparture();
+                        }
                     }
 
                     if (isForceSyncInitiator) {
@@ -5636,6 +5702,7 @@ function leaveOldRoomIfSwitching(newRoomId) {
         cancelEpisodeSyncV2('room_switch');
         forceDisconnect();
         currentRoom = null;
+        resetLastSeqBySender();
         clearCanonicalMediaRecovery();
         clearChatActivity();
         controlMode = CONTROL_MODES.EVERYONE;
@@ -5665,6 +5732,9 @@ function leaveOldRoomIfSwitching(newRoomId) {
 
         // Cancel any active episode lobby
         clearEpisodeLobbyState();
+        // A countdown belongs to the room it was started in — never let it
+        // fire after switching to another room.
+        clearScheduledStartState({ reason: null, clearStorage: false });
     }
 }
 
@@ -6483,14 +6553,19 @@ async function handleAsyncMessage(message, sender, sendResponse) {
                 });
             }
 
-            const peerCount = currentRoom && Array.isArray(currentRoom.peers) ? currentRoom.peers.length : 1;
+            const peerCount = expectedAcksCount > 0
+                ? expectedAcksCount
+                : (currentRoom && Array.isArray(currentRoom.peers) ? currentRoom.peers.length : 1);
             if (forceSyncAcks.size >= peerCount) {
                 executeForceSync();
             }
         } else {
             localSeq++;
             chrome.storage.session.set({ localSeq });
-            emitLive(EVENTS.FORCE_SYNC_ACK, { peerId, seq: localSeq });
+            // Queue-aware send: emitLive would jump this ACK ahead of queued
+            // media commands (awaitingRoomData / flushInProgress) while carrying
+            // a HIGHER seq, making receivers drop the older queued command.
+            emit(EVENTS.FORCE_SYNC_ACK, { peerId, seq: localSeq });
         }
         sendResponse({ status: 'ok' });
     } else if (message.type === 'CMD_ACK') {

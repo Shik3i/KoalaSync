@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { Server } from 'socket.io';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-import { EVENTS, ERROR_CODES, OFFICIAL_SERVER_TOKEN, PROTOCOL_VERSION, CONTROL_MODES, CAPABILITIES, FORCE_SYNC_TARGET_DELAY_WARNING, MAX_MEDIA_TIME, MAX_SCHEDULED_START_MS, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT } from '../shared/constants.js';
+import { EVENTS, ERROR_CODES, OFFICIAL_SERVER_TOKEN, PROTOCOL_VERSION, CONTROL_MODES, CAPABILITIES, FORCE_SYNC_TARGET_DELAY_WARNING, MAX_MEDIA_TIME, MAX_SCHEDULED_START_MS, MIN_SCHEDULED_START_MS, EPISODE_LOBBY_TIMEOUT, EPISODE_SYNC_V2_LOAD_TIMEOUT, EPISODE_SYNC_V2_PREPARE_TIMEOUT, EPISODE_SYNC_V2_EXECUTE_TIMEOUT } from '../shared/constants.js';
 import { createChatEnvelope } from './chat.js';
 import {
     commitForceSyncMediaState,
@@ -243,6 +243,34 @@ const SEQUENCED_ROOM_EVENTS = new Set([
     EVENTS.FORCE_SYNC_EXECUTE
 ]);
 
+// How long an unresolved FORCE_SYNC_PREPARE target may block new Episode Sync
+// v2 transactions after its initiator vanished. Relayed EXECUTEs still work
+// while the target exists; this only stops a dead choreography from blocking
+// the room forever.
+const FORCE_SYNC_TARGET_TTL_MS = 60000;
+
+function expireActiveLobby(room, now = Date.now()) {
+    const lobby = room?.activeLobby;
+    if (!lobby) return false;
+    const createdAt = Number.isFinite(lobby.createdAt) ? lobby.createdAt : 0;
+    if (createdAt > 0 && now - createdAt <= EPISODE_LOBBY_TIMEOUT) return false;
+    room.activeLobby = null;
+    log('ROOM', 'Expired stale episode lobby');
+    return true;
+}
+
+function expireForceSyncTarget(room, now = Date.now()) {
+    const target = room?.forceSyncTarget;
+    if (!target) return false;
+    const preparedAt = Number.isFinite(target.preparedAt) ? target.preparedAt : 0;
+    if (preparedAt > 0 && now - preparedAt <= FORCE_SYNC_TARGET_TTL_MS) return false;
+    room.forceSyncTarget = null;
+    if (room.forceSyncInitiator === target.initiatorPeerId) room.forceSyncInitiator = null;
+    room.forceSyncSuperseded = false;
+    log('ROOM', 'Expired unresolved force-sync target');
+    return true;
+}
+
 const EPISODE_SYNC_V2_HARD_SUPERSEDING_EVENTS = new Set([
     EVENTS.FORCE_SYNC_PREPARE,
     EVENTS.FORCE_SYNC_EXECUTE,
@@ -461,7 +489,7 @@ function log(type, message, details = '') {
  * @param {object}  options
  * @param {boolean} options.notifyRemainingPeers - Whether to emit room-state updates after removal.
  */
-function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = true } = {}) {
+function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = true, preserveRejoinState = false } = {}) {
     const room = rooms.get(roomId);
     if (!room) return;
 
@@ -497,8 +525,13 @@ function removePeerFromRoom(socketId, roomId, reason, { notifyRemainingPeers = t
         io.to(roomId).emit(EVENTS.PEER_STATUS, { peerId, status: 'left' });
     }
 
-    // 3.5. Clean up active lobby if a peer leaves
-    if (room.activeLobby) {
+    // 3.5. Clean up active lobby if a peer leaves. A dedupe kill immediately
+    //      replaces the same peerId with a new socket, so it must not dissolve
+    //      the lobby or drop this peer's ready state.
+    if (room.activeLobby && !preserveRejoinState) {
+        expireActiveLobby(room);
+    }
+    if (room.activeLobby && !preserveRejoinState) {
         room.activeLobby.readyPeers = room.activeLobby.readyPeers.filter(id => id !== peerId);
         if (room.peers.size <= 1 || room.activeLobby.initiatorPeerId === peerId) {
             room.activeLobby = null; // Dissolve lobby
@@ -779,6 +812,8 @@ io.on('connection', (socket) => {
                 socket.emit(EVENTS.ERROR, { message: "Join error" });
                 return;
             }
+            expireActiveLobby(room);
+            expireForceSyncTarget(room);
 
             let peerLockPromise = peerJoinLocks.get(peerId);
             if (peerLockPromise) {
@@ -838,7 +873,10 @@ io.on('connection', (socket) => {
                         oldSocket.disconnect(true);
                         log('DEDUPE', `Kicked old session for peer ${peerId}`);
                     }
-                    removePeerFromRoom(sid, roomId, 'dedupe');
+                    removePeerFromRoom(sid, roomId, 'dedupe', {
+                        notifyRemainingPeers: false,
+                        preserveRejoinState: true
+                    });
                 }
             }
 
@@ -920,7 +958,8 @@ io.on('connection', (socket) => {
                 if (mapping) {
                     const room = rooms.get(mapping.roomId);
                     if (room) {
-                    room.lastActivity = Date.now();
+                    expireActiveLobby(room);
+                    expireForceSyncTarget(room);
 
                     // --- Host Control Mode gate ---
                     // In 'host-only' mode, drop room-moving events from anyone who is not
@@ -971,6 +1010,9 @@ io.on('connection', (socket) => {
                             socket.data.lastMediaSequence = sequence;
                         }
                     }
+                    // Only validated frames that survive the host-only and stale
+                    // sequence gates keep the room alive.
+                    room.lastActivity = Date.now();
 
                     const existing = room.peerData.get(socket.id) || { peerId: mapping.peerId };
                     room.peerData.set(socket.id, { 
@@ -1072,7 +1114,12 @@ io.on('connection', (socket) => {
                             && EPISODE_SYNC_V2_PREPARE_SUPERSEDING_EVENTS.has(eventName);
                         const prepareSupersede = room.episodeSyncV2.phase === 'preparing'
                             && EPISODE_SYNC_V2_PREPARE_SUPERSEDING_EVENTS.has(eventName);
-                        if (hardSupersede || deliberateLoadingSupersede || prepareSupersede) {
+                        // A deliberate user pause/seek/play during the short
+                        // execute window must win over the automation too.
+                        const executeSupersede = room.episodeSyncV2.phase === 'executing'
+                            && data?.episodeSyncIntent === 'manual'
+                            && EPISODE_SYNC_V2_PREPARE_SUPERSEDING_EVENTS.has(eventName);
+                        if (hardSupersede || deliberateLoadingSupersede || prepareSupersede || executeSupersede) {
                             cancelEpisodeSyncV2(mapping.roomId, room, 'superseded', mapping.peerId);
                         }
                     }
@@ -1089,7 +1136,7 @@ io.on('connection', (socket) => {
                         mapping.peerId,
                         {
                             now: mediaStateNow,
-                            senderPlaybackState: existing.playbackState,
+                            senderPlaybackState: room.peerData.get(socket.id)?.playbackState,
                             senderMediaTitle: room.peerData.get(socket.id)?.mediaTitle
                         }
                     );
@@ -1152,7 +1199,8 @@ io.on('connection', (socket) => {
                         room.activeLobby = {
                             expectedTitle: relayPayload.expectedTitle,
                             initiatorPeerId: mapping.peerId,
-                            readyPeers: [mapping.peerId]
+                            readyPeers: [mapping.peerId],
+                            createdAt: Date.now()
                         };
                     } else if (eventName === EVENTS.EPISODE_READY && room.activeLobby) {
                         if (!room.activeLobby.readyPeers.includes(mapping.peerId)) {
@@ -1186,6 +1234,8 @@ io.on('connection', (socket) => {
                 ? data.transactionId.substring(0, 64)
                 : '';
             room.lastActivity = Date.now();
+            expireActiveLobby(room);
+            expireForceSyncTarget(room);
 
             if (phase === 'start') {
                 const expectedTitle = typeof data.expectedTitle === 'string'
@@ -1633,7 +1683,7 @@ io.on('connection', (socket) => {
             const rawRemaining = typeof data.remainingMs === 'number' && Number.isFinite(data.remainingMs)
                 ? data.remainingMs
                 : (typeof data.targetAt === 'number' && Number.isFinite(data.targetAt) ? data.targetAt - now : NaN);
-            if (!Number.isFinite(rawRemaining) || rawRemaining < 1000 || rawRemaining > MAX_SCHEDULED_START_MS + 60000) {
+            if (!Number.isFinite(rawRemaining) || rawRemaining < MIN_SCHEDULED_START_MS || rawRemaining > MAX_SCHEDULED_START_MS + 60000) {
                 log('ROOM', `Dropped invalid SCHEDULED_START from ${mapping.peerId}`);
                 return;
             }
@@ -1711,6 +1761,8 @@ export function cleanupInactiveRooms(now = Date.now()) {
     for (const roomId of roomIds) {
         const room = rooms.get(roomId);
         if (!room) continue; // Room may have been deleted between snapshot and now
+        expireActiveLobby(room, now);
+        expireForceSyncTarget(room, now);
         // 0. Drop expired scheduled-start countdowns
         if (room.scheduledStart && room.scheduledStart.targetAt <= now) {
             room.scheduledStart = null;
@@ -1743,9 +1795,17 @@ export function cleanupInactiveRooms(now = Date.now()) {
             }
         }
 
-        // 2. Prune empty or inactive rooms
+        // 2. Prune empty or inactive rooms. A running Scheduled Start countdown
+        //    (up to 24h ahead) or an active sync transaction keeps the room alive
+        //    even when no media command has been sent for 2 hours.
         const currentRoom = rooms.get(roomId);
-        if (currentRoom && (currentRoom.peers.size === 0 || currentRoom.lastActivity < roomCutoff)) {
+        const hasPendingRoomWork = !!currentRoom && (
+            (currentRoom.scheduledStart && currentRoom.scheduledStart.targetAt > now)
+            || !!currentRoom.episodeSyncV2
+            || !!currentRoom.activeLobby
+            || !!currentRoom.forceSyncTarget
+        );
+        if (currentRoom && (currentRoom.peers.size === 0 || (currentRoom.lastActivity < roomCutoff && !hasPendingRoomWork))) {
             clearEpisodeSyncV2Timer(currentRoom.episodeSyncV2);
             io.to(roomId).emit(EVENTS.ERROR, {
                 code: ERROR_CODES.ROOM_CLOSED,
