@@ -1,0 +1,246 @@
+{
+  "metaTitle": "KoalaSync Help | Kamers, videosync, audio & probleemoplossing",
+  "metaDesc": "Stel KoalaSync in, maak of betreed kamers, selecteer een video, gebruik sync- en hostbeheer, configureer audio en privacy en los veelvoorkomende problemen op.",
+  "ogTitle": "KoalaSync Help",
+  "ogDesc": "Handleidingen voor kamers, videoselectie, synchronisatie, hostbeheer, afleveringen, audio, chat, privacy, compatibiliteit en probleemoplossing.",
+  "headline": "KoalaSync Help: kamers, videosync, audio en probleemoplossing",
+  "schemaDesc": "Hulp bij het instellen van KoalaSync, het maken en betreden van kamers, het selecteren van video's, synchronisatie en hostbeheer, audio- en privacy-instellingen en het opsporen van problemen.",
+  "breadcrumbHelp": "Help",
+  "skipLink": "Ga naar help-onderwerpen",
+  "ariaHome": "KoalaSync startpagina",
+  "ariaPrimaryNav": "Hoofdnavigatie",
+  "navHome": "Start",
+  "navPrivacy": "Privacy",
+  "navTutorial": "Uitleg",
+  "ariaThemeToggle": "Schakel tussen licht en donker thema",
+  "ariaMenu": "Navigatiemenu openen of sluiten",
+  "ariaLangSelect": "Taal selecteren",
+  "heroStatus": "Helpcentrum",
+  "h1": "KoalaSync Help & probleemoplossing",
+  "heroLead": "Volg de instelgidsen voor je eerste gezamenlijke kijksessie of ga direct naar hulp over kamers, videoselectie, synchronisatie, hostbeheer, afleveringen, audio, chat, compatibiliteit, privacy, self-hosting en probleemoplossing.",
+  "sectionTitle": "Kies een help-onderwerp",
+  "groups": [
+    {
+      "title": "Samen beginnen met kijken",
+      "desc": "Installeer KoalaSync, neem deel aan een kamer en selecteer je video.",
+      "ariaLabel": "Hulp bij verbinden",
+      "links": [
+        {
+          "href": "#first-setup",
+          "text": "Eerste installatie"
+        },
+        {
+          "href": "#rooms",
+          "text": "Een kamer maken of deelnemen"
+        },
+        {
+          "href": "#select-video",
+          "text": "De video voor synchronisatie selecteren"
+        }
+      ]
+    },
+    {
+      "title": "Afspelen & kamerbeheer",
+      "desc": "Gebruik synchronisatie, hostrollen en afleveringswissels.",
+      "ariaLabel": "Hulp bij afspelen en kamerbeheer",
+      "links": [
+        {
+          "href": "#sync-controls",
+          "text": "Synchronisatie en geforceerde sync"
+        },
+        {
+          "href": "#host-control",
+          "text": "Hostbeheer en co-hosts"
+        },
+        {
+          "href": "#episode-sync",
+          "text": "Volgende aflevering automatisch syncen"
+        }
+      ]
+    },
+    {
+      "title": "Functies & instellingen",
+      "desc": "Configureer lokale audio, chat, titels en relays.",
+      "ariaLabel": "Hulp bij het gebruik van KoalaSync",
+      "links": [
+        {
+          "href": "#audio-processing",
+          "text": "Audioverwerking"
+        },
+        {
+          "href": "#room-chat",
+          "text": "Kamerchat"
+        },
+        {
+          "href": "#title-privacy",
+          "text": "Titelprivacy"
+        },
+        {
+          "href": "#custom-relay",
+          "text": "Aangepaste relay en self-hosting"
+        }
+      ]
+    },
+    {
+      "title": "Compatibiliteit & probleemoplossing",
+      "desc": "Los problemen met toegang, detectie, verbinding en synchronisatie op.",
+      "ariaLabel": "Hulp bij compatibiliteit en probleemoplossing",
+      "links": [
+        {
+          "href": "#compatibility",
+          "text": "Browsers, websites en beperkingen"
+        },
+        {
+          "href": "#permissions",
+          "text": "Privacy en browsermachtigingen"
+        },
+        {
+          "href": "#invite-problems",
+          "text": "Problemen met uitnodigingen"
+        },
+        {
+          "href": "#video-detection",
+          "text": "Problemen met videodetectie"
+        },
+        {
+          "href": "errors",
+          "text": "Foutmeldingen en oplossingen"
+        },
+        {
+          "href": "#report-issue",
+          "text": "Debug- en bugrapporten"
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "first-setup": {
+      "eyebrow": "Eerste installatie",
+      "title": "Installeer KoalaSync en bereid je browser voor",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Installeer KoalaSync vanuit de officiële store van Chrome, Firefox of Edge. Maak het KoalaSync-icoon vast aan de werkbalk van je browser voor snellere toegang.</li>\n<li>Iedereen heeft KoalaSync nodig in een eigen ondersteunde desktopbrowser en eigen toegang tot de videowebsite.</li>\n<li>Open de extensie een keer. De korte uitleg wijst naar de tabbladen <strong>Kamer</strong>, <strong>Sync</strong> en <strong>Instellingen</strong>; je kunt die later opnieuw starten onder <strong>Instellingen → Problemen oplossen</strong>.</li>\n<li>Kies een herkenbare gebruikersnaam onder <strong>Instellingen → Profiel &amp; Weergave</strong>. Die wordt aan de andere deelnemers in de kamer getoond.</li>\n<li>Open de videowebsite. Als de browser vraagt of KoalaSync toegang mag hebben, sta toegang voor die site toe en laad de pagina opnieuw.</li>\n</ol>\n<p>KoalaSync levert of streamt de video niet. Iedereen opent dezelfde inhoud lokaal en KoalaSync coördineert de afspeelbediening.</p>",
+      "faqAnswer": "KoalaSync levert of streamt de video niet. Iedereen opent dezelfde inhoud lokaal en KoalaSync coördineert de afspeelbediening."
+    },
+    "rooms": {
+      "eyebrow": "Kamers & uitnodigingen",
+      "title": "Maak een kamer of voeg je bij vrienden",
+      "bodyHtml": "<h3>Maken en uitnodigen</h3>\n<ol class=\"support-steps\">\n<li>Open KoalaSync en selecteer <strong>Kamer</strong>.</li>\n<li>Klik op <strong>Nieuwe kamer maken</strong>. Standaard kopieert KoalaSync de nieuwe uitnodigingslink naar je klembord.</li>\n<li>Deel de volledige uitnodigingslink alleen met de beoogde deelnemers. Het gedeelte na <code>#</code> bevat de kamergegevens en het geheim dat nodig is voor versleutelde chat.</li>\n<li>Gebruik na het deelnemen de deelnemerslijst om te controleren wie er verbonden is.</li>\n</ol>\n<h3>Deelnemen</h3>\n<p>Open de uitnodiging in hetzelfde desktopbrowserprofiel waarin KoalaSync is geïnstalleerd. De deelnamepagina geeft de kamerinstellingen door aan de extensie. Je kunt ook <strong>Handmatig verbinden / Geavanceerd</strong> gebruiken om een kamer-ID en optioneel wachtwoord in te voeren of een openbare kamer te kiezen, maar handmatige en verouderde deelnames bevatten niet het huidige chatgeheim.</p>\n<p>Kamergegevens blijven lokaal beschikbaar totdat je de kamer verlaat of vervangt. Klik op <strong>Kamer verlaten</strong> wanneer je klaar bent.</p>",
+      "faqAnswer": null
+    },
+    "select-video": {
+      "eyebrow": "Videoselectie",
+      "title": "Kies het lokale videotabblad",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Open de video die je wilt kijken en start deze een keer zodat de speler geladen is.</li>\n<li>Open KoalaSync, selecteer <strong>Sync</strong> en kies het browsertabblad onder <strong>Selecteer video</strong>.</li>\n<li>Elke deelnemer selecteert zijn of haar eigen lokale videotabblad. Jouw keuze selecteert of opent geen tabblad voor iemand anders.</li>\n<li>Gebruik de gemarkeerde overeenkomende titels als aanwijzing, niet als garantie. Controleer zelf de aflevering of video voordat je synchroniseert.</li>\n</ol>\n<p><strong>Overbodige tabbladen verbergen</strong> verwijdert vermoedelijke niet-videotabbladen uit de lijst. Schakel dit uit onder <strong>Instellingen → Afspelen &amp; Sync</strong> als het juiste tabblad ontbreekt.</p>",
+      "faqAnswer": null
+    },
+    "sync-controls": {
+      "eyebrow": "Synchronisatie & bediening",
+      "title": "Afspelen, pauzeren, spoelen en geforceerde sync",
+      "bodyHtml": "<p>Wanneer kamerbediening voor iedereen openstaat, worden acties op de geselecteerde speler en de knoppen <strong>Afspelen</strong> en <strong>Pauzeren</strong> in de pop-up naar de kamer gestuurd. De <strong>Laatste activiteitsstatus</strong> toont de meest recente kameractie.</p>\n<ul>\n<li><strong>Spring naar anderen:</strong> verplaatst jouw geselecteerde video naar de bekende tijd die door andere deelnemers wordt gemeld. Hiervoor is een andere deelnemer met een bruikbare afspeeltijd nodig.</li>\n<li><strong>Spring naar mij:</strong> gebruikt de huidige tijd van jouw geselecteerde video als doel en verplaatst de kamer naar jou.</li>\n<li><strong>Sync:</strong> voert de geselecteerde geforceerde sync-modus uit als een gecoördineerde kameractie. Gebruik dit wanneer normaal afspelen, pauzeren of spoelen iemand achterop heeft gezet.</li>\n</ul>\n<p>Geforceerde sync kan verschillende video's, ontbrekende sitetoegang, een niet-geladen speler of een site die de benodigde actie blokkeert niet oplossen. Controleer eerst of iedereen dezelfde inhoud heeft geselecteerd.</p>",
+      "faqAnswer": "Wanneer kamerbediening voor iedereen openstaat, worden acties op de geselecteerde speler en de knoppen Afspelen en Pauzeren in de pop-up naar de kamer gestuurd. De Laatste activiteitsstatus toont de meest recente kameractie."
+    },
+    "host-control": {
+      "eyebrow": "Host & co-hosts",
+      "title": "Kies wie de kamer mag bedienen",
+      "bodyHtml": "<p>De persoon die de kamer heeft gemaakt is de host. Onder <strong>Kamer → Hostbeheer</strong> kan de host <strong>Alleen ik mag de weergave bedienen</strong> inschakelen. Daarna kan de host naast afzonderlijke deelnemers <strong>Bediening geven</strong> gebruiken om hen tot bediener te maken en <strong>Intrekken</strong> om die rol weg te nemen.</p>\n<ul>\n<li>Hosts en gemachtigde bedieners kunnen de gedeelde kamer aansturen met afspelen, pauzeren, spoelen, geforceerde sync en acties in de afleveringslobby.</li>\n<li>Een actie van een gast die botst met Hostbeheer kan heel even alleen de lokale speler van die gast beïnvloeden voordat KoalaSync de gedeelde status herstelt.</li>\n<li>Een gast kan <strong>Zelf verder kijken</strong> kiezen om de <strong>Solo</strong>-modus te activeren. Hostopdrachten worden dan lokaal genegeerd totdat de gast op <strong>Opnieuw sync</strong> klikt.</li>\n<li>Als de host vertrekt terwijl anderen blijven, wordt een andere deelnemer host en keert de bediening terug naar iedereen.</li>\n</ul>",
+      "faqAnswer": "De persoon die de kamer heeft gemaakt is de host. Onder Kamer → Hostbeheer kan de host Alleen ik mag de weergave bedienen inschakelen. Daarna kan de host naast afzonderlijke deelnemers Bediening geven gebruiken om hen tot bediener te maken en Intrekken om die rol weg te nemen."
+    },
+    "episode-sync": {
+      "eyebrow": "Afleveringswissels",
+      "title": "Gebruik Volgende aflevering automatisch syncen",
+      "bodyHtml": "<p><strong>Volgende aflevering automatisch syncen</strong> staat standaard aan onder <strong>Instellingen → Afspelen &amp; Sync</strong>. Op ondersteunde sites herkent KoalaSync een duidelijke afleveringswissel, pauzeert het afspelen en opent het een <strong>Afleveringslobby</strong> terwijl deelnemers dezelfde aflevering laden. Het afspelen start tegelijk zodra de lobby klaar is.</p>\n<ul>\n<li>Gebruik <strong>Overslaan &amp; toch afspelen</strong> als je niet wilt wachten.</li>\n<li>Een time-out of vertrekkende deelnemers kunnen de lobby annuleren; gebruik daarna handmatige selectie en geforceerde sync.</li>\n<li>De functie vereist bruikbare afleveringstitels. Ze is niet beschikbaar voor gewone losse video's en sommige diensten geven te weinig afleveringsinformatie vrij.</li>\n<li>Als je <strong>Niet verzenden</strong> kiest voor mediatitels, wordt er geen afleveringslobby aangemaakt. <strong>Afleverings-ID verzenden</strong> kan de koppeling tussen afleveringen behouden zonder de volledige mediatitel te delen wanneer een afleverings-ID herkenbaar is.</li>\n</ul>",
+      "faqAnswer": "Volgende aflevering automatisch syncen staat standaard aan onder Instellingen → Afspelen & Sync. Op ondersteunde sites herkent KoalaSync een duidelijke afleveringswissel, pauzeert het afspelen en opent het een Afleveringslobby terwijl deelnemers dezelfde aflevering laden. Het afspelen start tegelijk zodra de lobby klaar is."
+    },
+    "audio-processing": {
+      "eyebrow": "Lokale audio",
+      "title": "Breng stille en luide scènes in balans met Audioverwerking",
+      "bodyHtml": "<p>Open <strong>Instellingen → Afspelen &amp; Sync → Audioverwerking</strong>. Schakel Audioverwerking en de compressor in en begin met een voorinstelling zoals <strong>Aanbevolen</strong>, <strong>Dynamisch bereik</strong>, <strong>Stemverbetering</strong> of <strong>Zacht</strong>. Als je <strong>Aangepast</strong> kiest, verschijnen de compressorregelaars.</p>\n<ul>\n<li>Audioverwerking beïnvloedt alleen jouw geselecteerde video in jouw browser. Dit wordt niet gedeeld of gesynchroniseerd met de kamer.</li>\n<li>Het verandert de audiodynamiek, niet de afspeeltiming van de kamer.</li>\n<li>De Equalizer is gemarkeerd als <strong>Binnenkort beschikbaar</strong> en is momenteel niet beschikbaar.</li>\n<li>Als een site de speler vervangt of het geluid raar gaat doen, laad de pagina opnieuw en selecteer het tabblad nogmaals; schakel Audioverwerking uit om te vergelijken.</li>\n</ul>",
+      "faqAnswer": "Audioverwerking beïnvloedt alleen jouw geselecteerde video in jouw browser. Dit wordt niet gedeeld of gesynchroniseerd met de kamer."
+    },
+    "invite-problems": {
+      "eyebrow": "Uitnodigingslinks",
+      "title": "De uitnodiging opent, maar er gebeurt niets",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Open de uitnodiging in hetzelfde desktopbrowserprofiel waarin KoalaSync is geïnstalleerd. Extensies in een andere browser of ander profiel kunnen het deelnameverzoek niet ontvangen.</li>\n<li>Als je KoalaSync hebt geïnstalleerd, ingeschakeld of bijgewerkt nadat je de uitnodiging opende, laad de uitnodigingspagina een keer opnieuw zodat de extensie verbinding kan maken.</li>\n<li>Controleer of KoalaSync mag draaien op <code>sync.koalastuff.net</code>. Als de browser toegang blokkeert, volg dan de <a class=\"support-link\" href=\"site-access-help\">gids voor sitetoegang</a> en laad de uitnodiging opnieuw.</li>\n<li>Vraag de afzender om KoalaSync te openen en de uitnodigingslink opnieuw te kopiëren. Gebruik de volledige link zonder iets na <code>#</code> te verwijderen; dat gedeelte bevat de kamergegevens en het huidige chatgeheim.</li>\n<li>Wacht tot de deelnamepagina succes meldt. Deelnemen selecteert niet automatisch een video, dus open daarna KoalaSync en kies je lokale videotabblad onder <strong>Sync</strong>.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>De extensie moet op de uitnodigingspagina worden herkend.</strong>\n<p>Als de pagina nog steeds een installatieknop toont terwijl KoalaSync wel is geïnstalleerd, zijn de meest voorkomende oorzaken een ander browserprofiel, geblokkeerde sitetoegang of een pagina die al openstond voordat de extensie beschikbaar werd.</p>\n</div>\n</div>",
+      "faqAnswer": "Open de uitnodiging in hetzelfde desktopbrowserprofiel waarin KoalaSync is geïnstalleerd. Extensies in een andere browser of ander profiel kunnen het deelnameverzoek niet ontvangen."
+    },
+    "missing-tab": {
+      "eyebrow": "Tabbladlijst",
+      "title": "Het videotabblad verschijnt niet",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Laat de videopagina open en laad deze een keer opnieuw.</li>\n<li>Sluit en heropen de pop-up van KoalaSync en controleer <strong>Selecteer video</strong> opnieuw.</li>\n<li>Open de <strong>Instellingen</strong> van KoalaSync en schakel <strong>Overbodige tabbladen verbergen</strong> uit.</li>\n<li>Ga terug naar de tabbladkiezer. Als het tabblad nu verschijnt, werd de site per ongeluk als overbodig weggefilterd.</li>\n<li>Als het tabblad nog steeds ontbreekt, controleer dan de sitetoegang via de <a class=\"support-link\" href=\"site-access-help\">gids voor sitetoegang</a>.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Laat ons weten welk domein verkeerd is geclassificeerd.</strong>\n<p>Geef bij een onterechte filteractie het domein door, of het tabblad wel verschijnt met het filter uit en of de pagina een zichtbare HTML5-video bevat. Een domein zoals <code>video.example.com</code> is meestal genoeg; publiceer geen privé-URL met account- of sessiegegevens.</p>\n</div>\n</div>",
+      "faqAnswer": "Laat de videopagina open en laad deze een keer opnieuw."
+    },
+    "video-detection": {
+      "eyebrow": "Videodetectie",
+      "title": "Het tabblad verschijnt, maar KoalaSync vindt geen bruikbare video",
+      "bodyHtml": "<ul>\n<li>Selecteer het exacte tabblad met de zichtbare speler, niet een inlog-, zoek- of mediabibliotheektabblad.</li>\n<li>Start de video een keer. Sommige websites maken hun video-element pas aan nadat het afspelen begint.</li>\n<li>Open het tabblad <strong>Status</strong> in KoalaSync en bekijk <strong>Video-debuginfo</strong>.</li>\n<li>Als het rapport <strong>NO VIDEO ELEMENT</strong> vermeldt, noteer dan het aantal video's en of Shadow DOM is gedetecteerd.</li>\n<li>Schakel tijdelijk andere extensies uit die de speler aanpassen, laad de pagina opnieuw en test nogmaals.</li>\n<li>Beveiligde, sterk aangepaste of niet-HTML5-spelers kunnen sitespecifieke ondersteuning vereisen.</li>\n</ul>",
+      "faqAnswer": "Selecteer het exacte tabblad met de zichtbare speler, niet een inlog-, zoek- of mediabibliotheektabblad."
+    },
+    "room-chat": {
+      "eyebrow": "Kamerchat",
+      "title": "Chat werkt niet of één persoon ziet hem niet",
+      "bodyHtml": "<p>Kamerchat is geïntroduceerd in KoalaSync 3.0.0. Elke deelnemer die chatberichten wil versturen of lezen heeft versie 3.0.0 of nieuwer nodig. Ondersteunde versies vóór 3.0 kunnen mogelijk nog wel synchroon afspelen, maar ondersteunen geen kamerchat.</p>\n<p>Chat is optioneel en verschijnt op de geselecteerde videopagina. Onder <strong>Instellingen → Kamerchat</strong> kun je hem starten als zwevende chatknop of geopende overlay, links of rechts vastzetten, losmaken, de grootte kiezen, chatmeldingen beheren en snelle reacties in de chat houden of ook over de video laten zien.</p>\n<ol class=\"support-steps\">\n<li>Werk KoalaSync in elke browser bij. Open de extensie en controleer het versienummer rechtsboven. Elke deelnemer heeft versie <strong>3.0.0 of nieuwer</strong> nodig.</li>\n<li>Na het bijwerken moet de maker van de kamer de oude kamer verlaten en op <strong>Nieuwe kamer maken</strong> klikken. Dit maakt een nieuw versleutelingsgeheim voor de chat aan en zet dit in de nieuwe uitnodigingslink.</li>\n<li>Stuur die nieuw gekopieerde uitnodigingslink naar je vrienden. Elke vriend moet de oude kamer verlaten en via deze link deelnemen zodat zijn of haar extensie hetzelfde chatgeheim ontvangt.</li>\n<li>Neem niet deel door alleen het kamer-ID en wachtwoord in te typen en hergebruik geen oude uitnodigingslink die begint met <code>#join:</code>. Beide kunnen de afspeelsynchronisatie verbinden, maar geen van beide bevat het chatgeheim.</li>\n<li>Elke deelnemer moet zijn of haar lokale videotabblad selecteren, daarna <strong>Instellingen → Kamerchat</strong> openen en <strong>Kamerchat inschakelen</strong> aanzetten. De chat verschijnt op de geselecteerde videopagina, niet in de extensiepop-up.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Chat is alleen live.</strong>\n<p>Er is geen berichtengeschiedenis op de server. Wie later deelneemt, ziet alleen berichten die daarna zijn verstuurd. Houd de uitnodigingslink privé: die bevat het chatgeheim waarmee berichten in die kamer worden ontsleuteld.</p>\n</div>\n</div>",
+      "faqAnswer": "Kamerchat is geïntroduceerd in KoalaSync 3.0.0. Elke deelnemer die chatberichten wil versturen of lezen heeft versie 3.0.0 of nieuwer nodig. Ondersteunde versies vóór 3.0 kunnen mogelijk nog wel synchroon afspelen, maar ondersteunen geen kamerchat."
+    },
+    "title-privacy": {
+      "eyebrow": "Titelprivacy",
+      "title": "Bepaal welke titels de kamer ontvangt",
+      "bodyHtml": "<p>Open <strong>Instellingen → Privacy</strong>. Tabtitels en mediatitels hebben aparte instellingen:</p>\n<ul>\n<li><strong>Tabtitel verzenden:</strong> deelt of verbergt de titel die het geselecteerde browsertabblad toont.</li>\n<li><strong>Volledige titel verzenden:</strong> deelt de mediatitel die in de speler is herkend.</li>\n<li><strong>Afleverings-ID verzenden:</strong> deelt alleen een herkende code zoals <code>S01E04</code>. Als er geen afleverings-ID wordt herkend, wordt geen volledige titel meegestuurd.</li>\n<li><strong>Niet verzenden:</strong> houdt de mediatitel achter.</li>\n<li><strong>Videolink delen:</strong> staat standaard uit. Als dit aanstaat, kan iedereen in de kamer de pagina openen die jij kijkt door op jouw naam in de deelnemerslijst te klikken. Het volledige adres van het geselecteerde tabblad, inclusief queryreeks en fragment, wordt versleuteld gedeeld; zet dit niet aan voor pagina's waarvan het adres privétokens bevat. De link wordt alleen gedeeld zolang het geselecteerde tabblad een gedetecteerde video toont en wordt ingetrokken zodra het tabblad naar een pagina zonder video gaat, wanneer je de optie uitzet, van tabblad wisselt of de kamer verlaat. Alleen deelnemers met het chatgeheim uit de uitnodiging zien elkaars links. De deelnemerslijst toont de doelhost van elke link en KoalaSync vraagt bevestiging voordat een al geselecteerd tabblad wordt vervangen. Links gebruiken het versleutelde chatkanaal van de relay; op een relay zonder dat kanaal doet de instelling niets en meldt de pop-up dat.</li>\n</ul>\n<p>Minder titelgegevens delen kan automatische tabbladherkenning en afleveringscoördinatie minder duidelijk maken. Het uitschakelen van mediatitels voorkomt ook dat Volgende aflevering automatisch syncen een lobby aanmaakt.</p>",
+      "faqAnswer": null
+    },
+    "custom-relay": {
+      "eyebrow": "Aangepaste relay & self-hosting",
+      "title": "Verbind met een relay die je vertrouwt",
+      "bodyHtml": "<p>KoalaSync gebruikt standaard de officiële relay. Als jij of iemand die je vertrouwt een compatibele KoalaSync-relay beheert, open dan <strong>Kamer → Handmatig verbinden / Geavanceerd</strong>, kies <strong>Aangepast</strong>, vul de WebSocket-URL in en maak of betreed een kamer.</p>\n<ul>\n<li>Gebruik een <code>wss://</code>-URL voor een relay op het openbare internet. Gewoon <code>ws://</code> is bedoeld voor lokaal testen op <code>localhost</code>.</li>\n<li>Alle deelnemers in een kamer moeten met dezelfde relay verbinden. Een uitnodiging die op een aangepaste relay is aangemaakt, bevat dat relayadres voor actuele KoalaSync-clients.</li>\n<li>De beheerder van een aangepaste relay bepaalt hosting, logging, bewaartermijnen, updates en beschikbaarheid. Het privacybeleid van de officiële relay geldt niet voor instanties van derden.</li>\n<li>Als de aangepaste URL wordt geweigerd of de verbinding mislukt, controleer dan de volledige WebSocket-URL bij de beheerder. Een normale website-URL is niet altijd de relay-URL.</li>\n</ul>\n<p><a class=\"support-link\" href=\"./#self-hosting\">Bekijk het overzicht voor self-hosting</a>. De installatie-instructies zijn bedoeld voor de beheerder van de server; gewone deelnemers hebben alleen de opgegeven relay-URL nodig.</p>",
+      "faqAnswer": null
+    },
+    "sync-problems": {
+      "eyebrow": "Synchronisatie",
+      "title": "Iedereen is verbonden, maar de weergave loopt niet synchroon",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Zorg ervoor dat iedereen een momenteel ondersteunde versie van KoalaSync gebruikt. Verschillende ondersteunde versies kunnen samenwerken, maar optionele functies zijn mogelijk niet voor iedereen beschikbaar.</li>\n<li>Controleer of elke deelnemer het juiste lokale videotabblad heeft geselecteerd.</li>\n<li>Laad de videopagina opnieuw nadat je sitetoegang hebt gewijzigd en selecteer het tabblad opnieuw.</li>\n<li>Test afspelen, pauzeren en spoelen afzonderlijk en noteer welke actie mislukt.</li>\n<li>Als het tabblad <strong>Status</strong> <strong>Verbinding verbroken</strong> of <strong>Mislukt</strong> toont, klik dan op <strong>OPNIEUW PROBEREN</strong>. Controleer bij een aangepaste relay de URL en beschikbaarheid bij de beheerder.</li>\n<li>Als KoalaSync <strong>Duplicate Identity</strong> meldt, open dan <strong>Instellingen → Problemen oplossen</strong> en klik op <strong>Peer-ID opnieuw genereren</strong>.</li>\n<li>Verzamel een debugrapport van elke betrokken deelnemer voordat iemand de kamer verlaat.</li>\n</ol>\n<p>Als de pop-up een specifieke melding toont zoals <strong>Kamer bestaat niet meer</strong>, <strong>Ongeldig wachtwoord</strong>, <strong>Kamer vol</strong> of <strong>Incompatibele protocolversie</strong>, bekijk dan <a class=\"support-link\" href=\"errors\">wat elke fout betekent en hoe je die oplost</a>.</p>",
+      "faqAnswer": "Zorg ervoor dat iedereen een momenteel ondersteunde versie van KoalaSync gebruikt. Verschillende ondersteunde versies kunnen samenwerken, maar optionele functies zijn mogelijk niet voor iedereen beschikbaar."
+    },
+    "video-access": {
+      "eyebrow": "Videotoegang",
+      "title": "Stuurt KoalaSync de video naar mijn vrienden?",
+      "bodyHtml": "<p>Nee. KoalaSync streamt, uploadt, proxyt, downloadt of herdistribueert geen video-inhoud. Het verstuurt alleen de live kamer- en afspeelgebeurtenissen die nodig zijn om acties zoals afspelen, pauzeren en spoelen gesynchroniseerd te houden.</p>\n<ul>\n<li>Iedereen kijkt de video lokaal in zijn of haar eigen browser op de oorspronkelijke website.</li>\n<li>Elke deelnemer heeft eigen geldige toegang tot de website of streamingdienst nodig.</li>\n<li>KoalaSync omzeilt geen abonnementen, logins, DRM, regiobeperkingen of platformregels.</li>\n<li>Ondertitels, audiotracks, volledig scherm en videokwaliteit blijven lokale keuzes zolang de videospeler die ondersteunt.</li>\n</ul>",
+      "faqAnswer": "Nee. KoalaSync streamt, uploadt, proxyt, downloadt of herdistribueert geen video-inhoud. Het verstuurt alleen de live kamer- en afspeelgebeurtenissen die nodig zijn om acties zoals afspelen, pauzeren en spoelen gesynchroniseerd te houden."
+    },
+    "compatibility": {
+      "eyebrow": "Compatibiliteit",
+      "title": "Browsers, websites en bekende beperkingen",
+      "bodyHtml": "<p>KoalaSync is momenteel een extensie voor desktopbrowsers. Het ondersteunt Google Chrome, Mozilla Firefox, Microsoft Edge, Opera, Brave, Vivaldi en andere compatibele desktopbrowsers op basis van Chromium op Windows, macOS, Linux en ChromeOS.</p>\n<ul>\n<li>Er is momenteel geen mobiele KoalaSync-app voor telefoons of tablets.</li>\n<li>Er is momenteel geen Safari-extensie.</li>\n<li>KoalaSync richt zich op zichtbare HTML5-videospelers. Beveiligde, aangepaste, cross-origin of niet-HTML5-spelers geven mogelijk maar een deel van de benodigde informatie of bediening vrij.</li>\n<li>De compatibiliteitsmatrix van het project vermeldt momenteel dat afspeelsynchronisatie werkt voor YouTube, Twitch, Netflix, Emby, Jellyfin, Disney+, Prime Video, Vix, JkAnime, Google Drive en YummyAnime. Nieuwere vermeldingen bevatten hun testdatum en extensieversie; oudere mogelijk niet.</li>\n<li>Google Drive en YummyAnime zijn handmatig geverifieerd met v3.1.2. Beide plaatsen de daadwerkelijke video momenteel in ingebedde spelerframes, dus de browser kan om toegang tot die externe speler-origin vragen.</li>\n<li>Ondersteuning voor titels en afleveringen verschilt: Netflix geeft in de geregistreerde tests geen bruikbare mediatitel vrij; Disney+ en YummyAnime slechts gedeeltelijke titels; automatische afleveringssync is vastgelegd voor Emby, Jellyfin en Vix.</li>\n<li>Plex, Max, Crunchyroll, Vimeo, Dailymotion en ARD/ZDF staan momenteel vermeld als niet getest, niet als ondersteund of niet-ondersteund.</li>\n<li>Websitecompatibiliteit kan veranderen wanneer een dienst de speler, DRM, paginastructuur of browserbeperkingen aanpast.</li>\n</ul>\n<p><a class=\"support-link\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/docs/TESTED_SERVICES.md\" target=\"_blank\" rel=\"noopener\">Bekijk de actuele matrix met geteste diensten</a></p>",
+      "faqAnswer": "KoalaSync is momenteel een extensie voor desktopbrowsers. Het ondersteunt Google Chrome, Mozilla Firefox, Microsoft Edge, Opera, Brave, Vivaldi en andere compatibele desktopbrowsers op basis van Chromium op Windows, macOS, Linux en ChromeOS."
+    },
+    "permissions": {
+      "eyebrow": "Privacy & machtigingen",
+      "title": "Waarom toont de browser zo'n brede waarschuwing?",
+      "bodyHtml": "<p>Browsers kunnen melden dat KoalaSync “al je gegevens op alle websites kan lezen en wijzigen”. Die formulering is zo breed omdat KoalaSync is ontworpen om te werken met videospelers op veel verschillende websites in plaats van op een korte vaste lijst.</p>\n<p>KoalaSync plaatst zijn synchronisatiescript in het videotabblad dat jij actief selecteert. Op dat tabblad moet het het video-element vinden en aansturen, afspelen, pauzeren en spoelen synchroniseren en de optionele kamerchatoverlay tonen. Titels van open tabbladen worden gelezen om de tabbladkiezer te vullen. KoalaSync maakt geen algemene browse- of kijkgeschiedenis aan.</p>\n<p><a class=\"support-link\" href=\"privacy#extension-permissions\">Lees de volledige uitleg over machtigingen en gegevensverwerking</a></p>",
+      "faqAnswer": "Browsers kunnen melden dat KoalaSync “al je gegevens op alle websites kan lezen en wijzigen”. Die formulering is zo breed omdat KoalaSync is ontworpen om te werken met videospelers op veel verschillende websites in plaats van op een korte vaste lijst."
+    },
+    "data-handling": {
+      "eyebrow": "Privacy",
+      "title": "Welke gegevens verlaten mijn browser?",
+      "bodyHtml": "<p>KoalaSync maakt alleen verbinding met een relay terwijl je actief in een kamer zit. Tijdens die sessie verwerkt de relay tijdelijk de gegevens die nodig zijn om deelnemers te verbinden en het afspelen te synchroniseren.</p>\n<ul>\n<li><strong>Kamer en aanwezigheid:</strong> kamer-ID, peer-ID, weergavenaam, verbindingsstatus en de gegevens die nodig zijn om deel te nemen aan de kamer.</li>\n<li><strong>Afspeelsynchronisatie:</strong> acties en status zoals afspelen, pauzeren, spoelen en de huidige afspeelpositie.</li>\n<li><strong>Titels:</strong> tab- of mediatitels kunnen met kamerdeelnemers worden gedeeld afhankelijk van je instellingen voor titelprivacy. Ze kunnen worden beperkt of uitgeschakeld.</li>\n<li><strong>Kamerchat:</strong> berichttekst wordt vóór verzending in de extensie versleuteld. De relay ontvangt versleutelde tekst en aflevermetadata, maar niet het chatgeheim of leesbare berichttekst.</li>\n<li><strong>Lokaal opgeslagen:</strong> voorkeuren, huidige kamergegevens en het chatgeheim worden in de browser opgeslagen. Het chatgeheim wordt niet naar de relay verzonden. Ontsleutelde chatberichten blijven alleen in de overlay van de huidige pagina en worden niet in de browseropslag opgeslagen.</li>\n<li><strong>Operationele logs:</strong> de relay kan technische verbindings- en beveiligingsgegevens loggen zoals IP-adressen, protocolversies, socket- of peer-ID's en ingekorte kamer-ID's. De bewaartermijn hangt af van de serverinfrastructuur en configuratie.</li>\n</ul>\n<p>KoalaSync maakt geen permanente browse-, kamer-, synchronisatie-, chat- of kijkgeschiedenis aan. Browser- of systeemmeldingen kunnen meldingstekst bewaren volgens hun eigen instellingen.</p>\n<p><a class=\"support-link\" href=\"privacy\">Lees het volledige privacybeleid</a></p>",
+      "faqAnswer": "KoalaSync maakt alleen verbinding met een relay terwijl je actief in een kamer zit. Tijdens die sessie verwerkt de relay tijdelijk de gegevens die nodig zijn om deelnemers te verbinden en het afspelen te synchroniseren."
+    },
+    "trust": {
+      "eyebrow": "Vertrouwen & verificatie",
+      "title": "Waarom zou ik KoalaSync vertrouwen?",
+      "bodyHtml": "<p>Vertrouwen hoort niet alleen op beloften te rusten. De KoalaSync-browserextensie, relayserver, buildscripts, releaseworkflow en Dockerfile voor officiële GitHub-releases zijn openbaar onder de MIT-licentie.</p>\n<p>Officiële extensie-ZIP's op GitHub Releases en Docker-images op GitHub Container Registry worden gebouwd door de openbare releaseworkflow van GitHub Actions. Ondertekende SLSA-herkomstattesten koppelen de exacte digest van elk artefact aan deze repository, de releasetag en commit en de workflow die het heeft gebouwd.</p>\n<p>Je kunt KoalaSync installeren vanuit een officiële browserstore, de Chrome- of Firefox-ZIP downloaden via GitHub Releases, de extensie zelf bouwen of je eigen relayserver draaien. Handmatige ZIP-installatie gebruikt het ontwikkelaars- of handmatige installatieproces van je browser.</p>\n<div class=\"support-actions support-actions-trust\">\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync\" target=\"_blank\" rel=\"noopener\">Broncode bekijken</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/releases/latest\" target=\"_blank\" rel=\"noopener\">Releases downloaden</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/.github/workflows/release.yml\" target=\"_blank\" rel=\"noopener\">Releaseworkflow bekijken</a>\n<a class=\"btn btn-secondary\" href=\"./#self-hosting\">Relay zelf hosten</a>\n</div>\n<details class=\"support-details\">\n<summary>Geavanceerd: ondertekende buildherkomst verifiëren</summary>\n<p>Installeer de GitHub CLI, download de release-ZIP en voer uit:</p>\n<pre><code>gh attestation verify koalasync-chrome.zip \\\n--repo Shik3i/KoalaSync</code></pre>\n<p>Om de huidige Docker-image te verifiëren:</p>\n<pre><code>gh attestation verify oci://ghcr.io/shik3i/koalasync:latest \\\n--repo Shik3i/KoalaSync</code></pre>\n</details>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>Wat een attest bewijst en wat niet.</strong>\n<p>Een attest bewijst de herkomst en buildworkflow van de GitHub-release-ZIP of GHCR-image met precies die digest. Het garandeert niet dat de software vrij is van bugs of kwetsbaarheden. Het bewijst op zichzelf ook niet dat een pakket uit een browserstore byte-voor-byte identiek is aan een GitHub-release-ZIP.</p>\n</div>\n</div>",
+      "faqAnswer": "Vertrouwen hoort niet alleen op beloften te rusten. De KoalaSync-browserextensie, relayserver, buildscripts, releaseworkflow en Dockerfile voor officiële GitHub-releases zijn openbaar onder de MIT-licentie."
+    },
+    "report-issue": {
+      "eyebrow": "Werkt het nog steeds niet?",
+      "title": "Maak een nuttig GitHub-issue aan",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Open KoalaSync en ga naar <strong>Status</strong> terwijl het probleem nog zichtbaar is. Controleer <strong>Verbindingsstatus</strong>, <strong>Video-debuginfo</strong>, <strong>Volledige actiegeschiedenis</strong> en de laatste 50 verbindingslogs.</li>\n<li>Klik op <strong>Logs kopiëren</strong>. Het gekopieerde debugrapport bundelt de relevante status-, kamer-, deelnemer-, video-, actie- en loggegevens voor probleemoplossing.</li>\n<li>Open het bugrapportformulier van KoalaSync op GitHub en log in bij GitHub als daarom wordt gevraagd.</li>\n<li>Beschrijf de exacte stappen om het probleem te reproduceren, wat je verwachtte en wat er in plaats daarvan gebeurde.</li>\n<li>Vermeld je browser, besturingssysteem, KoalaSync-versie en de getroffen website of het domein.</li>\n<li>Plak het debugrapport, voeg indien nuttig een screenshot toe en controleer alles voordat je het publiceert.</li>\n</ol>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>GitHub-issues zijn openbaar.</strong>\n<p>Het gekopieerde rapport kan paginatitels en URL's, peer- en kamer-ID's, namen van deelnemers en een aangepaste server-URL bevatten. Verwijder alles wat privé is. Publiceer nooit een uitnodigingslink, kamerwachtwoord, chatgeheim, accounttoken of URL met privésessieparameters.</p>\n</div>\n</div>\n<div class=\"support-actions\">\n<a class=\"btn btn-primary\" href=\"https://github.com/Shik3i/KoalaSync/issues/new?template=bug_report.md\" target=\"_blank\" rel=\"noopener\">Bugrapport maken</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/issues\" target=\"_blank\" rel=\"noopener\">Bestaande issues zoeken</a>\n</div>",
+      "faqAnswer": null
+    }
+  },
+  "backHome": "Terug naar KoalaSync",
+  "privacyBtn": "Privacybeleid",
+  "footerRam": "Geen chat- of kijkgeschiedenis. Geen tracking. Websitetoegangslogs worden na 7 dagen verwijderd.",
+  "footerCopy": "Open source onder de MIT-licentie.",
+  "footerHome": "Start",
+  "footerHelp": "Help",
+  "footerPrivacy": "Privacybeleid",
+  "footerLegal": "Juridische kennisgeving"
+}

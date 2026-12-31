@@ -1537,6 +1537,11 @@ document.addEventListener('DOMContentLoaded', () => {
             tutLinks.forEach(link => {
                 link.href = (activeLang === 'en') ? 'tutorial' : `${activeLang}/tutorial`;
             });
+
+            const helpLinks = document.querySelectorAll('a[href="help"], a[href$="/help"]');
+            helpLinks.forEach(link => {
+                link.href = (activeLang === 'en') ? 'help' : `${activeLang}/help`;
+            });
         }
     };
 
@@ -1580,7 +1585,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const pathSegments = path.split('/');
         const subPage = pathSegments.includes('alternatives') ? 'alternatives'
-            : (pathSegments.some(seg => seg === 'tutorial' || seg === 'tutorial.html') ? 'tutorial' : null);
+            : (pathSegments.some(seg => seg === 'tutorial' || seg === 'tutorial.html') ? 'tutorial'
+                : (pathSegments.some(seg => seg === 'help' || seg === 'help.html') ? 'help' : null));
         if (subPage) {
             let target;
             const firstSeg = pathSegments[1];
@@ -1706,7 +1712,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const knownLangs = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'pt', 'pt-BR', 'tr', 'ru', 'ja', 'ko', 'zh', 'uk'];
         const firstSeg = window.location.pathname.split('/')[1];
         const pathLang = knownLangs.includes(firstSeg) ? firstSeg : null;
-        const isDynamicPage = /\/(join|imprint|privacy|impressum|datenschutz|help|errors|site-access-help)/.test(window.location.pathname);
+        const isDynamicPage = /\/(join|imprint|privacy|impressum|datenschutz|errors|site-access-help)/.test(window.location.pathname);
         const savedLang = safeGetLocalStorage('koala_lang');
         const browserLang = navigator.language.startsWith('de') ? 'de' : 'en';
         const activePref = pathLang || (isDynamicPage ? (savedLang || browserLang) : (document.documentElement.lang || savedLang || browserLang));

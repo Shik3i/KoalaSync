@@ -1,0 +1,246 @@
+{
+  "metaTitle": "Aide KoalaSync | Salons, synchro vidéo, audio et dépannage",
+  "metaDesc": "Configurez KoalaSync, créez ou rejoignez des salons, choisissez une vidéo, utilisez la synchronisation et le contrôle de l'hôte, réglez l'audio et la confidentialité, et dépannez les problèmes courants.",
+  "ogTitle": "Aide KoalaSync",
+  "ogDesc": "Guides d'utilisation pour les salons, la sélection vidéo, la synchronisation, le contrôle de l'hôte, les épisodes, l'audio, le chat, la confidentialité, la compatibilité et le dépannage.",
+  "headline": "Aide KoalaSync : salons, synchro vidéo, audio et dépannage",
+  "schemaDesc": "Aide pour configurer KoalaSync, créer et rejoindre des salons, choisir des vidéos, utiliser la synchronisation et le contrôle de l'hôte, régler l'audio et la confidentialité, et diagnostiquer les problèmes.",
+  "breadcrumbHelp": "Aide",
+  "skipLink": "Aller aux rubriques d'aide",
+  "ariaHome": "Accueil KoalaSync",
+  "ariaPrimaryNav": "Navigation principale",
+  "navHome": "Accueil",
+  "navPrivacy": "Confidentialité",
+  "navTutorial": "Tutoriel",
+  "ariaThemeToggle": "Basculer entre le thème clair et sombre",
+  "ariaMenu": "Afficher ou masquer le menu de navigation",
+  "ariaLangSelect": "Choisir la langue",
+  "heroStatus": "Centre d'aide",
+  "h1": "Aide & dépannage KoalaSync",
+  "heroLead": "Suivez les guides de configuration pour votre première watch party, ou accédez directement à l'aide sur les salons, la sélection vidéo, la synchronisation, le contrôle de l'hôte, les épisodes, l'audio, le chat, la compatibilité, la confidentialité, l'auto-hébergement et le dépannage.",
+  "sectionTitle": "Choisissez une rubrique d'aide",
+  "groups": [
+    {
+      "title": "Commencer à regarder ensemble",
+      "desc": "Installez KoalaSync, rejoignez un salon et sélectionnez votre vidéo.",
+      "ariaLabel": "Aide pour se connecter",
+      "links": [
+        {
+          "href": "#first-setup",
+          "text": "Première configuration"
+        },
+        {
+          "href": "#rooms",
+          "text": "Créer ou rejoindre un salon"
+        },
+        {
+          "href": "#select-video",
+          "text": "Choisir la vidéo à synchroniser"
+        }
+      ]
+    },
+    {
+      "title": "Lecture & contrôle du salon",
+      "desc": "Utilisez la synchronisation, les rôles d'hôte et les changements d'épisode.",
+      "ariaLabel": "Aide sur la lecture et le contrôle du salon",
+      "links": [
+        {
+          "href": "#sync-controls",
+          "text": "Synchronisation et synchro forcée"
+        },
+        {
+          "href": "#host-control",
+          "text": "Contrôle de l'hôte et co-hôtes"
+        },
+        {
+          "href": "#episode-sync",
+          "text": "Synchro auto de l'épisode suivant"
+        }
+      ]
+    },
+    {
+      "title": "Fonctionnalités & paramètres",
+      "desc": "Configurez l'audio local, le chat, les titres et les relais.",
+      "ariaLabel": "Aide sur l'utilisation de KoalaSync",
+      "links": [
+        {
+          "href": "#audio-processing",
+          "text": "Traitement audio"
+        },
+        {
+          "href": "#room-chat",
+          "text": "Chat du salon"
+        },
+        {
+          "href": "#title-privacy",
+          "text": "Confidentialité des titres"
+        },
+        {
+          "href": "#custom-relay",
+          "text": "Relais personnalisé et auto-hébergement"
+        }
+      ]
+    },
+    {
+      "title": "Compatibilité & dépannage",
+      "desc": "Résolvez les problèmes d'accès, de détection, de connexion et de synchro.",
+      "ariaLabel": "Aide sur la compatibilité et le dépannage",
+      "links": [
+        {
+          "href": "#compatibility",
+          "text": "Navigateurs, sites et limites"
+        },
+        {
+          "href": "#permissions",
+          "text": "Confidentialité et autorisations du navigateur"
+        },
+        {
+          "href": "#invite-problems",
+          "text": "Problèmes d'invitation"
+        },
+        {
+          "href": "#video-detection",
+          "text": "Problèmes de détection vidéo"
+        },
+        {
+          "href": "errors",
+          "text": "Messages d'erreur et solutions"
+        },
+        {
+          "href": "#report-issue",
+          "text": "Rapports de débogage et de bug"
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "first-setup": {
+      "eyebrow": "Première configuration",
+      "title": "Installer KoalaSync et préparer votre navigateur",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Installez KoalaSync depuis la boutique officielle de Chrome, Firefox ou Edge. Épinglez l'icône KoalaSync à la barre d'outils du navigateur pour y accéder plus rapidement.</li>\n<li>Chaque participant doit avoir KoalaSync dans son propre navigateur de bureau compatible et son propre accès au site vidéo.</li>\n<li>Ouvrez l'extension une première fois. Le court tutoriel présente les onglets <strong>Salon</strong>, <strong>Synchro</strong> et <strong>Options</strong> ; vous pourrez le relancer plus tard dans <strong>Options → Dépannage</strong>.</li>\n<li>Choisissez un pseudo reconnaissable dans <strong>Options → Profil &amp; Apparence</strong>. Il sera affiché aux autres membres du salon.</li>\n<li>Ouvrez le site vidéo. Si le navigateur vous demande si KoalaSync peut y accéder, autorisez l'accès pour ce site et rechargez la page.</li>\n</ol>\n<p>KoalaSync ne fournit ni ne diffuse la vidéo. Chacun ouvre le même contenu localement et KoalaSync coordonne les commandes de lecture.</p>",
+      "faqAnswer": "KoalaSync ne fournit ni ne diffuse la vidéo. Chacun ouvre le même contenu localement et KoalaSync coordonne les commandes de lecture."
+    },
+    "rooms": {
+      "eyebrow": "Salons & invitations",
+      "title": "Créer un salon ou rejoindre vos amis",
+      "bodyHtml": "<h3>Créer et inviter</h3>\n<ol class=\"support-steps\">\n<li>Ouvrez KoalaSync et sélectionnez <strong>Salon</strong>.</li>\n<li>Cliquez sur <strong>Créer un nouveau salon</strong>. Par défaut, KoalaSync copie le nouveau lien d'invitation dans votre presse-papiers.</li>\n<li>Partagez le lien d'invitation complet uniquement avec les participants prévus. La partie après <code>#</code> contient les identifiants du salon et le secret nécessaire au chat chiffré.</li>\n<li>Après avoir rejoint le salon, vérifiez dans la liste des membres qui est connecté.</li>\n</ol>\n<h3>Rejoindre</h3>\n<p>Ouvrez l'invitation dans le même profil de navigateur de bureau où KoalaSync est installé. La page pour rejoindre transmet les paramètres du salon à l'extension. Vous pouvez aussi utiliser <strong>Connexion manuelle / Avancé</strong> pour saisir un ID de salon et un mot de passe optionnel, ou choisir un salon public, mais les connexions manuelles ou anciennes ne fournissent pas le secret actuel du chat.</p>\n<p>Les identifiants du salon restent disponibles localement jusqu'à ce que vous quittiez ou remplaciez le salon. Cliquez sur <strong>Quitter le salon</strong> lorsque vous avez terminé.</p>",
+      "faqAnswer": null
+    },
+    "select-video": {
+      "eyebrow": "Sélection vidéo",
+      "title": "Choisir l'onglet vidéo local",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Ouvrez la vidéo que vous souhaitez regarder et lancez-la une fois pour que le lecteur se charge.</li>\n<li>Ouvrez KoalaSync, sélectionnez <strong>Synchro</strong>, puis choisissez l'onglet du navigateur sous <strong>Choisir une vidéo</strong>.</li>\n<li>Chaque participant sélectionne son propre onglet vidéo local. Choisir le vôtre ne sélectionne ni n'ouvre d'onglet pour personne d'autre.</li>\n<li>Considérez les titres correspondants mis en évidence comme un indice, pas comme une garantie. Vérifiez vous-même l'épisode ou la vidéo avant de synchroniser.</li>\n</ol>\n<p><strong>Liste d'onglets épurée</strong> retire de la liste les onglets probablement sans vidéo. Désactivez cette option dans <strong>Options → Lecture &amp; Sync</strong> si le bon onglet n'apparaît pas.</p>",
+      "faqAnswer": null
+    },
+    "sync-controls": {
+      "eyebrow": "Synchronisation & contrôle",
+      "title": "Lecture, pause, déplacement et synchro forcée",
+      "bodyHtml": "<p>Lorsque le contrôle du salon est ouvert à tous, les actions effectuées sur le lecteur sélectionné et les boutons <strong>Lecture</strong> et <strong>Pause</strong> du popup sont envoyés au salon. La section <strong>Dernière activité</strong> affiche la dernière action du salon.</p>\n<ul>\n<li><strong>Rejoindre les autres :</strong> place votre vidéo sélectionnée à la position connue indiquée par les autres participants. Cela nécessite un autre membre disposant d'une position exploitable.</li>\n<li><strong>Les amener à moi :</strong> utilise la position actuelle de votre vidéo sélectionnée comme cible et aligne le salon sur vous.</li>\n<li><strong>Sync :</strong> exécute le mode de synchro forcée sélectionné comme action coordonnée du salon. Utilisez-le lorsqu'une lecture, une pause ou un déplacement a laissé quelqu'un en décalage.</li>\n</ul>\n<p>La synchro forcée ne peut pas corriger des vidéos différentes, un accès au site bloqué, un lecteur non chargé ou un site qui empêche l'action de lecture requise. Vérifiez d'abord que tout le monde a sélectionné le bon contenu.</p>",
+      "faqAnswer": "Lorsque le contrôle du salon est ouvert à tous, les actions effectuées sur le lecteur sélectionné et les boutons Lecture et Pause du popup sont envoyés au salon. La section Dernière activité affiche la dernière action du salon."
+    },
+    "host-control": {
+      "eyebrow": "Hôte & co-hôtes",
+      "title": "Choisir qui peut contrôler le salon",
+      "bodyHtml": "<p>La personne qui a créé le salon est l'hôte. Dans <strong>Salon → Contrôle de l'hôte</strong>, l'hôte peut activer <strong>Moi seul peux contrôler la lecture</strong>. Il peut ensuite utiliser <strong>Donner le contrôle</strong> à côté de certains participants pour les nommer contrôleurs, et <strong>Retirer</strong> pour leur enlever ce rôle.</p>\n<ul>\n<li>L'hôte et les contrôleurs autorisés peuvent piloter le salon partagé avec la lecture, la pause, le déplacement, la synchro forcée et le lobby d'épisode.</li>\n<li>Si un invité effectue une action contraire au contrôle de l'hôte, elle peut affecter brièvement son seul lecteur local avant que KoalaSync ne rétablisse l'état partagé.</li>\n<li>Un invité peut choisir <strong>Regarder de mon côté</strong> pour passer en mode <strong>Solo</strong>. Les commandes de l'hôte sont alors ignorées localement jusqu'à ce qu'il clique sur <strong>Resynchroniser</strong>.</li>\n<li>Si l'hôte quitte le salon alors que d'autres restent, un autre participant devient hôte et le contrôle revient à tout le monde.</li>\n</ul>",
+      "faqAnswer": "La personne qui a créé le salon est l'hôte. Dans Salon → Contrôle de l'hôte, l'hôte peut activer Moi seul peux contrôler la lecture. Il peut ensuite utiliser Donner le contrôle à côté de certains participants pour les nommer contrôleurs, et Retirer pour leur enlever ce rôle."
+    },
+    "episode-sync": {
+      "eyebrow": "Changements d'épisode",
+      "title": "Utiliser la synchro auto de l'épisode suivant",
+      "bodyHtml": "<p><strong>Synchro auto l'épisode suivant</strong> est activé par défaut dans <strong>Options → Lecture &amp; Sync</strong>. Sur les sites compatibles, KoalaSync détecte un changement d'épisode reconnaissable, met en pause et ouvre un <strong>Lobby d'épisode</strong> le temps que tous les participants chargent le même épisode. La lecture redémarre ensemble lorsque le lobby est prêt.</p>\n<ul>\n<li>Utilisez <strong>Ignorer &amp; Lancer</strong> si vous ne voulez pas attendre.</li>\n<li>Un délai dépassé ou le départ de participants peut annuler le lobby ; passez alors par la sélection manuelle et une synchro forcée.</li>\n<li>Cette fonction dépend de titres d'épisode exploitables. Elle n'est pas disponible pour de simples vidéos uniques et certains services exposent trop peu d'informations sur l'épisode.</li>\n<li>Choisir <strong>Ne pas envoyer</strong> pour le titre du média empêche la création d'un lobby d'épisode. <strong>Envoyer l’identifiant d’épisode</strong> permet de conserver la détection d'épisode sans partager le titre complet lorsqu'un identifiant est détectable.</li>\n</ul>",
+      "faqAnswer": "Synchro auto l'épisode suivant est activé par défaut dans Options → Lecture & Sync. Sur les sites compatibles, KoalaSync détecte un changement d'épisode reconnaissable, met en pause et ouvre un Lobby d'épisode le temps que tous les participants chargent le même épisode. La lecture redémarre ensemble lorsque le lobby est prêt."
+    },
+    "audio-processing": {
+      "eyebrow": "Audio local",
+      "title": "Équilibrer les scènes calmes et fortes avec le traitement audio",
+      "bodyHtml": "<p>Ouvrez <strong>Options → Lecture &amp; Sync → Traitement audio</strong>. Activez le traitement audio et le compresseur, puis essayez un préréglage comme <strong>Recommandé</strong>, <strong>Plage dynamique</strong>, <strong>Amélioration vocale</strong> ou <strong>Douce</strong>. L'option <strong>Personnalisé</strong> affiche les réglages détaillés du compresseur.</p>\n<ul>\n<li>Le traitement audio s'applique uniquement à votre vidéo sélectionnée dans votre navigateur. Il n'est ni partagé ni synchronisé avec le salon.</li>\n<li>Il modifie la dynamique sonore, pas la synchronisation temporelle du salon.</li>\n<li>L'égaliseur porte la mention <strong>Bientôt disponible</strong> et n'est pas encore accessible.</li>\n<li>Si un site remplace son lecteur ou que le son se comporte anormalement, rechargez la page et resélectionnez l'onglet ; désactivez le traitement audio pour comparer.</li>\n</ul>",
+      "faqAnswer": "Le traitement audio s'applique uniquement à votre vidéo sélectionnée dans votre navigateur. Il n'est ni partagé ni synchronisé avec le salon."
+    },
+    "invite-problems": {
+      "eyebrow": "Liens d'invitation",
+      "title": "L'invitation s'ouvre, mais rien ne se passe",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Ouvrez l'invitation dans le même profil de navigateur de bureau où KoalaSync est installé. Les extensions installées dans un autre navigateur ou profil ne peuvent pas recevoir la demande.</li>\n<li>Si vous avez installé, activé ou mis à jour KoalaSync après avoir ouvert l'invitation, rechargez la page d'invitation une fois pour que l'extension puisse s'y connecter.</li>\n<li>Vérifiez que KoalaSync est autorisé à s'exécuter sur <code>sync.koalastuff.net</code>. Si le navigateur bloque l'accès, suivez le <a class=\"support-link\" href=\"site-access-help\">guide d'accès aux sites</a>, puis rechargez l'invitation.</li>\n<li>Demandez à l'expéditeur d'ouvrir KoalaSync et de copier à nouveau le lien d'invitation. Utilisez le lien complet sans rien supprimer après <code>#</code> ; cette partie contient les identifiants du salon et le secret actuel du chat.</li>\n<li>Attendez que la page confirme votre arrivée. Rejoindre le salon ne sélectionne pas automatiquement de vidéo : ouvrez ensuite KoalaSync et choisissez votre onglet vidéo local sous <strong>Synchro</strong>.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>L'extension doit être détectée sur la page d'invitation.</strong>\n<p>Si la page propose encore un bouton d'installation alors que KoalaSync est installé, les causes habituelles sont un autre profil de navigateur, un accès bloqué au site ou une page ouverte avant que l'extension soit disponible.</p>\n</div>\n</div>",
+      "faqAnswer": "Ouvrez l'invitation dans le même profil de navigateur de bureau où KoalaSync est installé. Les extensions installées dans un autre navigateur ou profil ne peuvent pas recevoir la demande."
+    },
+    "missing-tab": {
+      "eyebrow": "Liste d'onglets",
+      "title": "L'onglet vidéo n'apparaît pas",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Gardez la page vidéo ouverte et rechargez-la une fois.</li>\n<li>Fermez puis rouvrez le popup KoalaSync, puis vérifiez à nouveau <strong>Choisir une vidéo</strong>.</li>\n<li>Ouvrez les <strong>Options</strong> de KoalaSync et désactivez <strong>Liste d'onglets épurée</strong>.</li>\n<li>Revenez au sélecteur d'onglets. Si l'onglet apparaît maintenant, le site a été filtré par erreur.</li>\n<li>Si l'onglet reste introuvable, vérifiez l'accès au site grâce au <a class=\"support-link\" href=\"site-access-help\">guide d'accès aux sites</a>.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Indiquez-nous quel domaine a été mal classé.</strong>\n<p>En cas de faux positif du filtre, signalez le domaine, précisez si l'onglet apparaît lorsque le filtre est désactivé et si la page contient une vidéo HTML5 visible. Un domaine comme <code>video.example.com</code> suffit généralement ; ne publiez pas d'URL privée contenant des informations de compte ou de session.</p>\n</div>\n</div>",
+      "faqAnswer": "Gardez la page vidéo ouverte et rechargez-la une fois."
+    },
+    "video-detection": {
+      "eyebrow": "Détection vidéo",
+      "title": "L'onglet apparaît, mais KoalaSync ne trouve aucune vidéo exploitable",
+      "bodyHtml": "<ul>\n<li>Sélectionnez exactement l'onglet contenant le lecteur visible, et non un onglet de connexion, de recherche ou de médiathèque.</li>\n<li>Lancez la vidéo une fois. Certains sites ne créent leur élément vidéo qu'au démarrage de la lecture.</li>\n<li>Ouvrez l'onglet <strong>Statut</strong> de KoalaSync et consultez les <strong>Infos de débogage vidéo</strong>.</li>\n<li>Si le rapport affiche <strong>NO VIDEO ELEMENT</strong>, notez le nombre de vidéos et si un Shadow DOM a été détecté.</li>\n<li>Désactivez temporairement les autres extensions qui modifient le lecteur, puis rechargez la page et refaites un essai.</li>\n<li>Les lecteurs protégés, très personnalisés ou non HTML5 peuvent nécessiter une prise en charge spécifique au site.</li>\n</ul>",
+      "faqAnswer": "Sélectionnez exactement l'onglet contenant le lecteur visible, et non un onglet de connexion, de recherche ou de médiathèque."
+    },
+    "room-chat": {
+      "eyebrow": "Chat du salon",
+      "title": "Le chat ne fonctionne pas ou une personne ne le voit pas",
+      "bodyHtml": "<p>Le chat du salon a été introduit dans KoalaSync 3.0.0. Toute personne souhaitant envoyer ou lire des messages doit utiliser la version 3.0.0 ou une version plus récente. Les versions antérieures encore compatibles peuvent continuer à synchroniser la lecture, mais ne prennent pas en charge le chat du salon.</p>\n<p>Le chat est facultatif et s'affiche sur la page vidéo sélectionnée. Dans <strong>Options → Chat du salon</strong>, vous pouvez le démarrer en bulle flottante ou en fenêtre ouverte, l'ancrer à gauche ou à droite, le détacher, choisir sa taille, gérer ses notifications et garder les réactions rapides dans le chat ou les afficher aussi sur la vidéo.</p>\n<ol class=\"support-steps\">\n<li>Mettez KoalaSync à jour dans chaque navigateur. Ouvrez l'extension et vérifiez la version en haut à droite. Chaque participant doit disposer de la version <strong>3.0.0 ou plus récente</strong>.</li>\n<li>Après la mise à jour, le créateur du salon doit quitter l'ancien salon et cliquer sur <strong>Créer un nouveau salon</strong>. Cela génère un nouveau secret de chiffrement du chat et l'inclut dans le nouveau lien d'invitation.</li>\n<li>Envoyez ce nouveau lien d'invitation à vos amis. Chacun doit quitter l'ancien salon et rejoindre via ce lien afin que son extension reçoive le même secret de chiffrement.</li>\n<li>Ne rejoignez pas uniquement avec l'ID et le mot de passe du salon, et ne réutilisez pas un ancien lien commençant par <code>#join:</code>. Les deux permettent la synchro de lecture, mais aucun ne contient le secret du chat.</li>\n<li>Chaque participant doit sélectionner son onglet vidéo local, puis ouvrir <strong>Options → Chat du salon</strong> et activer <strong>Activer le chat du salon</strong>. Le chat s'affiche sur la page vidéo sélectionnée, pas dans le popup de l'extension.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Le chat est uniquement en direct.</strong>\n<p>Il n'existe aucun historique côté serveur. Une personne qui rejoint plus tard ne voit que les messages envoyés après son arrivée. Gardez le lien d'invitation privé : il contient le secret permettant de déchiffrer les messages du salon.</p>\n</div>\n</div>",
+      "faqAnswer": "Le chat du salon a été introduit dans KoalaSync 3.0.0. Toute personne souhaitant envoyer ou lire des messages doit utiliser la version 3.0.0 ou une version plus récente. Les versions antérieures encore compatibles peuvent continuer à synchroniser la lecture, mais ne prennent pas en charge le chat du salon."
+    },
+    "title-privacy": {
+      "eyebrow": "Confidentialité des titres",
+      "title": "Contrôler les titres transmis au salon",
+      "bodyHtml": "<p>Ouvrez <strong>Options → Paramètres de confidentialité</strong>. Les titres d'onglet et de média disposent de réglages distincts :</p>\n<ul>\n<li><strong>Envoyer le titre de l’onglet :</strong> partage ou masque le titre affiché par l'onglet de navigateur sélectionné.</li>\n<li><strong>Envoyer le titre complet :</strong> partage le titre du média détecté dans le lecteur.</li>\n<li><strong>Envoyer l’identifiant d’épisode :</strong> partage uniquement un identifiant détecté tel que <code>S01E04</code>. Si aucun identifiant n'est détecté, aucun titre complet n'est envoyé à la place.</li>\n<li><strong>Ne pas envoyer :</strong> masque le titre du média.</li>\n<li><strong>Partager le lien vidéo :</strong> désactivé par défaut. Lorsqu'il est activé, tout le monde dans le salon peut ouvrir la page que vous regardez en cliquant sur votre nom dans la liste des membres. L'adresse complète de l'onglet sélectionné, paramètres de requête et fragment inclus, est partagée de façon chiffrée ; ne l'activez pas pour des pages dont l'adresse contient des jetons privés. Le lien n'est partagé que tant que l'onglet sélectionné affiche une vidéo détectée, et retiré dès que l'onglet change de page sans vidéo, que vous désactivez l'option, changez d'onglet ou quittez le salon. Seuls les participants disposant du secret de chat de l'invitation voient leurs liens respectifs. La liste des membres affiche l'hôte de destination de chaque lien, et KoalaSync demande confirmation avant de remplacer un onglet déjà sélectionné. Les liens passent par le canal de chat chiffré du relais ; sur un relais qui ne le gère pas, ce réglage reste sans effet et le popup l'indique.</li>\n</ul>\n<p>Limiter le partage des titres peut rendre la correspondance automatique des onglets et la coordination des épisodes moins précises. Désactiver le partage du titre du média empêche aussi la synchro auto de l'épisode suivant de créer un lobby.</p>",
+      "faqAnswer": null
+    },
+    "custom-relay": {
+      "eyebrow": "Relais personnalisé & auto-hébergement",
+      "title": "Se connecter à un relais de confiance",
+      "bodyHtml": "<p>KoalaSync utilise par défaut le relais officiel. Si vous ou une personne de confiance hébergez un relais KoalaSync compatible, ouvrez <strong>Salon → Connexion manuelle / Avancé</strong>, choisissez <strong>Perso</strong>, saisissez son URL WebSocket, puis rejoignez ou créez un salon.</p>\n<ul>\n<li>Utilisez une URL <code>wss://</code> pour un relais accessible sur Internet. Le protocole <code>ws://</code> en clair est réservé aux tests locaux sur <code>localhost</code>.</li>\n<li>Tous les participants d'un même salon doivent se connecter au même relais. Une invitation créée sur un relais personnalisé inclut son adresse pour les clients KoalaSync récents.</li>\n<li>L'opérateur d'un relais personnalisé contrôle l'hébergement, la journalisation, la rétention, les mises à jour et la disponibilité. La politique de confidentialité du relais officiel ne s'applique pas aux instances tierces.</li>\n<li>Si l'URL personnalisée est refusée ou que la connexion échoue, vérifiez l'URL WebSocket complète auprès de son opérateur. L'URL classique d'un site web n'est pas toujours l'URL du relais.</li>\n</ul>\n<p><a class=\"support-link\" href=\"./#self-hosting\">Consulter la présentation de l'auto-hébergement</a>. Les instructions de déploiement s'adressent à la personne qui administre le serveur ; les participants ordinaires ont seulement besoin de l'URL du relais fournie.</p>",
+      "faqAnswer": null
+    },
+    "sync-problems": {
+      "eyebrow": "Synchronisation",
+      "title": "Tout le monde est connecté, mais la lecture ne se synchronise pas",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Assurez-vous que tout le monde utilise une version de KoalaSync actuellement prise en charge. Des versions compatibles différentes peuvent fonctionner ensemble, mais certaines fonctionnalités optionnelles peuvent ne pas être disponibles pour tous.</li>\n<li>Vérifiez que chaque participant a sélectionné le bon onglet vidéo local.</li>\n<li>Rechargez la page vidéo après avoir modifié l'accès au site, puis sélectionnez l'onglet à nouveau.</li>\n<li>Testez la lecture, la pause et le déplacement séparément et notez quelle action échoue.</li>\n<li>Si l'onglet <strong>Statut</strong> indique <strong>Déconnecté</strong> ou <strong>Échec</strong>, cliquez sur <strong>RÉESSAYER</strong>. Pour un relais personnalisé, vérifiez son URL et sa disponibilité auprès de son opérateur.</li>\n<li>Si KoalaSync signale une <strong>Double identité</strong>, ouvrez <strong>Options → Dépannage</strong> et cliquez sur <strong>Régénérer l'identifiant</strong>.</li>\n<li>Avant que quiconque quitte le salon, récupérez un rapport de débogage auprès de chaque participant concerné.</li>\n</ol>\n<p>Si le popup affiche un message précis comme <strong>Le salon n'existe plus</strong>, <strong>Mot de passe invalide</strong>, <strong>Salon complet</strong> ou <strong>Version de protocole incompatible</strong>, consultez <a class=\"support-link\" href=\"errors\">la signification de chaque erreur et comment la corriger</a>.</p>",
+      "faqAnswer": "Assurez-vous que tout le monde utilise une version de KoalaSync actuellement prise en charge. Des versions compatibles différentes peuvent fonctionner ensemble, mais certaines fonctionnalités optionnelles peuvent ne pas être disponibles pour tous."
+    },
+    "video-access": {
+      "eyebrow": "Accès aux vidéos",
+      "title": "KoalaSync envoie-t-il la vidéo à mes amis ?",
+      "bodyHtml": "<p>Non. KoalaSync ne diffuse, ne téléverse, ne relaie, ne télécharge et ne redistribue aucun contenu vidéo. Il envoie uniquement les événements de salon et de lecture en direct nécessaires pour synchroniser la lecture, la pause et le déplacement.</p>\n<ul>\n<li>Chacun regarde la vidéo localement dans son propre navigateur, sur le site d'origine.</li>\n<li>Chaque participant doit disposer de son propre accès valide au site ou au service de streaming.</li>\n<li>KoalaSync ne contourne ni les abonnements, ni les connexions, ni les DRM, ni les restrictions géographiques, ni les règles des plateformes.</li>\n<li>Les sous-titres, pistes audio, mode plein écran et qualité vidéo restent des choix locaux lorsque le lecteur le permet.</li>\n</ul>",
+      "faqAnswer": "Non. KoalaSync ne diffuse, ne téléverse, ne relaie, ne télécharge et ne redistribue aucun contenu vidéo. Il envoie uniquement les événements de salon et de lecture en direct nécessaires pour synchroniser la lecture, la pause et le déplacement."
+    },
+    "compatibility": {
+      "eyebrow": "Compatibilité",
+      "title": "Navigateurs, sites et limites connues",
+      "bodyHtml": "<p>KoalaSync est actuellement une extension pour navigateurs de bureau. Elle est compatible avec Google Chrome, Mozilla Firefox, Microsoft Edge, Opera, Brave, Vivaldi et les autres navigateurs de bureau basés sur Chromium sous Windows, macOS, Linux et ChromeOS.</p>\n<ul>\n<li>Il n'existe actuellement aucune application mobile KoalaSync pour téléphones ou tablettes.</li>\n<li>Il n'existe actuellement aucune extension Safari.</li>\n<li>KoalaSync cible les lecteurs vidéo HTML5 visibles. Les lecteurs protégés, personnalisés, cross-origin ou non HTML5 peuvent ne fournir qu'une partie des informations ou des commandes nécessaires.</li>\n<li>La matrice de compatibilité du projet indique actuellement que la synchronisation fonctionne sur YouTube, Twitch, Netflix, Emby, Jellyfin, Disney+, Prime Video, Vix, JkAnime, Google Drive et YummyAnime. Les entrées les plus récentes précisent la date du test et la version de l'extension ; les plus anciennes peuvent ne pas les indiquer.</li>\n<li>Google Drive et YummyAnime ont été vérifiés manuellement avec la v3.1.2. Tous deux intègrent actuellement la vraie vidéo dans des cadres de lecteur externes : le navigateur peut donc demander l'autorisation d'accéder à cette origine externe.</li>\n<li>La gestion des titres et des épisodes varie : Netflix n'expose aucun titre de média exploitable lors des tests enregistrés ; Disney+ et YummyAnime n'exposent que des titres partiels ; la synchro automatique d'épisode est vérifiée sur Emby, Jellyfin et Vix.</li>\n<li>Plex, Max, Crunchyroll, Vimeo, Dailymotion et ARD/ZDF sont actuellement répertoriés comme non testés, ni pris en charge ni incompatibles.</li>\n<li>La compatibilité d'un site peut évoluer lorsqu'un service modifie son lecteur, ses DRM, la structure de ses pages ou les restrictions du navigateur.</li>\n</ul>\n<p><a class=\"support-link\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/docs/TESTED_SERVICES.md\" target=\"_blank\" rel=\"noopener\">Voir la matrice actuelle des services testés</a></p>",
+      "faqAnswer": "KoalaSync est actuellement une extension pour navigateurs de bureau. Elle est compatible avec Google Chrome, Mozilla Firefox, Microsoft Edge, Opera, Brave, Vivaldi et les autres navigateurs de bureau basés sur Chromium sous Windows, macOS, Linux et ChromeOS."
+    },
+    "permissions": {
+      "eyebrow": "Confidentialité & autorisations",
+      "title": "Pourquoi le navigateur affiche-t-il un avertissement aussi large ?",
+      "bodyHtml": "<p>Les navigateurs peuvent indiquer que KoalaSync peut « lire et modifier toutes vos données sur tous les sites web ». Cette formulation est large parce que KoalaSync est conçu pour fonctionner avec des lecteurs vidéo sur de nombreux sites différents plutôt que sur une courte liste fixe.</p>\n<p>KoalaSync injecte son script de synchronisation dans l'onglet vidéo que vous sélectionnez activement. Dans cet onglet, il doit trouver et contrôler l'élément vidéo, synchroniser la lecture, la pause et le déplacement, et afficher la fenêtre facultative du chat du salon. Les titres des onglets ouverts sont lus pour alimenter le sélecteur d'onglets. KoalaSync ne crée aucun historique général de navigation ou de visionnage.</p>\n<p><a class=\"support-link\" href=\"privacy#extension-permissions\">Lire l'explication complète sur les autorisations et le traitement des données</a></p>",
+      "faqAnswer": "Les navigateurs peuvent indiquer que KoalaSync peut « lire et modifier toutes vos données sur tous les sites web ». Cette formulation est large parce que KoalaSync est conçu pour fonctionner avec des lecteurs vidéo sur de nombreux sites différents plutôt que sur une courte liste fixe."
+    },
+    "data-handling": {
+      "eyebrow": "Confidentialité",
+      "title": "Quelles données quittent mon navigateur ?",
+      "bodyHtml": "<p>KoalaSync ne se connecte à un relais que lorsque vous êtes activement dans un salon. Pendant cette session, le relais traite temporairement les données nécessaires pour connecter les participants et synchroniser la lecture.</p>\n<ul>\n<li><strong>Salon et présence :</strong> ID du salon, identifiant pair, nom affiché, état de connexion et informations nécessaires pour rejoindre le salon.</li>\n<li><strong>Synchronisation de lecture :</strong> actions et états tels que lecture, pause, déplacement et position actuelle de la vidéo.</li>\n<li><strong>Titres :</strong> les titres d'onglet ou de média peuvent être partagés avec les membres du salon selon vos réglages de confidentialité. Vous pouvez les limiter ou les désactiver.</li>\n<li><strong>Chat du salon :</strong> le texte des messages est chiffré dans l'extension avant son envoi. Le relais reçoit du texte chiffré et des métadonnées d'acheminement, mais jamais le secret du chat ni le texte lisible.</li>\n<li><strong>Stocké localement :</strong> les préférences, les identifiants du salon en cours et le secret du chat sont stockés dans le navigateur. Le secret du chat n'est pas envoyé au relais. Les messages déchiffrés restent uniquement dans l'overlay de la page en cours et ne sont pas enregistrés dans le stockage du navigateur.</li>\n<li><strong>Journaux d'exploitation :</strong> le relais peut journaliser des informations techniques de connexion et de sécurité telles que les adresses IP, les versions de protocole, les identifiants de socket ou de pair et les identifiants de salon raccourcis. La durée de conservation dépend de l'infrastructure et de la configuration du serveur.</li>\n</ul>\n<p>KoalaSync ne crée aucun historique persistant de navigation, de salon, de synchronisation, de chat ou de visionnage. Les notifications du navigateur ou du système peuvent conserver leur texte selon leurs propres paramètres.</p>\n<p><a class=\"support-link\" href=\"privacy\">Lire la politique de confidentialité complète</a></p>",
+      "faqAnswer": "KoalaSync ne se connecte à un relais que lorsque vous êtes activement dans un salon. Pendant cette session, le relais traite temporairement les données nécessaires pour connecter les participants et synchroniser la lecture."
+    },
+    "trust": {
+      "eyebrow": "Confiance & vérification",
+      "title": "Pourquoi faire confiance à KoalaSync ?",
+      "bodyHtml": "<p>La confiance ne devrait pas reposer uniquement sur des promesses. L'extension de navigateur KoalaSync, le serveur relais, les scripts de compilation, le workflow de publication et le Dockerfile utilisés pour les versions officielles sur GitHub sont publics sous licence MIT.</p>\n<p>Les archives ZIP officielles sur GitHub Releases et les images Docker sur GitHub Container Registry sont générées par le workflow public GitHub Actions. Des attestations de provenance SLSA signées relient l'empreinte exacte de chaque artefact à ce dépôt, à son tag, à son commit et au workflow qui l'a produit.</p>\n<p>Vous pouvez installer KoalaSync depuis une boutique officielle, télécharger le ZIP Chrome ou Firefox depuis GitHub Releases, compiler l'extension vous-même ou héberger votre propre serveur relais. L'installation manuelle d'un ZIP passe par le mode développeur ou la procédure d'installation manuelle de votre navigateur.</p>\n<div class=\"support-actions support-actions-trust\">\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync\" target=\"_blank\" rel=\"noopener\">Voir le code source</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/releases/latest\" target=\"_blank\" rel=\"noopener\">Télécharger les versions</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/.github/workflows/release.yml\" target=\"_blank\" rel=\"noopener\">Voir le workflow de publication</a>\n<a class=\"btn btn-secondary\" href=\"./#self-hosting\">Auto-héberger le relais</a>\n</div>\n<details class=\"support-details\">\n<summary>Avancé : vérifier la provenance signée d'un build</summary>\n<p>Installez le GitHub CLI, téléchargez le ZIP de la release et exécutez :</p>\n<pre><code>gh attestation verify koalasync-chrome.zip \\\n--repo Shik3i/KoalaSync</code></pre>\n<p>Pour vérifier l'image Docker actuelle :</p>\n<pre><code>gh attestation verify oci://ghcr.io/shik3i/koalasync:latest \\\n--repo Shik3i/KoalaSync</code></pre>\n</details>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>Ce qu'une attestation prouve, et ce qu'elle ne prouve pas.</strong>\n<p>Une attestation prouve l'origine et le workflow de compilation de l'archive ZIP GitHub ou de l'image GHCR correspondant à cette empreinte exacte. Elle ne garantit pas l'absence totale de bugs ou de vulnérabilités. Elle ne prouve pas non plus à elle seule qu'un paquet téléchargé sur une boutique de navigateur est strictement identique octet pour octet à une archive ZIP GitHub.</p>\n</div>\n</div>",
+      "faqAnswer": "La confiance ne devrait pas reposer uniquement sur des promesses. L'extension de navigateur KoalaSync, le serveur relais, les scripts de compilation, le workflow de publication et le Dockerfile utilisés pour les versions officielles sur GitHub sont publics sous licence MIT."
+    },
+    "report-issue": {
+      "eyebrow": "Toujours un problème ?",
+      "title": "Créer une issue GitHub utile",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Ouvrez KoalaSync et passez sur l'onglet <strong>Statut</strong> tant que le problème est encore visible. Vérifiez <strong>Statut de la connexion</strong>, <strong>Infos de débogage vidéo</strong>, <strong>Historique complet</strong> et les 50 derniers journaux de connexion.</li>\n<li>Cliquez sur <strong>Copier les journaux</strong>. Le rapport copié regroupe les informations utiles sur le statut, le salon, les participants, la vidéo, les actions et les journaux pour faciliter le diagnostic.</li>\n<li>Ouvrez le formulaire de rapport de bug GitHub de KoalaSync et connectez-vous à GitHub si demandé.</li>\n<li>Décrivez les étapes exactes permettant de reproduire le problème, le résultat attendu et ce qui s'est produit à la place.</li>\n<li>Précisez votre navigateur, votre système d'exploitation, votre version de KoalaSync et le site ou domaine concerné.</li>\n<li>Collez le rapport de débogage, ajoutez une capture d'écran si utile et relisez tout avant de publier.</li>\n</ol>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>Les issues GitHub sont publiques.</strong>\n<p>Le rapport copié peut contenir des titres et URL de pages, des identifiants de pairs et de salons, des noms de participants et une URL de serveur personnalisé. Supprimez tout élément privé. Ne publiez jamais de lien d'invitation, de mot de passe de salon, de secret de chat, de jeton de compte ou d'URL contenant des paramètres de session privés.</p>\n</div>\n</div>\n<div class=\"support-actions\">\n<a class=\"btn btn-primary\" href=\"https://github.com/Shik3i/KoalaSync/issues/new?template=bug_report.md\" target=\"_blank\" rel=\"noopener\">Créer un rapport de bug</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/issues\" target=\"_blank\" rel=\"noopener\">Rechercher dans les issues existantes</a>\n</div>",
+      "faqAnswer": null
+    }
+  },
+  "backHome": "Retour à KoalaSync",
+  "privacyBtn": "Politique de confidentialité",
+  "footerRam": "Aucun historique de chat ni de visionnage. Aucun suivi. Les journaux d'accès du site sont supprimés après 7 jours.",
+  "footerCopy": "Open source sous licence MIT.",
+  "footerHome": "Accueil",
+  "footerHelp": "Aide",
+  "footerPrivacy": "Confidentialité",
+  "footerLegal": "Mentions légales"
+}

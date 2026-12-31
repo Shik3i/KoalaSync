@@ -552,11 +552,13 @@ async function compile() {
     // ── 4. Copy static HTML files ──
     console.log('Copying static pages...');
     fs.mkdirSync(path.join(wwwDir, 'de'), { recursive: true });
+    const { buildLocalizedHelpPages } = require('./help-i18n.cjs');
+    buildLocalizedHelpPages(websiteDir, wwwDir);
+
     const staticMappings = [
         { src: 'join.html', dest: 'join.html' },
         { src: 'imprint.html', dest: 'imprint.html' },
         { src: 'privacy.html', dest: 'privacy.html' },
-        { src: 'help.html', dest: 'help.html' },
         { src: 'errors.html', dest: 'errors.html' },
         { src: 'site-access-help.html', dest: 'site-access-help.html' },
         { src: 'impressum-de.html', dest: 'de/impressum.html' },
@@ -901,9 +903,6 @@ function generateSitemap(websiteDir, wwwDir) {
     <loc>https://sync.koalastuff.net/privacy</loc>${lastmod(['website/privacy.html'])}
   </url>
   <url>
-    <loc>https://sync.koalastuff.net/help</loc>${lastmod(['website/help.html', 'website/styles/support.css', 'website/app.js'])}
-  </url>
-  <url>
     <loc>https://sync.koalastuff.net/site-access-help</loc>${lastmod(['website/site-access-help.html', 'website/app.js'])}
   </url>
   <url>
@@ -912,6 +911,27 @@ function generateSitemap(websiteDir, wwwDir) {
   <url>
     <loc>https://sync.koalastuff.net/de/datenschutz</loc>${lastmod(['website/datenschutz-de.html'])}
   </url>`;
+
+    function addLocalizedHelpPages() {
+      for (const lang of languages) {
+        const loc = `https://sync.koalastuff.net/${lang.prefix}help`;
+        const sourceFiles = lang.code === 'en'
+          ? ['website/help.html', 'website/styles/support.css', 'website/app.js']
+          : ['website/help.html', `website/help-locales/${lang.code}.json`, 'website/styles/support.css', 'website/app.js'];
+        xml += `
+  <url>
+    <loc>${loc}</loc>${lastmod(sourceFiles)}`;
+        for (const alt of languages) {
+          const altHref = `https://sync.koalastuff.net/${alt.prefix}help`;
+          xml += `
+    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${altHref}"/>`;
+        }
+        xml += `
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sync.koalastuff.net/help"/>
+  </url>`;
+      }
+    }
+    addLocalizedHelpPages();
 
     function addPage(relativePath, templateSource) {
       for (const lang of languages) {

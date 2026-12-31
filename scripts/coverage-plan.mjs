@@ -72,6 +72,7 @@ export const EXTERNALLY_GATED_SOURCES = Object.freeze({
         'website/build.cjs',
         'website/datenschutz-redirect.js',
         'website/flag-font-utils.cjs',
+        'website/help-i18n.cjs',
         'website/lang-init.js',
         'website/submit-indexnow.cjs',
         'website/tools/subset-flag-font.mjs',

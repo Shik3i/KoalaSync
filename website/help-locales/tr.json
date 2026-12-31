@@ -1,0 +1,246 @@
+{
+  "metaTitle": "KoalaSync Yardım | Odalar, Video Senkronizasyonu, Ses ve Sorun Giderme",
+  "metaDesc": "KoalaSync'i kurun, oda oluşturun veya katılın, video seçin, senkronizasyon ve sunucu kontrollerini kullanın, ses ve gizlilik ayarlarını yapın ve yaygın sorunları giderin.",
+  "ogTitle": "KoalaSync Yardım",
+  "ogDesc": "Odalar, video seçimi, senkronizasyon, sunucu kontrolü, bölümler, ses, sohbet, gizlilik, uyumluluk ve sorun giderme için kullanıcı kılavuzları.",
+  "headline": "KoalaSync Yardım: Odalar, Video Senkronizasyonu, Ses ve Sorun Giderme",
+  "schemaDesc": "KoalaSync kurulumu, oda oluşturma ve katılma, video seçme, senkronizasyon ve sunucu kontrollerini kullanma, ses ve gizlilik yapılandırması ve sorun teşhisi için yardım.",
+  "breadcrumbHelp": "Yardım",
+  "skipLink": "Yardım konularına geç",
+  "ariaHome": "KoalaSync ana sayfa",
+  "ariaPrimaryNav": "Ana gezinme",
+  "navHome": "Ana Sayfa",
+  "navPrivacy": "Gizlilik",
+  "navTutorial": "Eğitim",
+  "ariaThemeToggle": "Açık veya koyu temayı değiştir",
+  "ariaMenu": "Gezinme menüsünü aç veya kapat",
+  "ariaLangSelect": "Dil seçin",
+  "heroStatus": "Yardım Merkezi",
+  "h1": "KoalaSync Yardım ve Sorun Giderme",
+  "heroLead": "İlk birlikte izleme oturumunuz için kurulum kılavuzlarını takip edin ya da doğrudan odalar, video seçimi, senkronizasyon, sunucu kontrolü, bölümler, ses, sohbet, uyumluluk, gizlilik, kendi kendine barındırma ve sorun giderme yardımına gidin.",
+  "sectionTitle": "Bir yardım konusu seçin",
+  "groups": [
+    {
+      "title": "Birlikte izlemeye başlayın",
+      "desc": "KoalaSync'i kurun, bir odaya katılın ve videonuzu seçin.",
+      "ariaLabel": "Bağlantı kurma yardımı",
+      "links": [
+        {
+          "href": "#first-setup",
+          "text": "İlk kurulum"
+        },
+        {
+          "href": "#rooms",
+          "text": "Oda oluşturma veya katılma"
+        },
+        {
+          "href": "#select-video",
+          "text": "Senkronize edilecek videoyu seçme"
+        }
+      ]
+    },
+    {
+      "title": "Oynatma ve oda kontrolleri",
+      "desc": "Senkronizasyonu, sunucu rollerini ve bölüm geçişlerini kullanın.",
+      "ariaLabel": "Oynatma ve oda kontrolü yardımı",
+      "links": [
+        {
+          "href": "#sync-controls",
+          "text": "Senkronizasyon ve Zorunlu Eşitleme"
+        },
+        {
+          "href": "#host-control",
+          "text": "Sunucu Kontrolü ve Kontrolcüler"
+        },
+        {
+          "href": "#episode-sync",
+          "text": "Sonraki Bölümü Otomatik Eşitle"
+        }
+      ]
+    },
+    {
+      "title": "Özellikler ve ayarlar",
+      "desc": "Yerel sesi, sohbeti, başlıkları ve aktarım sunucularını yapılandırın.",
+      "ariaLabel": "KoalaSync kullanım yardımı",
+      "links": [
+        {
+          "href": "#audio-processing",
+          "text": "Ses işleme"
+        },
+        {
+          "href": "#room-chat",
+          "text": "Oda Sohbeti"
+        },
+        {
+          "href": "#title-privacy",
+          "text": "Başlık gizliliği"
+        },
+        {
+          "href": "#custom-relay",
+          "text": "Özel röle ve kendi kendine barındırma"
+        }
+      ]
+    },
+    {
+      "title": "Uyumluluk ve sorun giderme",
+      "desc": "Erişim, algılama, bağlantı ve senkronizasyon sorunlarını çözün.",
+      "ariaLabel": "Uyumluluk ve sorun giderme yardımı",
+      "links": [
+        {
+          "href": "#compatibility",
+          "text": "Tarayıcılar, siteler ve sınırlamalar"
+        },
+        {
+          "href": "#permissions",
+          "text": "Gizlilik ve tarayıcı izinleri"
+        },
+        {
+          "href": "#invite-problems",
+          "text": "Davet sorunları"
+        },
+        {
+          "href": "#video-detection",
+          "text": "Video algılama sorunları"
+        },
+        {
+          "href": "errors",
+          "text": "Hata mesajları ve çözümler"
+        },
+        {
+          "href": "#report-issue",
+          "text": "Hata ayıklama ve hata raporları"
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "first-setup": {
+      "eyebrow": "İlk kurulum",
+      "title": "KoalaSync'i kurun ve tarayıcınızı hazırlayın",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>KoalaSync'i resmi Chrome, Firefox veya Edge mağazasından kurun. Daha hızlı erişim için KoalaSync simgesini tarayıcı araç çubuğuna sabitleyin.</li>\n<li>Her katılımcının kendi desteklenen masaüstü tarayıcısında KoalaSync'e ve video sitesine kendi erişimine ihtiyacı vardır.</li>\n<li>Uzantıyı bir kez açın. Kısa eğitim <strong>Oda</strong>, <strong>Senkron</strong> ve <strong>Ayarlar</strong> sekmelerini gösterir; daha sonra <strong>Ayarlar → Sorun Giderme</strong> altından yeniden başlatabilirsiniz.</li>\n<li><strong>Ayarlar → Profil ve Görünüm</strong> altından kolay tanınan bir kullanıcı adı seçin. Bu ad odadaki diğer kişilere gösterilir.</li>\n<li>Video sitesini açın. Tarayıcı KoalaSync'in bu siteye erişip erişemeyeceğini sorarsa o site için izin verin ve sayfayı yenileyin.</li>\n</ol>\n<p>KoalaSync videoyu sağlamaz veya yayınlamaz. Herkes aynı içeriği yerel olarak açar, KoalaSync ise oynatma kontrollerini koordine eder.</p>",
+      "faqAnswer": "KoalaSync videoyu sağlamaz veya yayınlamaz. Herkes aynı içeriği yerel olarak açar, KoalaSync ise oynatma kontrollerini koordine eder."
+    },
+    "rooms": {
+      "eyebrow": "Odalar ve davetler",
+      "title": "Bir oda oluşturun veya arkadaşlarınıza katılın",
+      "bodyHtml": "<h3>Oluşturma ve davet etme</h3>\n<ol class=\"support-steps\">\n<li>KoalaSync'i açın ve <strong>Oda</strong> sekmesini seçin.</li>\n<li><strong>Yeni Oda Oluştur</strong> düğmesine tıklayın. Varsayılan olarak KoalaSync yeni davet bağlantısını panonuza kopyalar.</li>\n<li>Eksiksiz davet bağlantısını yalnızca katılmasını istediğiniz kişilerle paylaşın. <code>#</code> işaretinden sonraki bölüm, oda kimlik bilgilerini ve şifreli sohbet için gereken anahtarı içerir.</li>\n<li>Katıldıktan sonra kimin bağlı olduğunu doğrulamak için katılımcı listesini kullanın.</li>\n</ol>\n<h3>Katılma</h3>\n<p>Daveti KoalaSync'in kurulu olduğu aynı masaüstü tarayıcı profilinde açın. Katılım sayfası oda ayarlarını uzantıya iletir. Ayrıca bir oda kimliği ve isteğe bağlı şifre girmek veya herkese açık bir oda seçmek için <strong>Manuel Bağlantı / Gelişmiş</strong> bölümünü kullanabilirsiniz; ancak manuel ve eski katılımlar güncel sohbet anahtarını içermez.</p>\n<p>Oda bilgileri, siz odadan ayrılana veya odayı değiştirene kadar yerel olarak saklanır. İşiniz bittiğinde <strong>Odadan Ayrıl</strong> düğmesine tıklayın.</p>",
+      "faqAnswer": null
+    },
+    "select-video": {
+      "eyebrow": "Video seçimi",
+      "title": "Yerel video sekmesini seçin",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>İzlemek istediğiniz videoyu açın ve oynatıcının yüklenmesi için bir kez başlatın.</li>\n<li>KoalaSync'i açın, <strong>Senkron</strong> sekmesini seçin ve <strong>Video Seç</strong> altından tarayıcı sekmesini seçin.</li>\n<li>Her katılımcı kendi yerel video sekmesini seçer. Sizin seçim yapmanız başka biri için sekme seçmez veya açmaz.</li>\n<li>Vurgulanan eşleşen başlıkları garanti değil, ipucu olarak kullanın. Senkronize etmeden önce bölümü veya videoyu kendiniz doğrulayın.</li>\n</ol>\n<p><strong>Gereksiz Sekmeleri Gizle</strong>, video içermeyen olası sekmeleri listeden kaldırır. Doğru sekme görünmüyorsa bu seçeneği <strong>Ayarlar → Oynatma ve Eşitleme</strong> altından kapatın.</p>",
+      "faqAnswer": null
+    },
+    "sync-controls": {
+      "eyebrow": "Senkronizasyon ve kontrol",
+      "title": "Oynat, duraklat, sar ve Zorunlu Eşitleme",
+      "bodyHtml": "<p>Oda kontrolü herkese açıkken seçili oynatıcıdaki işlemler ve açılır penceredeki <strong>Oynat</strong> ile <strong>Duraklat</strong> düğmeleri odaya gönderilir. <strong>Son Etkinlik Durumu</strong>, odadaki en son işlemi gösterir.</p>\n<ul>\n<li><strong>Diğerlerine Atla:</strong> seçili videonuzu diğer katılımcılar tarafından bildirilen bilinen zamana taşır. Geçerli bir oynatma zamanına sahip başka bir katılımcı gerektirir.</li>\n<li><strong>Bana Atla:</strong> seçili videonuzun geçerli zamanını hedef alır ve odayı size taşır.</li>\n<li><strong>Sync:</strong> seçili zorunlu eşitleme modunu ortak bir oda işlemi olarak çalıştırır. Normal oynatma, duraklatma veya sarma işlemleri birini geride bıraktığında kullanın.</li>\n</ul>\n<p>Zorunlu eşitleme; farklı videoları, eksik site erişimini, yüklenmemiş oynatıcıyı veya gerekli oynatma işlemini engelleyen bir siteyi düzeltemez. Önce herkesin doğru içeriği seçtiğini kontrol edin.</p>",
+      "faqAnswer": "Oda kontrolü herkese açıkken seçili oynatıcıdaki işlemler ve açılır penceredeki Oynat ile Duraklat düğmeleri odaya gönderilir. Son Etkinlik Durumu, odadaki en son işlemi gösterir."
+    },
+    "host-control": {
+      "eyebrow": "Sunucu ve Kontrolcüler",
+      "title": "Odayı kimin kontrol edebileceğini seçin",
+      "bodyHtml": "<p>Odayı oluşturan kişi sunucudur (host). <strong>Oda → Sunucu Kontrolü</strong> altından sunucu, <strong>Oynatmayı yalnızca ben kontrol edebilirim</strong> seçeneğini etkinleştirebilir. Ardından tek tek katılımcıların yanındaki <strong>Kontrol ver</strong> düğmesiyle onları kontrolcü yapabilir, <strong>Geri al</strong> ile bu rolü kaldırabilir.</p>\n<ul>\n<li>Sunucu ve yetki verilen kontrolcüler oynat, duraklat, sar, zorunlu eşitleme ve bölüm lobisi işlemleriyle ortak odayı yönetebilir.</li>\n<li>Sunucu Kontrolü ile çakışan bir misafir işlemi, KoalaSync ortak durumu geri yükleyene kadar yalnızca o misafirin yerel oynatıcısını kısa süreliğine etkileyebilir.</li>\n<li>Bir misafir <strong>Kendi başıma izle</strong> seçeneğini seçerek <strong>Solo</strong> moduna geçebilir. Bu durumda sunucu komutları, misafir <strong>Yeniden senkronize et</strong> düğmesine tıklayana kadar yerel olarak yok sayılır.</li>\n<li>Diğerleri odadayken sunucu ayrılırsa başka bir katılımcı sunucu olur ve kontrol yeniden herkese döner.</li>\n</ul>",
+      "faqAnswer": "Odayı oluşturan kişi sunucudur (host). Oda → Sunucu Kontrolü altından sunucu, Oynatmayı yalnızca ben kontrol edebilirim seçeneğini etkinleştirebilir. Ardından tek tek katılımcıların yanındaki Kontrol ver düğmesiyle onları kontrolcü yapabilir, Geri al ile bu rolü kaldırabilir."
+    },
+    "episode-sync": {
+      "eyebrow": "Bölüm değişiklikleri",
+      "title": "Sonraki Bölümü Otomatik Eşitle özelliğini kullanın",
+      "bodyHtml": "<p><strong>Sonraki Bölümü Otomatik Eşitle</strong>, <strong>Ayarlar → Oynatma ve Eşitleme</strong> altında varsayılan olarak etkindir. Desteklenen sitelerde KoalaSync tanınabilir bir bölüm değişikliğini algılar, duraklatır ve katılımcılar aynı bölümü yüklerken bir <strong>Bölüm Lobisi</strong> açar. Lobi hazır olduğunda oynatma birlikte başlar.</p>\n<ul>\n<li>Beklemek istemiyorsanız <strong>Atla ve Yine de Oynat</strong> seçeneğini kullanın.</li>\n<li>Zaman aşımı veya katılımcıların ayrılması lobiyi iptal edebilir; sonrasında manuel seçim ve zorunlu eşitleme kullanın.</li>\n<li>Bu özellik kullanılabilir bölüm başlıklarına bağlıdır. Sıradan tekil videolarda kullanılamaz ve bazı servisler çok az bölüm bilgisi sunar.</li>\n<li>Medya başlıkları için <strong>Gönderme</strong> seçeneğini tercih etmek bölüm lobisi oluşturulmasını engeller. <strong>Bölüm ID’sini gönder</strong>, bir bölüm kimliği algılanabildiğinde tam medya başlığını paylaşmadan bölüm eşleştirmeyi koruyabilir.</li>\n</ul>",
+      "faqAnswer": "Sonraki Bölümü Otomatik Eşitle, Ayarlar → Oynatma ve Eşitleme altında varsayılan olarak etkindir. Desteklenen sitelerde KoalaSync tanınabilir bir bölüm değişikliğini algılar, duraklatır ve katılımcılar aynı bölümü yüklerken bir Bölüm Lobisi açar. Lobi hazır olduğunda oynatma birlikte başlar."
+    },
+    "audio-processing": {
+      "eyebrow": "Yerel ses",
+      "title": "Ses işleme ile kısık ve yüksek sahneleri dengeleyin",
+      "bodyHtml": "<p><strong>Ayarlar → Oynatma ve Eşitleme → Ses işleme</strong> yolunu açın. Ses işleme ve kompresörü etkinleştirin, ardından <strong>Önerilen</strong>, <strong>Dinamik aralık</strong>, <strong>Ses iyileştirme</strong> veya <strong>Yumuşak</strong> gibi bir ön ayarla başlayın. <strong>Özel</strong> seçeneği kompresör kontrollerini gösterir.</p>\n<ul>\n<li>Ses işleme yalnızca tarayıcınızdaki seçili videonuzu etkiler. Odayla paylaşılmaz veya senkronize edilmez.</li>\n<li>Odanın oynatma zamanlamasını değil, ses dinamiğini değiştirir.</li>\n<li>Ekolayzer <strong>Çok yakında</strong> olarak işaretlenmiştir ve şu anda kullanılamaz.</li>\n<li>Bir site oynatıcısını değiştirirse veya ses normal davranmayı bırakırsa sayfayı yenileyin ve sekmeyi yeniden seçin; karşılaştırmak için Ses işlemeyi kapatın.</li>\n</ul>",
+      "faqAnswer": "Ses işleme yalnızca tarayıcınızdaki seçili videonuzu etkiler. Odayla paylaşılmaz veya senkronize edilmez."
+    },
+    "invite-problems": {
+      "eyebrow": "Davet bağlantıları",
+      "title": "Davet açılıyor ama hiçbir şey olmuyor",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Daveti KoalaSync'in kurulu olduğu aynı masaüstü tarayıcı profilinde açın. Başka bir tarayıcıda veya profilde kurulu uzantılar katılım isteğini alamaz.</li>\n<li>KoalaSync'i daveti açtıktan sonra kurduysanız, etkinleştirdiyseniz veya güncellediyseniz uzantının bağlanabilmesi için davet sayfasını bir kez yenileyin.</li>\n<li>KoalaSync'in <code>sync.koalastuff.net</code> üzerinde çalışmasına izin verildiğini doğrulayın. Tarayıcı erişimi engelliyorsa <a class=\"support-link\" href=\"site-access-help\">site erişim kılavuzunu</a> takip edin ve daveti yenileyin.</li>\n<li>Gönderen kişiden KoalaSync'i açıp davet bağlantısını yeniden kopyalamasını isteyin. <code>#</code> işaretinden sonraki hiçbir şeyi silmeden bağlantının tamamını kullanın; bu kısım oda kimlik bilgilerini ve güncel sohbet anahtarını içerir.</li>\n<li>Katılım sayfasının başarılı olduğunu bildirmesini bekleyin. Odaya katılmak bir videoyu otomatik olarak seçmez; sonrasında KoalaSync'i açıp <strong>Senkron</strong> altında yerel video sekmenizi seçin.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Uzantının davet sayfasında algılanması gerekir.</strong>\n<p>KoalaSync kurulu olmasına rağmen sayfa hâlâ kurulum düğmesini gösteriyorsa bunun olağan nedenleri farklı bir tarayıcı profili, engellenmiş site erişimi veya sayfanın uzantı hazır olmadan önce açılmış olmasıdır.</p>\n</div>\n</div>",
+      "faqAnswer": "Daveti KoalaSync'in kurulu olduğu aynı masaüstü tarayıcı profilinde açın. Başka bir tarayıcıda veya profilde kurulu uzantılar katılım isteğini alamaz."
+    },
+    "missing-tab": {
+      "eyebrow": "Sekme listesi",
+      "title": "Video sekmesi görünmüyor",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Video sayfasını açık tutun ve bir kez yenileyin.</li>\n<li>KoalaSync açılır penceresini kapatıp yeniden açın, ardından <strong>Video Seç</strong> bölümünü tekrar kontrol edin.</li>\n<li>KoalaSync <strong>Ayarlar</strong> sekmesini açın ve <strong>Gereksiz Sekmeleri Gizle</strong> seçeneğini kapatın.</li>\n<li>Sekme seçicisine geri dönün. Sekme şimdi görünüyorsa site yanlışlıkla gereksiz olarak filtrelenmiştir.</li>\n<li>Sekme hâlâ görünmüyorsa <a class=\"support-link\" href=\"site-access-help\">site erişim kılavuzunu</a> kullanarak site erişimini doğrulayın.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Hangi alan adının yanlış sınıflandırıldığını bize bildirin.</strong>\n<p>Yanlış bir filtreleme durumunda alan adını, filtre kapatıldığında sekmenin görünüp görünmediğini ve sayfada görünür bir HTML5 videosu bulunup bulunmadığını bildirin. <code>video.example.com</code> gibi bir alan adı genellikle yeterlidir; hesap veya oturum bilgileri içeren özel bir URL yayınlamayın.</p>\n</div>\n</div>",
+      "faqAnswer": "Video sayfasını açık tutun ve bir kez yenileyin."
+    },
+    "video-detection": {
+      "eyebrow": "Video algılama",
+      "title": "Sekme görünüyor ama KoalaSync kullanılabilir bir video bulamıyor",
+      "bodyHtml": "<ul>\n<li>Oturum açma, arama veya medya kütüphanesi sekmesini değil, görünür oynatıcıyı içeren doğru sekmeyi seçin.</li>\n<li>Videoyu bir kez başlatın. Bazı siteler video öğesini yalnızca oynatma başladıktan sonra oluşturur.</li>\n<li>KoalaSync <strong>Durum</strong> sekmesini açın ve <strong>Video Hata Ayıklama Bilgisi</strong> bölümünü inceleyin.</li>\n<li>Rapor <strong>NO VIDEO ELEMENT</strong> diyorsa video sayısını ve Shadow DOM algılanıp algılanmadığını not edin.</li>\n<li>Oynatıcıyı değiştiren diğer uzantıları geçici olarak devre dışı bırakın, ardından sayfayı yenileyip yeniden test edin.</li>\n<li>Korumalı, yoğun biçimde özelleştirilmiş veya HTML5 olmayan oynatıcılar siteye özel destek gerektirebilir.</li>\n</ul>",
+      "faqAnswer": "Oturum açma, arama veya medya kütüphanesi sekmesini değil, görünür oynatıcıyı içeren doğru sekmeyi seçin."
+    },
+    "room-chat": {
+      "eyebrow": "Oda sohbeti",
+      "title": "Sohbet çalışmıyor veya bir kişi göremiyor",
+      "bodyHtml": "<p>Oda sohbeti KoalaSync 3.0.0 sürümünde eklendi. Sohbet mesajı göndermek veya okumak isteyen her katılımcının 3.0.0 veya daha yeni bir sürüme ihtiyacı vardır. Desteklenen 3.0 öncesi sürümler oynatma senkronizasyonunu hâlâ yapabilir, ancak oda sohbetini desteklemez.</p>\n<p>Sohbet isteğe bağlıdır ve seçili video sayfasında görünür. <strong>Ayarlar → Oda Sohbeti</strong> altında sohbeti kayan sohbet balonu veya açık kaplama olarak başlatabilir, sola veya sağa sabitleyebilir, ayırabilir, boyutunu seçebilir, sohbet bildirimlerini yönetebilir ve hızlı tepkileri yalnızca sohbette tutabilir ya da videonun üzerinde de gösterebilirsiniz.</p>\n<ol class=\"support-steps\">\n<li>KoalaSync'i her tarayıcıda güncelleyin. Uzantıyı açın ve sağ üst köşedeki sürümü kontrol edin. Her katılımcının <strong>3.0.0 veya daha yeni</strong> sürüme ihtiyacı vardır.</li>\n<li>Güncellemeden sonra oda kurucusu eski odadan ayrılmalı ve <strong>Yeni Oda Oluştur</strong> düğmesine tıklamalıdır. Bu işlem yeni bir sohbet şifreleme anahtarı oluşturur ve yeni davet bağlantısına ekler.</li>\n<li>Yeni kopyalanan davet bağlantısını arkadaşlarınıza gönderin. Her arkadaşın eski odadan ayrılıp bu bağlantı üzerinden katılması gerekir ki uzantıları aynı sohbet şifreleme anahtarını alsın.</li>\n<li>Yalnızca oda kimliği ve şifre yazarak katılmayın ve <code>#join:</code> ile başlayan eski bir davet bağlantısını yeniden kullanmayın. İkisi de oynatma senkronizasyonunu bağlayabilir, ancak hiçbiri sohbet anahtarını içermez.</li>\n<li>Her katılımcı kendi yerel video sekmesini seçmeli, ardından <strong>Ayarlar → Oda Sohbeti</strong> bölümünü açıp <strong>Oda sohbetini etkinleştir</strong> seçeneğini açmalıdır. Sohbet uzantının açılır penceresinde değil, seçili video sayfasında görünür.</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>Sohbet yalnızca canlıdır.</strong>\n<p>Sunucu tarafında mesaj geçmişi tutulmaz. Daha sonra katılan biri yalnızca katıldıktan sonra gönderilen mesajları görür. Davet bağlantısını gizli tutun: o odadaki mesajların şifresini çözmek için kullanılan sohbet anahtarını içerir.</p>\n</div>\n</div>",
+      "faqAnswer": "Oda sohbeti KoalaSync 3.0.0 sürümünde eklendi. Sohbet mesajı göndermek veya okumak isteyen her katılımcının 3.0.0 veya daha yeni bir sürüme ihtiyacı vardır. Desteklenen 3.0 öncesi sürümler oynatma senkronizasyonunu hâlâ yapabilir, ancak oda sohbetini desteklemez."
+    },
+    "title-privacy": {
+      "eyebrow": "Başlık gizliliği",
+      "title": "Odanın hangi başlıkları alacağını kontrol edin",
+      "bodyHtml": "<p><strong>Ayarlar → Gizlilik</strong> bölümünü açın. Sekme başlıkları ve medya başlıkları ayrı kontrollere sahiptir:</p>\n<ul>\n<li><strong>Sekme başlığını gönder:</strong> seçili tarayıcı sekmesinin gösterdiği başlığı paylaşır veya gizler.</li>\n<li><strong>Tam başlığı gönder:</strong> oynatıcıdan algılanan medya başlığını paylaşır.</li>\n<li><strong>Bölüm ID’sini gönder:</strong> yalnızca <code>S01E04</code> gibi algılanan bir kimliği paylaşır. Bölüm kimliği algılanamazsa yerine kullanılabilir bir tam başlık gönderilmez.</li>\n<li><strong>Gönderme:</strong> medya başlığını gizler.</li>\n<li><strong>Video bağlantısını paylaş:</strong> varsayılan olarak kapalıdır. Etkinleştirildiğinde odadaki herkes katılımcı listesinde adınıza tıklayarak izlediğiniz sayfayı açabilir. Seçili sekmenin tam adresi, sorgu ve parça dahil, şifreli olarak paylaşılır; adresinde özel belirteçler bulunan sayfalar için etkinleştirmeyin. Yalnızca seçili sekmede algılanmış bir video varken paylaşılır; sekme videosuz bir sayfaya geçtiğinde, ayarı kapattığınızda, sekme değiştirdiğinizde veya odadan ayrıldığınızda geri çekilir. Davetiyenin sohbet anahtarına sahip katılımcılar yalnızca birbirlerinin bağlantılarını görür. Katılımcı listesi her bağlantının hedef ana bilgisayarını gösterir ve KoalaSync önceden seçtiğiniz bir sekmeyi değiştirmeden önce onay ister. Bağlantılar rölenin şifreli sohbet kanalını kullanır; bu desteği olmayan bir rölede ayar hiçbir şey yapmaz ve açılır pencere bunu bildirir.</li>\n</ul>\n<p>Başlık paylaşımını azaltmak otomatik sekme eşleştirmeyi ve bölüm koordinasyonunu daha az bilgilendirici hale getirebilir. Medya başlığı paylaşımını kapatmak Sonraki Bölümü Otomatik Eşitle özelliğinin lobi oluşturmasını da engeller.</p>",
+      "faqAnswer": null
+    },
+    "custom-relay": {
+      "eyebrow": "Özel röle ve kendi kendine barındırma",
+      "title": "Güvendiğiniz bir röleye bağlanın",
+      "bodyHtml": "<p>KoalaSync varsayılan olarak resmi röleyi kullanır. Siz veya güvendiğiniz biri uyumlu bir KoalaSync rölesi çalıştırıyorsa <strong>Oda → Manuel Bağlantı / Gelişmiş</strong> bölümünü açın, <strong>Özel</strong> seçeneğini seçin, WebSocket URL'sini girin ve ardından bir odaya katılın veya oluşturun.</p>\n<ul>\n<li>Herkese açık internetteki bir röle için <code>wss://</code> URL'si kullanın. Düz <code>ws://</code>, <code>localhost</code> üzerindeki yerel testler içindir.</li>\n<li>Bir odadaki tüm katılımcılar aynı röleye bağlanmalıdır. Özel bir rölede oluşturulan davet, güncel KoalaSync istemcileri için o röle adresini içerir.</li>\n<li>Özel bir rölenin operatörü barındırma, günlükleme, veri saklama, güncellemeler ve erişilebilirlikten sorumludur. Resmi rölenin gizlilik politikası üçüncü taraf sunucuları kapsamaz.</li>\n<li>Özel URL reddedilirse veya bağlantı başarısız olursa operatörden tam WebSocket URL'sini doğrulayın. Normal bir web sitesi adresi her zaman röle URL'si değildir.</li>\n</ul>\n<p><a class=\"support-link\" href=\"./#self-hosting\">Kendi kendine barındırma özetine bakın</a>. Kurulum talimatları sunucuyu çalıştıran kişi içindir; normal katılımcıların yalnızca verilen röle URL'sine ihtiyacı vardır.</p>",
+      "faqAnswer": null
+    },
+    "sync-problems": {
+      "eyebrow": "Senkronizasyon",
+      "title": "Herkes bağlı ama oynatma senkronize olmuyor",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Herkesin şu anda desteklenen bir KoalaSync sürümü kullandığından emin olun. Farklı desteklenen sürümler birlikte çalışabilir, ancak isteğe bağlı özellikler herkes için kullanılamayabilir.</li>\n<li>Her katılımcının doğru yerel video sekmesini seçtiğinden emin olun.</li>\n<li>Site erişimini değiştirdikten sonra video sayfasını yenileyin, ardından sekmeyi tekrar seçin.</li>\n<li>Oynat, duraklat ve sarma işlemlerini ayrı ayrı test edip hangi işlemin başarısız olduğunu not edin.</li>\n<li><strong>Durum</strong> sekmesinde <strong>Bağlantı Kesildi</strong> veya <strong>Başarısız</strong> yazıyorsa <strong>TEKRAR DENE</strong> düğmesine tıklayın. Özel bir röle için operatörden URL'yi ve erişilebilirliği doğrulayın.</li>\n<li>KoalaSync <strong>Duplicate Identity</strong> (Mükerrer Kimlik) bildirirse <strong>Ayarlar → Sorun Giderme</strong> bölümünü açıp <strong>Bağlantı Kimliğini Yeniden Oluştur</strong> düğmesine tıklayın.</li>\n<li>Herkes odadan ayrılmadan önce etkilenen her katılımcıdan bir hata ayıklama raporu toplayın.</li>\n</ol>\n<p>Açılır pencerede <strong>Oda artık mevcut değil</strong>, <strong>Geçersiz şifre</strong>, <strong>Oda dolu</strong> veya <strong>Uyumsuz protokol sürümü</strong> gibi belirli bir mesaj görünüyorsa <a class=\"support-link\" href=\"errors\">her hatanın ne anlama geldiğine ve nasıl düzeltileceğine</a> bakın.</p>",
+      "faqAnswer": "Herkesin şu anda desteklenen bir KoalaSync sürümü kullandığından emin olun. Farklı desteklenen sürümler birlikte çalışabilir, ancak isteğe bağlı özellikler herkes için kullanılamayabilir."
+    },
+    "video-access": {
+      "eyebrow": "Video erişimi",
+      "title": "KoalaSync videoyu arkadaşlarıma gönderiyor mu?",
+      "bodyHtml": "<p>Hayır. KoalaSync video içeriğini yayınlamaz, yüklemez, aktarmaz, indirmez veya yeniden dağıtmaz. Yalnızca oynat, duraklat ve sarma gibi işlemleri senkronize tutmak için gereken canlı oda ve oynatma olaylarını gönderir.</p>\n<ul>\n<li>Herkes videoyu kendi tarayıcısında, orijinal web sitesinde yerel olarak izler.</li>\n<li>Her katılımcının web sitesine veya yayın hizmetine kendi geçerli erişimine ihtiyacı vardır.</li>\n<li>KoalaSync abonelikleri, oturum açma gereksinimlerini, DRM'yi, bölgesel kısıtlamaları veya platform kurallarını atlatmaz.</li>\n<li>Video oynatıcı desteklediğinde altyazılar, ses parçaları, tam ekran ve video kalitesi yerel tercihler olarak kalır.</li>\n</ul>",
+      "faqAnswer": "Hayır. KoalaSync video içeriğini yayınlamaz, yüklemez, aktarmaz, indirmez veya yeniden dağıtmaz. Yalnızca oynat, duraklat ve sarma gibi işlemleri senkronize tutmak için gereken canlı oda ve oynatma olaylarını gönderir."
+    },
+    "compatibility": {
+      "eyebrow": "Uyumluluk",
+      "title": "Tarayıcılar, web siteleri ve bilinen sınırlamalar",
+      "bodyHtml": "<p>KoalaSync şu anda bir masaüstü tarayıcı uzantısıdır. Windows, macOS, Linux ve ChromeOS üzerinde Google Chrome, Mozilla Firefox, Microsoft Edge, Opera, Brave, Vivaldi ve diğer uyumlu Chromium tabanlı masaüstü tarayıcıları destekler.</p>\n<ul>\n<li>Şu anda telefonlar veya tabletler için bir KoalaSync mobil uygulaması yoktur.</li>\n<li>Şu anda Safari uzantısı yoktur.</li>\n<li>KoalaSync görünür HTML5 video oynatıcılarını hedefler. Korumalı, özelleştirilmiş, çapraz kökenli veya HTML5 olmayan oynatıcılar KoalaSync'in ihtiyaç duyduğu bilgilerin veya kontrollerin yalnızca bir kısmını sunabilir.</li>\n<li>Projenin uyumluluk matrisi şu anda YouTube, Twitch, Netflix, Emby, Jellyfin, Disney+, Prime Video, Vix, JkAnime, Google Drive ve YummyAnime için oynatma senkronizasyonunun çalıştığını listelemektedir. Daha yeni kayıtlar test tarihini ve uzantı sürümünü içerir; eski kayıtlarda bunlar olmayabilir.</li>\n<li>Google Drive ve YummyAnime, v3.1.2 sürümüyle manuel olarak doğrulandı. İkisi de gerçek videoyu şu anda gömülü oynatıcı çerçeveleri içine yerleştirdiğinden tarayıcı o harici oynatıcı kökenine erişim isteyebilir.</li>\n<li>Başlık ve bölüm desteği değişir: kayıtlı testlerde Netflix kullanılabilir bir medya başlığı sunmaz; Disney+ ve YummyAnime yalnızca kısmi başlıklar sunar; otomatik bölüm senkronizasyonu Emby, Jellyfin ve Vix için kayıtlıdır.</li>\n<li>Plex, Max, Crunchyroll, Vimeo, Dailymotion ve ARD/ZDF şu anda desteklenen veya desteklenmeyen olarak değil, test edilmemiş olarak listelenmektedir.</li>\n<li>Bir servis oynatıcısını, DRM davranışını, sayfa yapısını veya tarayıcı kısıtlamalarını değiştirdiğinde web sitesi uyumluluğu değişebilir.</li>\n</ul>\n<p><a class=\"support-link\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/docs/TESTED_SERVICES.md\" target=\"_blank\" rel=\"noopener\">Güncel test edilen servisler matrisini görüntüle</a></p>",
+      "faqAnswer": "KoalaSync şu anda bir masaüstü tarayıcı uzantısıdır. Windows, macOS, Linux ve ChromeOS üzerinde Google Chrome, Mozilla Firefox, Microsoft Edge, Opera, Brave, Vivaldi ve diğer uyumlu Chromium tabanlı masaüstü tarayıcıları destekler."
+    },
+    "permissions": {
+      "eyebrow": "Gizlilik ve izinler",
+      "title": "Tarayıcı neden bu kadar geniş bir uyarı gösteriyor?",
+      "bodyHtml": "<p>Tarayıcılar KoalaSync'in “tüm web sitelerindeki tüm verilerinizi okuyup değiştirebileceğini” söyleyebilir. Bu ifade geniştir çünkü KoalaSync kısa ve sabit bir liste yerine çok farklı web sitelerindeki video oynatıcılarla çalışmak üzere tasarlanmıştır.</p>\n<p>KoalaSync senkronizasyon betiğini aktif olarak seçtiğiniz video sekmesine ekler. O sekmede video öğesini bulup kontrol etmesi, oynat, duraklat ve sarma işlemlerini senkronize etmesi ve isteğe bağlı oda sohbeti kaplamasını göstermesi gerekir. Açık sekme başlıkları sekme seçiciyi doldurmak için okunur. KoalaSync genel bir gezinme veya izleme geçmişi oluşturmaz.</p>\n<p><a class=\"support-link\" href=\"privacy#extension-permissions\">İzinler ve veri işleme açıklamasının tamamını okuyun</a></p>",
+      "faqAnswer": "Tarayıcılar KoalaSync'in “tüm web sitelerindeki tüm verilerinizi okuyup değiştirebileceğini” söyleyebilir. Bu ifade geniştir çünkü KoalaSync kısa ve sabit bir liste yerine çok farklı web sitelerindeki video oynatıcılarla çalışmak üzere tasarlanmıştır."
+    },
+    "data-handling": {
+      "eyebrow": "Gizlilik",
+      "title": "Tarayıcımdan hangi veriler çıkar?",
+      "bodyHtml": "<p>KoalaSync bir röleye yalnızca siz aktif olarak bir odadayken bağlanır. Bu oturum sırasında röle, katılımcıları bağlamak ve oynatmayı senkronize etmek için gereken verileri geçici olarak işler.</p>\n<ul>\n<li><strong>Oda ve varlık bilgisi:</strong> oda kimliği, bağlantı kimliği (peer ID), görünen ad, bağlantı durumu ve odaya katılmak için gereken bilgiler.</li>\n<li><strong>Oynatma senkronizasyonu:</strong> oynat, duraklat, sarma ve geçerli oynatma konumu gibi işlemler ve durumlar.</li>\n<li><strong>Başlıklar:</strong> sekme veya medya başlıkları, başlık gizliliği ayarlarınıza bağlı olarak oda katılımcılarıyla paylaşılabilir. Sınırlandırılabilir veya kapatılabilir.</li>\n<li><strong>Oda sohbeti:</strong> mesaj metni gönderilmeden önce uzantı içinde şifrelenir. Röle şifreli metni ve iletim meta verilerini alır; sohbet anahtarını veya okunabilir mesaj metnini almaz.</li>\n<li><strong>Yerel olarak saklananlar:</strong> tercihler, geçerli oda kimlik bilgileri ve sohbet anahtarı tarayıcıda saklanır. Sohbet anahtarı röleye gönderilmez. Şifresi çözülmüş sohbet mesajları yalnızca geçerli sayfa kaplamasında tutulur ve tarayıcı depolama alanına yazılmaz.</li>\n<li><strong>Operasyonel günlükler:</strong> röle; IP adresleri, protokol sürümleri, soket veya peer kimlikleri ve kısaltılmış oda kimlikleri gibi teknik bağlantı ve güvenlik bilgilerini kaydedebilir. Saklama süresi sunucu altyapısına ve yapılandırmasına bağlıdır.</li>\n</ul>\n<p>KoalaSync kalıcı bir gezinme, oda, senkronizasyon, sohbet veya izleme geçmişi oluşturmaz. Tarayıcı veya işletim sistemi bildirimleri, kendi ayarlarına göre bildirim metnini saklayabilir.</p>\n<p><a class=\"support-link\" href=\"privacy\">Gizlilik politikasının tamamını okuyun</a></p>",
+      "faqAnswer": "KoalaSync bir röleye yalnızca siz aktif olarak bir odadayken bağlanır. Bu oturum sırasında röle, katılımcıları bağlamak ve oynatmayı senkronize etmek için gereken verileri geçici olarak işler."
+    },
+    "trust": {
+      "eyebrow": "Güven ve doğrulama",
+      "title": "KoalaSync'e neden güvenmeliyim?",
+      "bodyHtml": "<p>Güven yalnızca vaatlere dayanmamalıdır. Resmi GitHub sürümlerinde kullanılan KoalaSync tarayıcı uzantısı, aktarım sunucusu, derleme betikleri, sürüm iş akışı ve Dockerfile, MIT Lisansı kapsamında herkese açıktır.</p>\n<p>GitHub Releases üzerindeki resmi uzantı ZIP dosyaları ve GitHub Container Registry üzerindeki Docker imajları, herkese açık GitHub Actions sürüm iş akışı tarafından oluşturulur. İmzalı SLSA köken doğrulamaları, her çıktının tam özetini (digest) bu depoya, sürüm etiketine, commit'ine ve onu oluşturan iş akışına bağlar.</p>\n<p>KoalaSync'i resmi bir tarayıcı mağazasından kurabilir, GitHub Releases üzerinden Chrome veya Firefox ZIP dosyasını indirebilir, uzantıyı kendiniz derleyebilir veya kendi aktarım sunucunuzu çalıştırabilirsiniz. Manuel ZIP kurulumu, tarayıcınızın geliştirici veya manuel uzantı kurulum sürecini kullanır.</p>\n<div class=\"support-actions support-actions-trust\">\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync\" target=\"_blank\" rel=\"noopener\">Kaynak kodunu görüntüle</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/releases/latest\" target=\"_blank\" rel=\"noopener\">Sürümleri indir</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/.github/workflows/release.yml\" target=\"_blank\" rel=\"noopener\">Sürüm iş akışını görüntüle</a>\n<a class=\"btn btn-secondary\" href=\"./#self-hosting\">Röleyi kendin barındır</a>\n</div>\n<details class=\"support-details\">\n<summary>Gelişmiş: imzalı derleme kökenini doğrula</summary>\n<p>GitHub CLI'yi kurun, sürüm ZIP dosyasını indirin ve şunu çalıştırın:</p>\n<pre><code>gh attestation verify koalasync-chrome.zip \\\n--repo Shik3i/KoalaSync</code></pre>\n<p>Güncel Docker imajını doğrulamak için:</p>\n<pre><code>gh attestation verify oci://ghcr.io/shik3i/koalasync:latest \\\n--repo Shik3i/KoalaSync</code></pre>\n</details>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>Bir doğrulama neyi kanıtlar, neyi kanıtlamaz.</strong>\n<p>Bir doğrulama (attestation), o tam özete sahip GitHub sürüm ZIP dosyasının veya GHCR imajının kaynağını ve derleme iş akışını kanıtlar. Yazılımda hata veya güvenlik açığı olmadığını garanti etmez. Ayrıca bir tarayıcı mağazasından indirilen paketin GitHub sürüm ZIP dosyasıyla bayt bayt aynı olduğunu tek başına kanıtlamaz.</p>\n</div>\n</div>",
+      "faqAnswer": "Güven yalnızca vaatlere dayanmamalıdır. Resmi GitHub sürümlerinde kullanılan KoalaSync tarayıcı uzantısı, aktarım sunucusu, derleme betikleri, sürüm iş akışı ve Dockerfile, MIT Lisansı kapsamında herkese açıktır."
+    },
+    "report-issue": {
+      "eyebrow": "Hâlâ çalışmıyor mu?",
+      "title": "Faydalı bir GitHub hata raporu oluşturun",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>Sorun hâlâ görünürken KoalaSync'i açın ve <strong>Durum</strong> sekmesine geçin. <strong>Bağlantı Durumu</strong>, <strong>Video Hata Ayıklama Bilgisi</strong>, <strong>Tam İşlem Geçmişi</strong> ve son 50 bağlantı günlüğünü kontrol edin.</li>\n<li><strong>Günlükleri Kopyala</strong> düğmesine tıklayın. Kopyalanan hata ayıklama raporu, sorun giderme için ilgili durum, oda, katılımcı, video, işlem ve günlük ayrıntılarını birleştirir.</li>\n<li>KoalaSync GitHub hata raporu formunu açın ve istenirse GitHub'a giriş yapın.</li>\n<li>Sorunu yeniden oluşturan kesin adımları, ne beklediğinizi ve bunun yerine ne olduğunu açıklayın.</li>\n<li>Tarayıcınızı, işletim sisteminizi, KoalaSync sürümünüzü ve etkilenen web sitesini veya alan adını ekleyin.</li>\n<li>Hata ayıklama raporunu yapıştırın, yararlı olacaksa bir ekran görüntüsü ekleyin ve yayınlamadan önce her şeyi gözden geçirin.</li>\n</ol>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>GitHub bildirimleri herkese açıktır.</strong>\n<p>Kopyalanan rapor sayfa başlıklarını ve URL'lerini, peer ve oda kimliklerini, katılımcı adlarını ve özel sunucu URL'sini içerebilir. Özel olan her şeyi kaldırın. Bir davet bağlantısını, oda şifresini, sohbet anahtarını, hesap belirtecini veya özel oturum parametreleri içeren bir URL'yi asla yayınlamayın.</p>\n</div>\n</div>\n<div class=\"support-actions\">\n<a class=\"btn btn-primary\" href=\"https://github.com/Shik3i/KoalaSync/issues/new?template=bug_report.md\" target=\"_blank\" rel=\"noopener\">Hata raporu oluştur</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/issues\" target=\"_blank\" rel=\"noopener\">Mevcut bildirimlerde ara</a>\n</div>",
+      "faqAnswer": null
+    }
+  },
+  "backHome": "KoalaSync'e dön",
+  "privacyBtn": "Gizlilik politikası",
+  "footerRam": "Sohbet veya izleme geçmişi yok. Takip yok. Web sitesi erişim günlükleri 7 gün sonra silinir.",
+  "footerCopy": "MIT Lisansı altında açık kaynak.",
+  "footerHome": "Ana Sayfa",
+  "footerHelp": "Yardım",
+  "footerPrivacy": "Gizlilik",
+  "footerLegal": "Yasal bildirim"
+}

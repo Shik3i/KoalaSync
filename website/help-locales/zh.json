@@ -1,0 +1,246 @@
+{
+  "metaTitle": "KoalaSync 帮助 | 房间、视频同步、音频与故障排除",
+  "metaDesc": "了解如何设置 KoalaSync、创建或加入房间、选择视频、使用同步与主持人控制、配置音频和隐私，以及排查常见问题。",
+  "ogTitle": "KoalaSync 帮助",
+  "ogDesc": "涵盖房间、视频选择、同步、主持人控制、剧集切换、音频、聊天、隐私、兼容性与故障排除的用户指南。",
+  "headline": "KoalaSync 帮助：房间、视频同步、音频与故障排除",
+  "schemaDesc": "关于设置 KoalaSync、创建和加入房间、选择视频、使用同步和主持人控制、配置音频和隐私以及诊断问题的帮助文档。",
+  "breadcrumbHelp": "帮助",
+  "skipLink": "跳至帮助主题",
+  "ariaHome": "KoalaSync 首页",
+  "ariaPrimaryNav": "主导航",
+  "navHome": "首页",
+  "navPrivacy": "隐私",
+  "navTutorial": "教程",
+  "ariaThemeToggle": "切换浅色或深色主题",
+  "ariaMenu": "切换导航菜单",
+  "ariaLangSelect": "选择语言",
+  "heroStatus": "帮助中心",
+  "h1": "KoalaSync 帮助与故障排除",
+  "heroLead": "跟着设置指南开启你的第一次一起看片，或者直接跳转到房间、视频选择、同步、主持人控制、剧集切换、音频、聊天、兼容性、隐私、自托管和故障排除的说明。",
+  "sectionTitle": "选择帮助主题",
+  "groups": [
+    {
+      "title": "开始一起观看",
+      "desc": "安装 KoalaSync、加入房间并选择你的视频。",
+      "ariaLabel": "连接指南帮助",
+      "links": [
+        {
+          "href": "#first-setup",
+          "text": "首次设置"
+        },
+        {
+          "href": "#rooms",
+          "text": "创建或加入房间"
+        },
+        {
+          "href": "#select-video",
+          "text": "选择要同步的视频"
+        }
+      ]
+    },
+    {
+      "title": "播放与房间控制",
+      "desc": "使用同步功能、主持人权限和剧集切换。",
+      "ariaLabel": "播放与房间控制帮助",
+      "links": [
+        {
+          "href": "#sync-controls",
+          "text": "同步与强制同步"
+        },
+        {
+          "href": "#host-control",
+          "text": "主持人控制与协管"
+        },
+        {
+          "href": "#episode-sync",
+          "text": "自动同步下一集"
+        }
+      ]
+    },
+    {
+      "title": "功能与设置",
+      "desc": "配置本地音频、聊天、标题共享和中继服务器。",
+      "ariaLabel": "KoalaSync 使用帮助",
+      "links": [
+        {
+          "href": "#audio-processing",
+          "text": "音频处理"
+        },
+        {
+          "href": "#room-chat",
+          "text": "房间聊天"
+        },
+        {
+          "href": "#title-privacy",
+          "text": "标题隐私"
+        },
+        {
+          "href": "#custom-relay",
+          "text": "自定义中继与自托管"
+        }
+      ]
+    },
+    {
+      "title": "兼容性与故障排除",
+      "desc": "解决访问权限、视频检测、连接和同步问题。",
+      "ariaLabel": "兼容性与故障排除帮助",
+      "links": [
+        {
+          "href": "#compatibility",
+          "text": "浏览器、网站与限制"
+        },
+        {
+          "href": "#permissions",
+          "text": "隐私与浏览器权限"
+        },
+        {
+          "href": "#invite-problems",
+          "text": "邀请链接问题"
+        },
+        {
+          "href": "#video-detection",
+          "text": "视频检测问题"
+        },
+        {
+          "href": "errors",
+          "text": "错误提示与解决方法"
+        },
+        {
+          "href": "#report-issue",
+          "text": "调试报告与错误反馈"
+        }
+      ]
+    }
+  ],
+  "sections": {
+    "first-setup": {
+      "eyebrow": "首次设置",
+      "title": "安装 KoalaSync 并准备浏览器",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>从 Chrome、Firefox 或 Edge 官方商店安装 KoalaSync。如需更快捷访问，可将 KoalaSync 图标固定到浏览器工具栏。</li>\n<li>每位参与者都需要在各自受支持的桌面浏览器中安装 KoalaSync，并具备访问该视频网站的权限。</li>\n<li>打开扩展一次。简短的引导教程会指向<strong>房间</strong>、<strong>同步</strong>和<strong>设置</strong>标签页；之后你可以在<strong>设置 → 故障排除</strong>中重新启动教程。</li>\n<li>在<strong>设置 → 个人资料与外观</strong>中设置一个易于辨认的用户名，它会显示给房间里的其他成员。</li>\n<li>打开视频网站。如果浏览器询问是否允许 KoalaSync 访问该网站，请选择允许并刷新页面。</li>\n</ol>\n<p>KoalaSync 不提供也不传输视频流。每位参与者都在本地打开相同内容，由 KoalaSync 协调播放控制。</p>",
+      "faqAnswer": "KoalaSync 不提供也不传输视频流。每位参与者都在本地打开相同内容，由 KoalaSync 协调播放控制。"
+    },
+    "rooms": {
+      "eyebrow": "房间与邀请",
+      "title": "创建房间或加入好友的房间",
+      "bodyHtml": "<h3>创建并邀请</h3>\n<ol class=\"support-steps\">\n<li>打开 KoalaSync，选择<strong>房间</strong>。</li>\n<li>点击<strong>创建新房间</strong>。默认情况下，KoalaSync 会自动将新的邀请链接复制到剪贴板。</li>\n<li>请仅将完整邀请链接分享给预期的参与者。<code>#</code> 后面的部分包含房间凭据和加密聊天所需的密钥。</li>\n<li>加入后，可以通过参与者列表确认谁已连接。</li>\n</ol>\n<h3>加入</h3>\n<p>请在安装了 KoalaSync 的同一个桌面浏览器配置文件中打开邀请链接。加入页面会将房间设置传递给扩展。你也可以使用<strong>手动连接/高级</strong>输入房间 ID 和可选密码，或选择公共房间，但手动加入和旧方式加入不会提供当前的聊天密钥。</p>\n<p>在你离开或更换房间之前，房间凭据会保存在本地。观看结束后请点击<strong>离开房间</strong>。</p>",
+      "faqAnswer": null
+    },
+    "select-video": {
+      "eyebrow": "视频选择",
+      "title": "选择本地视频标签页",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>打开想看的视频并先播放一次，确保播放器已加载完成。</li>\n<li>打开 KoalaSync，选择<strong>同步</strong>，然后在<strong>选择视频</strong>下选中对应的浏览器标签页。</li>\n<li>每位参与者都需要选择自己的本地视频标签页。你的选择不会替他人选中或打开任何标签页。</li>\n<li>高亮显示的匹配标题仅供参考，并不代表绝对一致。同步前请自行确认剧集或视频内容。</li>\n</ol>\n<p><strong>隐藏杂乱标签</strong>会从列表中隐藏可能不含视频的标签页。如果找不到正确的标签页，请在<strong>设置 → 播放与同步</strong>中关闭此选项。</p>",
+      "faqAnswer": null
+    },
+    "sync-controls": {
+      "eyebrow": "同步与控制",
+      "title": "播放、暂停、跳转和强制同步",
+      "bodyHtml": "<p>当房间控制对所有人开放时，你在所选播放器上的操作以及弹窗中的<strong>播放</strong>和<strong>暂停</strong>按钮都会发送给整个房间。<strong>上次活动状态</strong>会显示最近的房间操作。</p>\n<ul>\n<li><strong>跳转到其他：</strong>将你所选的视频跳转到其他参与者报告的当前进度。需要至少有一位其他参与者提供了可用的播放时间。</li>\n<li><strong>跳到我这里：</strong>以你所选视频的当前时间为目标，让房间里的所有人都同步到你的位置。</li>\n<li><strong>同步：</strong>将所选的强制同步模式作为整个房间的协同操作执行。当常规播放、暂停或跳转导致有人掉队时可以使用。</li>\n</ul>\n<p>强制同步无法解决视频不一致、缺少网站权限、播放器未加载或网站拦截播放操作等问题。请先确认所有人都选择了正确的内容。</p>",
+      "faqAnswer": "当房间控制对所有人开放时，你在所选播放器上的操作以及弹窗中的播放和暂停按钮都会发送给整个房间。上次活动状态会显示最近的房间操作。"
+    },
+    "host-control": {
+      "eyebrow": "主持人与协管",
+      "title": "选择谁可以控制房间",
+      "bodyHtml": "<p>创建房间的人是主持人。在<strong>房间 → 主持人控制</strong>下，主持人可以开启<strong>仅我可以控制播放</strong>。之后主持人可以点击单个参与者旁边的<strong>授予控制权</strong>将其设为控制者，也可以点击<strong>撤销</strong>取消该权限。</p>\n<ul>\n<li>主持人和获得授权的控制者可以通过播放、暂停、跳转、强制同步以及剧集大厅操作来控制整个共享房间。</li>\n<li>与主持人控制冲突的访客操作可能仅会短暂影响该访客的本地播放器，随后 KoalaSync 会恢复共享状态。</li>\n<li>访客可以选择<strong>自己单独观看</strong>进入<strong>单独</strong>模式。在访客点击<strong>重新同步</strong>之前，主持人的命令会在本地被忽略。</li>\n<li>如果主持人离开而房间里仍有其他人，另一位参与者会成为主持人，控制权也会恢复给所有人。</li>\n</ul>",
+      "faqAnswer": "创建房间的人是主持人。在房间 → 主持人控制下，主持人可以开启仅我可以控制播放。之后主持人可以点击单个参与者旁边的授予控制权将其设为控制者，也可以点击撤销取消该权限。"
+    },
+    "episode-sync": {
+      "eyebrow": "剧集切换",
+      "title": "使用自动同步下一集",
+      "bodyHtml": "<p><strong>自动同步下一集</strong>在<strong>设置 → 播放与同步</strong>下默认开启。在受支持的网站上，KoalaSync 检测到可识别的剧集变化后会先暂停，并打开<strong>剧集大厅</strong>等待大家加载同一集。所有人准备就绪后将同时开始播放。</p>\n<ul>\n<li>如果不想等待，可以点击<strong>仍然跳过并播放</strong>。</li>\n<li>超时或参与者离开可能会取消大厅；之后请手动选择剧集并使用强制同步。</li>\n<li>此功能依赖可用的剧集标题。普通的单个视频不支持该功能，部分服务提供的剧集信息也不够完整。</li>\n<li>将媒体标题设为<strong>不发送</strong>会阻止创建剧集大厅。当可以检测到剧集 ID 时，选择<strong>发送剧集 ID</strong>可在不分享完整媒体标题的情况下保留剧集匹配能力。</li>\n</ul>",
+      "faqAnswer": "自动同步下一集在设置 → 播放与同步下默认开启。在受支持的网站上，KoalaSync 检测到可识别的剧集变化后会先暂停，并打开剧集大厅等待大家加载同一集。所有人准备就绪后将同时开始播放。"
+    },
+    "audio-processing": {
+      "eyebrow": "本地音频",
+      "title": "使用音频处理平衡轻声与响亮场景",
+      "bodyHtml": "<p>打开<strong>设置 → 播放与同步 → 音频处理</strong>。开启音频处理和压缩器后，可先尝试<strong>推荐</strong>、<strong>动态范围</strong>、<strong>声音增强</strong>或<strong>平滑</strong>等预设。选择<strong>自定义</strong>后会显示压缩器详细参数。</p>\n<ul>\n<li>音频处理仅影响你浏览器中所选的视频，不会在房间内共享或同步。</li>\n<li>它只改变音频动态效果，不会改变房间的播放时间轴。</li>\n<li>均衡器目前标注为<strong>即将推出</strong>，暂不可用。</li>\n<li>如果网站替换了播放器或声音异常，请刷新页面并重新选择标签页；也可以关闭音频处理进行对比排查。</li>\n</ul>",
+      "faqAnswer": "音频处理仅影响你浏览器中所选的视频，不会在房间内共享或同步。"
+    },
+    "invite-problems": {
+      "eyebrow": "邀请链接",
+      "title": "邀请页面打开了，但没有任何反应",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>请在安装了 KoalaSync 的同一个桌面浏览器配置文件中打开邀请链接。其他浏览器或配置文件中的扩展无法接收加入请求。</li>\n<li>如果你是在打开邀请页面之后才安装、启用或更新 KoalaSync 的，请刷新一次邀请页面，让扩展与页面建立连接。</li>\n<li>确认 KoalaSync 已被允许在 <code>sync.koalastuff.net</code> 上运行。如果浏览器阻止了访问，请先按<a class=\"support-link\" href=\"site-access-help\">网站访问权限指南</a>操作，再刷新邀请页面。</li>\n<li>请发送者打开 KoalaSync 重新复制邀请链接。请使用完整链接，不要删除 <code>#</code> 后面的任何内容，这部分包含房间凭据和当前的聊天密钥。</li>\n<li>等待加入页面提示成功。加入房间不会自动选中视频，之后请打开 KoalaSync 并在<strong>同步</strong>下选择你的本地视频标签页。</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>邀请页面必须能检测到扩展。</strong>\n<p>如果你已经安装了 KoalaSync，页面却仍显示安装按钮，常见原因包括使用了不同的浏览器配置文件、网站访问被阻止，或页面在扩展可用前就已打开。</p>\n</div>\n</div>",
+      "faqAnswer": "请在安装了 KoalaSync 的同一个桌面浏览器配置文件中打开邀请链接。其他浏览器或配置文件中的扩展无法接收加入请求。"
+    },
+    "missing-tab": {
+      "eyebrow": "标签页列表",
+      "title": "找不到视频标签页",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>保持视频页面打开并刷新一次。</li>\n<li>关闭后重新打开 KoalaSync 弹窗，再次检查<strong>选择视频</strong>。</li>\n<li>打开 KoalaSync 的<strong>设置</strong>，关闭<strong>隐藏杂乱标签</strong>。</li>\n<li>返回标签页选择器。如果此时可以看到该标签页，说明该网站被误过滤为杂乱标签了。</li>\n<li>如果仍然缺失，请参考<a class=\"support-link\" href=\"site-access-help\">网站访问权限指南</a>检查网站权限。</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>请告诉我们哪个域名被误判了。</strong>\n<p>遇到误过滤时，请反馈域名、关闭过滤后标签页是否出现，以及页面中是否包含可见的 HTML5 视频。通常提供像 <code>video.example.com</code> 这样的域名即可；请勿公开包含账号或会话信息的私人网址。</p>\n</div>\n</div>",
+      "faqAnswer": "保持视频页面打开并刷新一次。"
+    },
+    "video-detection": {
+      "eyebrow": "视频检测",
+      "title": "标签页已出现，但 KoalaSync 找不到可用视频",
+      "bodyHtml": "<ul>\n<li>请选择真正包含可见播放器的标签页，而不是登录页、搜索页或媒体库页面。</li>\n<li>先播放一次视频。部分网站只有在开始播放后才会创建视频元素。</li>\n<li>打开 KoalaSync 的<strong>状态</strong>标签页，查看<strong>视频调试信息</strong>。</li>\n<li>如果报告显示 <strong>NO VIDEO ELEMENT</strong>，请记下视频数量以及是否检测到 Shadow DOM。</li>\n<li>暂时禁用其他会修改播放器的扩展，然后刷新页面重新测试。</li>\n<li>受保护、深度定制或非 HTML5 播放器可能需要针对网站单独适配支持。</li>\n</ul>",
+      "faqAnswer": "请选择真正包含可见播放器的标签页，而不是登录页、搜索页或媒体库页面。"
+    },
+    "room-chat": {
+      "eyebrow": "房间聊天",
+      "title": "聊天无法使用，或有人看不到聊天",
+      "bodyHtml": "<p>房间聊天在 KoalaSync 3.0.0 中引入。所有想要发送或查看聊天消息的参与者都需要 3.0.0 或更高版本。受支持的 3.0 之前版本可能仍可同步播放，但不支持房间聊天。</p>\n<p>聊天是可选功能，显示在所选视频页面上。在<strong>设置 → 房间聊天</strong>下，你可以选择以悬浮聊天气泡或打开浮层启动、停靠在左侧或右侧、浮动显示、调整大小、控制聊天通知，以及将快捷回应仅显示在聊天中或同时飘落在视频上。</p>\n<ol class=\"support-steps\">\n<li>更新所有浏览器上的 KoalaSync。打开扩展并查看右上角的版本号，每位参与者都需要 <strong>3.0.0 或更高版本</strong>。</li>\n<li>更新后，房间创建者应离开旧房间并点击<strong>创建新房间</strong>。这会生成一个新的聊天加密密钥并包含在新的邀请链接中。</li>\n<li>将新复制的邀请链接发给好友。每位好友都必须先离开旧房间，再通过该链接加入，以便他们的扩展收到相同的聊天加密密钥。</li>\n<li>不要仅输入房间 ID 和密码加入，也不要复用以 <code>#join:</code> 开头的旧邀请链接。这两种方式都可以连接播放同步，但都不包含聊天密钥。</li>\n<li>每位参与者必须先选择本地视频标签页，然后打开<strong>设置 → 房间聊天</strong>并开启<strong>启用房间聊天</strong>。聊天会显示在所选视频页面上，而不是扩展弹窗内。</li>\n</ol>\n<div class=\"support-callout\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">i</span>\n<div>\n<strong>聊天仅实时有效。</strong>\n<p>服务器不保存任何消息历史。后来加入的人只能看到自己加入之后发送的消息。请妥善保管邀请链接：其中包含用于解密该房间消息的聊天密钥。</p>\n</div>\n</div>",
+      "faqAnswer": "房间聊天在 KoalaSync 3.0.0 中引入。所有想要发送或查看聊天消息的参与者都需要 3.0.0 或更高版本。受支持的 3.0 之前版本可能仍可同步播放，但不支持房间聊天。"
+    },
+    "title-privacy": {
+      "eyebrow": "标题隐私",
+      "title": "控制向房间共享哪些标题",
+      "bodyHtml": "<p>打开<strong>设置 → 隐私设置</strong>。标签页标题和媒体标题分别独立控制：</p>\n<ul>\n<li><strong>发送标签页标题：</strong>共享或不共享所选浏览器标签页显示的标题。</li>\n<li><strong>发送完整标题：</strong>共享从播放器检测到的媒体标题。</li>\n<li><strong>发送剧集 ID：</strong>仅共享检测到的编号，例如 <code>S01E04</code>。如果未能检测到剧集 ID，不会用完整标题替代发送。</li>\n<li><strong>不发送：</strong>不发送媒体标题。</li>\n<li><strong>分享视频链接：</strong>默认关闭。开启后，房间里的所有人都可以点击参与者列表中的你的名字来打开你正在观看的页面。所选标签页的完整网址（包括查询参数和片段）会以加密方式共享；如果页面网址包含私密令牌，请勿开启此功能。链接仅在所选标签页检测到视频期间共享，当标签页切换到无视频页面、你关闭该选项、切换标签页或离开房间时会自动撤回。只有持有邀请链接中聊天密钥的参与者才能互相看到链接。参与者列表会显示每个链接的目标主机名，并且在替换你已选中的标签页之前，KoalaSync 会先请求确认。链接通过中继的加密聊天通道传输；如果中继不支持该通道，此设置不会生效，弹窗中也会有相应提示。</li>\n</ul>\n<p>减少标题共享可能会降低自动标签页匹配和剧集协调的准确度。禁用媒体标题共享也会导致“自动同步下一集”无法创建剧集大厅。</p>",
+      "faqAnswer": null
+    },
+    "custom-relay": {
+      "eyebrow": "自定义中继与自托管",
+      "title": "连接到你信任的中继服务器",
+      "bodyHtml": "<p>KoalaSync 默认使用官方中继服务器。如果你或你信任的人运营着兼容的 KoalaSync 中继服务器，请打开<strong>房间 → 手动连接/高级</strong>，选择<strong>自定义</strong>，输入其 WebSocket URL，然后加入或创建房间。</p>\n<ul>\n<li>公网上的中继服务器请使用 <code>wss://</code> 地址。明文 <code>ws://</code> 仅适用于在 <code>localhost</code> 上进行本地测试。</li>\n<li>同一个房间的所有参与者必须连接到同一个中继服务器。在自定义中继上创建的邀请链接会为新版 KoalaSync 客户端附带该中继地址。</li>\n<li>自定义中继的托管、日志、数据保留、更新与可用性均由其运营者控制。官方中继的隐私政策不适用于第三方实例。</li>\n<li>如果自定义 URL 被拒绝或连接失败，请向运营者确认完整的 WebSocket URL。普通网站地址不一定就是中继地址。</li>\n</ul>\n<p><a class=\"support-link\" href=\"./#self-hosting\">查看自托管概述</a>。部署说明面向服务器运营者；普通参与者只需使用对方提供的中继地址即可。</p>",
+      "faqAnswer": null
+    },
+    "sync-problems": {
+      "eyebrow": "同步",
+      "title": "所有人都已连接，但播放没有同步",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>确保所有人都使用当前受支持的 KoalaSync 版本。不同的受支持版本可以协同工作，但部分可选功能可能无法对所有人都可用。</li>\n<li>确认每位参与者都选择了正确的本地视频标签页。</li>\n<li>更改网站访问权限后，请刷新视频页面并重新选择标签页。</li>\n<li>分别测试播放、暂停和跳转，记下具体是哪个操作失败。</li>\n<li>如果<strong>状态</strong>标签页显示<strong>已断开连接</strong>或<strong>失败</strong>，请点击<strong>重试</strong>。如果使用自定义中继，请与运营者确认其 URL 和运行状态。</li>\n<li>如果 KoalaSync 提示<strong>重复身份</strong>，请打开<strong>设置 → 故障排除</strong>并点击<strong>再生Peer ID</strong>。</li>\n<li>在任何人离开房间之前，先从每位受影响的参与者处收集调试报告。</li>\n</ol>\n<p>如果弹窗显示具体错误信息，例如<strong>房间已不存在</strong>、<strong>密码无效</strong>、<strong>房间已满</strong>或<strong>协议版本不兼容</strong>，请参阅<a class=\"support-link\" href=\"errors\">各错误含义与修复方法</a>。</p>",
+      "faqAnswer": "确保所有人都使用当前受支持的 KoalaSync 版本。不同的受支持版本可以协同工作，但部分可选功能可能无法对所有人都可用。"
+    },
+    "video-access": {
+      "eyebrow": "视频访问",
+      "title": "KoalaSync 会把视频发给我的朋友吗？",
+      "bodyHtml": "<p>不会。KoalaSync 不会流式传输、上传、代理、下载或再分发任何视频内容。它只发送用于同步播放、暂停和跳转等操作的实时房间与播放事件。</p>\n<ul>\n<li>每个人都在各自浏览器中直接通过原网站本地观看视频。</li>\n<li>每位参与者都需要拥有对该网站或流媒体服务的有效访问权限。</li>\n<li>KoalaSync 不会绕过订阅、登录、DRM、地区限制或平台规则。</li>\n<li>如果视频播放器支持，字幕、音轨、全屏和清晰度均保持为各自本地的选择。</li>\n</ul>",
+      "faqAnswer": "不会。KoalaSync 不会流式传输、上传、代理、下载或再分发任何视频内容。它只发送用于同步播放、暂停和跳转等操作的实时房间与播放事件。"
+    },
+    "compatibility": {
+      "eyebrow": "兼容性",
+      "title": "浏览器、网站与已知限制",
+      "bodyHtml": "<p>KoalaSync 目前是一款桌面浏览器扩展。它支持 Windows、macOS、Linux 和 ChromeOS 上的 Google Chrome、Mozilla Firefox、Microsoft Edge、Opera、Brave、Vivaldi 以及其他兼容的 Chromium 内核桌面浏览器。</p>\n<ul>\n<li>目前没有适用于手机或平板的 KoalaSync 移动应用。</li>\n<li>目前没有 Safari 扩展。</li>\n<li>KoalaSync 面向可见的 HTML5 视频播放器。受保护、深度定制、跨源或非 HTML5 播放器可能只暴露 KoalaSync 所需的部分信息或控制接口。</li>\n<li>项目的兼容性列表中目前记录为可正常同步播放的服务包括：YouTube、Twitch、Netflix、Emby、Jellyfin、Disney+、Prime Video、Vix、JkAnime、Google Drive 和 YummyAnime。较新的记录包含测试日期与扩展版本，较早的条目可能没有。</li>\n<li>Google Drive 和 YummyAnime 已在 v3.1.2 下完成人工验证。两者目前都将实际视频放在嵌入式播放器框架内，因此浏览器可能会请求访问该外部播放器来源的权限。</li>\n<li>标题和剧集支持因服务而异：在已记录的测试中，Netflix 不暴露可用的媒体标题；Disney+ 和 YummyAnime 仅暴露部分标题；Emby、Jellyfin 和 Vix 已记录支持自动剧集同步。</li>\n<li>Plex、Max、Crunchyroll、Vimeo、Dailymotion 和 ARD/ZDF 目前列为未测试，既不表示支持也不表示不支持。</li>\n<li>当服务修改其播放器、DRM 行为、页面结构或浏览器限制时，网站兼容性可能会发生变化。</li>\n</ul>\n<p><a class=\"support-link\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/docs/TESTED_SERVICES.md\" target=\"_blank\" rel=\"noopener\">查看最新的已测试服务列表</a></p>",
+      "faqAnswer": "KoalaSync 目前是一款桌面浏览器扩展。它支持 Windows、macOS、Linux 和 ChromeOS 上的 Google Chrome、Mozilla Firefox、Microsoft Edge、Opera、Brave、Vivaldi 以及其他兼容的 Chromium 内核桌面浏览器。"
+    },
+    "permissions": {
+      "eyebrow": "隐私与权限",
+      "title": "为什么浏览器会显示这么宽泛的权限警告？",
+      "bodyHtml": "<p>浏览器可能会提示 KoalaSync 可以“读取和更改你在所有网站上的所有数据”。这一提示范围较广，是因为 KoalaSync 设计为可在许多不同网站的视频播放器上工作，而不是仅限于少数固定网站列表。</p>\n<p>KoalaSync 仅会在你主动选择的视频标签页中注入同步脚本。在该标签页中，它需要查找并控制视频元素、同步播放/暂停/跳转，并显示可选的房间聊天浮层。读取已打开标签页的标题仅用于填充标签页选择列表。KoalaSync 不会生成常规的浏览历史或观看历史。</p>\n<p><a class=\"support-link\" href=\"privacy#extension-permissions\">阅读完整的权限与数据处理说明</a></p>",
+      "faqAnswer": "浏览器可能会提示 KoalaSync 可以“读取和更改你在所有网站上的所有数据”。这一提示范围较广，是因为 KoalaSync 设计为可在许多不同网站的视频播放器上工作，而不是仅限于少数固定网站列表。"
+    },
+    "data-handling": {
+      "eyebrow": "隐私",
+      "title": "哪些数据会离开我的浏览器？",
+      "bodyHtml": "<p>KoalaSync 仅在你身处房间内时才会连接到中继服务器。在此会话期间，中继会临时处理用于连接参与者并同步播放的数据。</p>\n<ul>\n<li><strong>房间与在线状态：</strong>房间 ID、Peer ID、显示名称、连接状态以及加入房间所需的信息。</li>\n<li><strong>播放同步：</strong>播放、暂停、跳转和当前播放位置等操作与状态。</li>\n<li><strong>标题：</strong>根据你的标题隐私设置，标签页标题或媒体标题可能会共享给房间参与者。你可以限制或禁用它们。</li>\n<li><strong>房间聊天：</strong>消息正文在发送前已在扩展内加密。中继服务器只接收密文和投递元数据，不会接收聊天密钥或可读的消息内容。</li>\n<li><strong>本地存储：</strong>偏好设置、当前房间凭据和聊天密钥存储在浏览器本地。聊天密钥不会发送到中继服务器。解密后的聊天消息仅保留在当前页面的浮层中，不会写入浏览器存储。</li>\n<li><strong>运维日志：</strong>中继服务器可能会记录技术性的连接与安全信息，例如 IP 地址、协议版本、套接字或对等节点标识符以及缩短后的房间标识符。保留期限取决于服务器基础设施和配置。</li>\n</ul>\n<p>KoalaSync 不会创建持久化的浏览、房间、同步、聊天或观看历史。浏览器或操作系统的通知可能会根据其自身设置保留通知文本。</p>\n<p><a class=\"support-link\" href=\"privacy\">阅读完整隐私政策</a></p>",
+      "faqAnswer": "KoalaSync 仅在你身处房间内时才会连接到中继服务器。在此会话期间，中继会临时处理用于连接参与者并同步播放的数据。"
+    },
+    "trust": {
+      "eyebrow": "信任与验证",
+      "title": "为什么要信任 KoalaSync？",
+      "bodyHtml": "<p>信任不应仅依赖于承诺。用于官方 GitHub 发布的 KoalaSync 浏览器扩展、中继服务器、构建脚本、发布工作流和 Dockerfile 均基于 MIT 许可证开源。</p>\n<p>GitHub Releases 上的官方扩展 ZIP 以及 GitHub Container Registry 上的 Docker 镜像均由公开的 GitHub Actions 发布工作流构建。经过签名的 SLSA 构建来源证明（attestation）将每个产物的精确摘要关联到此仓库、其发布标签和提交，以及构建它的工作流。</p>\n<p>你可以从官方浏览器商店安装 KoalaSync，从 GitHub Releases 下载 Chrome 或 Firefox ZIP 包，自行构建扩展，或运行你自己的中继服务器。手动安装 ZIP 需要使用浏览器的开发者模式或手动安装扩展流程。</p>\n<div class=\"support-actions support-actions-trust\">\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync\" target=\"_blank\" rel=\"noopener\">查看源代码</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/releases/latest\" target=\"_blank\" rel=\"noopener\">下载发布版本</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/blob/main/.github/workflows/release.yml\" target=\"_blank\" rel=\"noopener\">查看发布工作流</a>\n<a class=\"btn btn-secondary\" href=\"./#self-hosting\">自托管中继服务器</a>\n</div>\n<details class=\"support-details\">\n<summary>高级：验证已签名的构建来源</summary>\n<p>安装 GitHub CLI，下载发布 ZIP 后运行：</p>\n<pre><code>gh attestation verify koalasync-chrome.zip \\\n--repo Shik3i/KoalaSync</code></pre>\n<p>要验证当前的 Docker 镜像：</p>\n<pre><code>gh attestation verify oci://ghcr.io/shik3i/koalasync:latest \\\n--repo Shik3i/KoalaSync</code></pre>\n</details>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>来源证明能证明什么，不能证明什么。</strong>\n<p>来源证明可验证拥有该精确摘要的 GitHub 发布 ZIP 或 GHCR 镜像的出处与构建工作流。它不能保证软件完全没有错误或漏洞，也不能单独证明从浏览器商店下载的安装包与 GitHub 发布 ZIP 在字节上完全一致。</p>\n</div>\n</div>",
+      "faqAnswer": "信任不应仅依赖于承诺。用于官方 GitHub 发布的 KoalaSync 浏览器扩展、中继服务器、构建脚本、发布工作流和 Dockerfile 均基于 MIT 许可证开源。"
+    },
+    "report-issue": {
+      "eyebrow": "仍未解决？",
+      "title": "提交有价值的 GitHub Issue",
+      "bodyHtml": "<ol class=\"support-steps\">\n<li>在问题仍然出现时打开 KoalaSync 并切换到<strong>状态</strong>标签页。检查<strong>连接状态</strong>、<strong>视频调试信息</strong>、<strong>完整的行动历史</strong>以及最近 50 条连接日志。</li>\n<li>点击<strong>复制日志</strong>。复制的调试报告汇集了用于排查问题的状态、房间、参与者、视频、操作和日志详情。</li>\n<li>打开 KoalaSync 的 GitHub 错误报告表单，并在提示时登录 GitHub。</li>\n<li>描述复现问题的具体步骤、你的预期结果以及实际发生的情况。</li>\n<li>补充你的浏览器、操作系统、KoalaSync 版本以及受影响的网站或域名。</li>\n<li>粘贴调试报告，如有帮助可附上截图，并在发布前仔细检查所有内容。</li>\n</ol>\n<div class=\"support-callout support-callout-warning\" role=\"note\">\n<span class=\"support-callout-icon\" aria-hidden=\"true\">!</span>\n<div>\n<strong>GitHub Issue 是公开的。</strong>\n<p>复制的报告可能包含页面标题和 URL、对等节点和房间标识符、参与者名称以及自定义服务器 URL。请删除任何隐私信息。切勿公开邀请链接、房间密码、聊天密钥、账号令牌或包含私密会话参数的 URL。</p>\n</div>\n</div>\n<div class=\"support-actions\">\n<a class=\"btn btn-primary\" href=\"https://github.com/Shik3i/KoalaSync/issues/new?template=bug_report.md\" target=\"_blank\" rel=\"noopener\">创建错误报告</a>\n<a class=\"btn btn-secondary\" href=\"https://github.com/Shik3i/KoalaSync/issues\" target=\"_blank\" rel=\"noopener\">搜索已有问题</a>\n</div>",
+      "faqAnswer": null
+    }
+  },
+  "backHome": "返回 KoalaSync",
+  "privacyBtn": "隐私政策",
+  "footerRam": "不保存聊天或观看历史。不跟踪。网站访问日志会在 7 天后删除。",
+  "footerCopy": "根据 MIT 许可证开源。",
+  "footerHome": "首页",
+  "footerHelp": "帮助",
+  "footerPrivacy": "隐私",
+  "footerLegal": "法律声明"
+}

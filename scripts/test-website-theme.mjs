@@ -186,7 +186,8 @@ if (!llmsText.includes('[Help Center](https://sync.koalastuff.net/help)')
   throw new Error('llms.txt must expose the Help Center and website-access guide');
 }
 if (!websiteBuild.includes("['log', '-1', '--format=%cs', '--', ...sourceFiles]")
-    || !websiteBuild.includes("lastmod(['website/help.html', 'website/styles/support.css', 'website/app.js'])")
+    || !websiteBuild.includes("['website/help.html', 'website/styles/support.css', 'website/app.js']")
+    || !websiteBuild.includes('website/help-locales/${lang.code}.json')
     || !websiteBuild.includes("lastmod(['website/site-access-help.html', 'website/app.js'])")
     || !websiteBuild.includes("['rev-parse', '--is-shallow-repository']")
     || !websiteBuild.includes("['diff', '--name-only', '--']")
