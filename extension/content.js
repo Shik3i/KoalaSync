@@ -3634,6 +3634,10 @@
 
         // Step 3: Delta check — skip micro-seeks (HLS/DASH segment gaps, buffering, etc.)
         if (baseline !== null && delta < MIN_SEEK_DELTA) {
+            if (seekDebounceTimer) {
+                clearTimeout(seekDebounceTimer);
+                seekDebounceTimer = null;
+            }
             pendingSeekBaseline = null;
             pendingSeekBaselineAt = 0;
             recordPlaybackSample(video, current, now);
@@ -3831,6 +3835,7 @@
             video.addEventListener('waiting', handleWaiting);
             attachedVideos.add(video);
             video.dataset.koalaAttached = 'true';
+            if (!video.seeking) recordPlaybackSample(video);
             if (playerChanged) checkEpisodeTransition('player_changed');
             lastVideoSrc = video.currentSrc || video.src || null;
 
