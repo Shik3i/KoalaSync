@@ -102,13 +102,13 @@
     top: 100%;
     left: 0;
     right: 0;
-    font-size: 0.64rem;
+    font-size: 0.7rem;
     line-height: 1.25;
     font-weight: 400;
     margin: 0.3rem 0 0 0;
     max-width: none;
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .hero-mascot-container {
@@ -281,7 +281,7 @@ html.theme-light .koala-speech-bubble::after {
 .hero-text .cta-trust {
     margin-top: 1.45rem;
     margin-bottom: 0;
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 500;
     color: var(--text-muted);
     opacity: 0.85;
