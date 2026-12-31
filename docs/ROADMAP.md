@@ -38,6 +38,21 @@
 - **Plan:** A music mode of the extension that drives the `music.apple.com` and `open.spotify.com` web players, with a shared room queue on the relay (capability `music-v1`), per-peer track matching by title, artist and duration, and equal or DJ rooms derived from Host Control. Full plan and work packages: [MUSIC_SYNC.md](MUSIC_SYNC.md).
 - **Status:** Planned. Starts with a feasibility spike on both web players.
 
+### Timestamped cues service: drinking games & special moments
+
+- **Priority:** P3
+- **Category:** New Service / Watch-Along Events
+- **Background:** Builds on the synchronized **Scheduled Start / Countdown** feature (v3.7.0). Viewers want a dedicated way to pair movies and shows with curated timestamp events — both **special real-world clock moments** (e.g., aligning *The Lord of the Rings: The Fellowship of the Ring* so a specific moment like the fireworks hits exactly at midnight on New Year's Eve) and **drinking-game / watch-along cues** (e.g., showing a `CHEERS` KoalaSync in-video toast every time `"Harry"` is spoken in *Harry Potter*).
+- **Concept (initial sketch):**
+  - Dedicated lightweight service or curated pack catalog containing timestamped event lists (title/edition, timestamp, cue type, message such as `CHEERS`) plus optional anchor-moment presets that feed directly into Scheduled Start (*"hit this timestamp at HH:MM:SS"*).
+  - Reuse the existing KoalaSync in-video toast/HUD overlay (`toast-overlay.js`) to display synchronized callouts as playback reaches each timestamp.
+  - Keep it opt-in and privacy-first (no mandatory media fingerprinting or tracking; packs can be chosen manually per room or loaded locally).
+- **To be fleshed out later:**
+  - Service architecture and pack curation/submission workflow (and handling cut/edition offsets such as theatrical vs. extended or intro differences).
+  - Room-wide sync behavior (manual start offset calibration, host broadcast vs. local timestamp trigger).
+  - Optional spoiler protection, custom cue rules, and alert styling/controls.
+- **Status:** Planned (concept stage; detailed specification still to be written).
+
 ### Invite link with target URL for auto-redirect
 
 - **Priority:** P2

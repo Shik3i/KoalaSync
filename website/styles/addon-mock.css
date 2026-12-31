@@ -1724,3 +1724,76 @@ html.theme-light .ksm-done-cta {
         display: inline;
     }
 }
+
+/* --- Sync tab: Scheduled Start / Countdown (1:1 mirror of extension/popup.html) --- */
+.ksm-cd-card > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ksm-cd-badge {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ksm-badge-bg);
+    border: 1px solid var(--ksm-badge-border);
+    color: var(--ksm-accent);
+    font-size: 9.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+}
+
+.ksm-cd-badge[hidden] {
+    display: none;
+}
+
+.ksm-cd-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 7px;
+    background: var(--ksm-bg);
+    border: 1px solid var(--ksm-card-border);
+    margin-bottom: 7px;
+}
+
+.ksm-cd-mode {
+    border: 0;
+    border-radius: 5px;
+    padding: 4px 6px;
+    background: transparent;
+    color: var(--ksm-ink-muted);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ksm-cd-mode.is-active {
+    background: var(--ksm-accent);
+    color: var(--ksm-accent-ink);
+}
+
+.ksm-cd-display {
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--ksm-card-border);
+    background: var(--ksm-field);
+    color: var(--ksm-ink);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    letter-spacing: 0.04em;
+    margin-bottom: 7px;
+}
+
+.ksm-cd-btn {
+    width: 100%;
+    font-size: 11px;
+    padding: 7px 10px;
+}

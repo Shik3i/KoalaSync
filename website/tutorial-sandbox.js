@@ -156,7 +156,12 @@
             statusDrift: root.querySelector('[data-ksm-status-drift]'),
             statusState: root.querySelector('[data-ksm-status-state]'),
             hostOnlyToggle: root.querySelector('[data-ksm-setting="host-only"]'),
-            thresholdSelect: root.querySelector('[data-ksm-setting="threshold"]')
+            thresholdSelect: root.querySelector('[data-ksm-setting="threshold"]'),
+            cdCard: root.querySelector('[data-ksm-cd-card]'),
+            cdBadge: root.querySelector('[data-ksm-cd-badge]'),
+            cdDisplay: root.querySelector('[data-ksm-cd-display]'),
+            cdStartBtn: root.querySelector('[data-ksm-action="cd-start"]'),
+            cdModeBtns: root.querySelectorAll('[data-ksm-cd-mode]')
         };
 
         const showToast = (message) => {
@@ -736,6 +741,8 @@
             if (!keepRole) state.role = 'host';
             state.hostOnly = false;
             if (ui.hostOnlyToggle) ui.hostOnlyToggle.checked = false;
+            if (ui.cdBadge) ui.cdBadge.hidden = true;
+            if (ui.cdCard) ui.cdCard.open = false;
             jumpToStep(1);
         };
 
@@ -746,6 +753,8 @@
             state.autoTour = true;
             state.hostOnly = false;
             if (ui.hostOnlyToggle) ui.hostOnlyToggle.checked = false;
+            if (ui.cdBadge) ui.cdBadge.hidden = true;
+            if (ui.cdCard) ui.cdCard.open = false;
             jumpToStep(1);
 
             if (!await sleepTour(520, runId)) return;
@@ -966,6 +975,32 @@
                 state.autoSyncMs = ui.thresholdSelect.value;
                 showToast(t('setting-saved', ['Drift tolerance updated', 'Sync-Toleranz aktualisiert']));
                 render();
+            });
+        }
+
+        if (ui.cdModeBtns && ui.cdModeBtns.length) {
+            ui.cdModeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-ksm-cd-mode');
+                    ui.cdModeBtns.forEach(b => b.classList.toggle('is-active', b === btn));
+                    if (ui.cdDisplay) {
+                        ui.cdDisplay.textContent = mode === 'clock' ? '17:21:29' : 'T- 00:05:00';
+                    }
+                });
+            });
+        }
+
+        if (ui.cdStartBtn) {
+            ui.cdStartBtn.addEventListener('click', () => {
+                const activeMode = root.querySelector('[data-ksm-cd-mode].is-active')?.getAttribute('data-ksm-cd-mode') || 'relative';
+                const badgeText = activeMode === 'clock' ? 'T- 00:08:31' : 'T- 00:05:00';
+                if (ui.cdBadge) {
+                    ui.cdBadge.textContent = badgeText;
+                    ui.cdBadge.hidden = false;
+                }
+                showToast(`⏱ ${badgeText}`);
+                pushActivity('countdown', ['Countdown', 'Countdown'], '__you__', state.youTime);
+                triggerSyncPulse();
             });
         }
 
@@ -1749,7 +1784,8 @@
     const openGuideFromHash = () => {
         if (!window.location.hash) return;
         const hashId = window.location.hash.slice(1);
-        const target = document.getElementById(hashId === 'chat' ? 'guide-chat' : hashId);
+        const hashMap = { chat: 'guide-chat', countdown: 'guide-countdown' };
+        const target = document.getElementById(hashMap[hashId] || hashId);
         if (target && target.matches('details[data-ksm-guide]')) {
             target.open = true;
         }
