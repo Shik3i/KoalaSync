@@ -2940,6 +2940,28 @@
                 return true;
             } else if (action === EVENTS.SEEK) {
                 cancelPlayPauseCoalesce();
+                // Receiver-side micro-seek guard: a legacy peer (<3.7.1) relays
+                // its Emby/HLS 0.1-0.3s segment-gap nudges as real SEEKs. Applying
+                // those makes the room stutter/skip. A remote SEEK whose target
+                // is already within the relay threshold of our own playhead is a
+                // no-op for sync — ACK it but do not touch the player.
+                const seekVideoEl = findVideo();
+                const localNow = seekVideoEl ? getSyncCurrentTime(seekVideoEl) : null;
+                const remoteTarget = Number.isFinite(payload?.targetTime)
+                    ? payload.targetTime
+                    : (Number.isFinite(payload?.currentTime) ? payload.currentTime : null);
+                if (remoteTarget !== null && localNow !== null
+                    && Math.abs(remoteTarget - localNow) < MIN_SEEK_DELTA) {
+                    reportLog(`[Seek] Ignored remote SEEK within ${MIN_SEEK_DELTA}s of local position (target=${remoteTarget.toFixed(2)}s, local=${localNow.toFixed(2)}s) — likely micro-seek from a legacy peer`, 'warn');
+                    runtimeMessage({
+                        type: 'CMD_ACK',
+                        actionTimestamp: message.actionTimestamp,
+                        commandSenderId: message.commandSenderId
+                    }).catch(() => {});
+                    scheduleProactiveHeartbeat();
+                    sendResponse({ status: 'ok' });
+                    return true;
+                }
                 applyServerMediaAction(EVENTS.SEEK, payload, message)
                     .then(applied => sendResponse({ status: applied ? 'ok' : 'error' }));
                 return true;

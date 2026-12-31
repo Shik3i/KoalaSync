@@ -5,6 +5,13 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
+## [v3.7.3] — 2026-12-31
+
+### Fixed
+- **Extension: ignore remote micro-seeks from legacy peers** — A peer on an extension older than 3.7.1 still relays every Emby/HLS 0.1–0.3s segment-gap nudge as a real `SEEK`; receivers (including fixed 3.7.2 clients) applied those and stuttered/skipped every few seconds. Incoming remote SEEKs whose target already lies within the 2s relay threshold of the local playhead are now acknowledged without touching the player and logged as legacy micro-seeks.
+
+---
+
 ## [v3.7.2] — 2026-12-31
 
 ### Fixed

@@ -43,6 +43,8 @@ describe('3.7.2 content seek & playback guards', () => {
     it('drops stale trailing play/pause flushes when a remote command arrives', () => {
         const command = between(contentSource, "if (message.type === 'SERVER_COMMAND') {", "if (message.type === 'EPISODE_SYNC_V2') {");
         expect(command).toContain('cancelPlayPauseCoalesce();');
+        expect(command).toContain('Ignored remote SEEK within');
+        expect(command).toContain('Math.abs(remoteTarget - localNow) < MIN_SEEK_DELTA');
         const canonical = between(contentSource, 'async function applyCanonicalMediaState', 'function pollSeekReady');
         expect(canonical).toContain('cancelPlayPauseCoalesce();');
     });
