@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Technische verbindingslogboeken voor debuggen",
   "BTN_CLEAR": "WISSEN",
   "BTN_CLEAR_TOOLTIP": "Logboekuitvoer wissen",
+  "BTN_CLEAR_CONFIRM": "Klik opnieuw om te wissen",
   "LABEL_GITHUB": "GitHub-repository",
   "BTN_ONBOARDING_SKIP": "Overslaan",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Sla de tutorial over",

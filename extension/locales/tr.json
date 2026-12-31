@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Hata ayıklama için teknik bağlantı günlükleri",
   "BTN_CLEAR": "TEMİZLE",
   "BTN_CLEAR_TOOLTIP": "Günlük çıktısını temizle",
+  "BTN_CLEAR_CONFIRM": "Temizlemek için tekrar tıklayın",
   "LABEL_GITHUB": "GitHub Deposu",
   "BTN_ONBOARDING_SKIP": "Atla",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Eğitimi atla",

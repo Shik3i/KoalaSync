@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Registros de conexión para solucionar problemas.",
   "BTN_CLEAR": "Limpiar",
   "BTN_CLEAR_TOOLTIP": "Borra el registro actual.",
+  "BTN_CLEAR_CONFIRM": "Haz clic de nuevo para borrar",
   "LABEL_GITHUB": "Repositorio de GitHub",
   "BTN_ONBOARDING_SKIP": "Omitir",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Saltar el tutorial.",

@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Технические системные сообщения подключения",
   "BTN_CLEAR": "ОЧИСТИТЬ",
   "BTN_CLEAR_TOOLTIP": "Очистить вывод логов",
+  "BTN_CLEAR_CONFIRM": "Нажмите ещё раз, чтобы очистить",
   "LABEL_GITHUB": "Репозиторий GitHub",
   "BTN_ONBOARDING_SKIP": "Пропустить",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Пропустить руководство",

@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Журнали технічного підключення для налагодження",
   "BTN_CLEAR": "Очистити",
   "BTN_CLEAR_TOOLTIP": "Очистити журнал",
+  "BTN_CLEAR_CONFIRM": "Натисніть ще раз, щоб очистити",
   "LABEL_GITHUB": "Репозиторій GitHub",
   "BTN_ONBOARDING_SKIP": "Пропустити",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Пропустити підручник",

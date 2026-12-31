@@ -132,8 +132,9 @@
 
     // --- Seek Relay Filtering ---
     // Minimum seek delta (seconds) to report. Prevents HLS/DASH buffering micro-seeks
-    // from being relayed to peers as user-initiated seeks.
-    const MIN_SEEK_DELTA = 2.0;
+    // from being relayed to peers as user-initiated seeks. Kept at 1s max — real
+    // user seeks of 1s+ must never be swallowed.
+    const MIN_SEEK_DELTA = 1.0;
     const MAX_SEEK_PROJECTION_SEC = 2.0;
     // Remote seeks can be snapped to the nearest keyframe (GOP can span several
     // seconds on HLS/Emby/Jellyfin). A strict 1s window made the seek echo back

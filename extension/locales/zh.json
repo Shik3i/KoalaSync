@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "用于调试的技术连接日志",
   "BTN_CLEAR": "清除",
   "BTN_CLEAR_TOOLTIP": "清除日志输出",
+  "BTN_CLEAR_CONFIRM": "再次点击以清除",
   "LABEL_GITHUB": "GitHub 存储库",
   "BTN_ONBOARDING_SKIP": "跳过",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "跳过教程",

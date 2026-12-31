@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Technical connection logs for debugging",
   "BTN_CLEAR": "CLEAR",
   "BTN_CLEAR_TOOLTIP": "Clear log output",
+  "BTN_CLEAR_CONFIRM": "Click again to clear",
   "LABEL_GITHUB": "GitHub Repository",
   "BTN_ONBOARDING_SKIP": "Skip",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Skip the tutorial",

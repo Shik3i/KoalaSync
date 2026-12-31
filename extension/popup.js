@@ -2787,7 +2787,25 @@ if (elements.remoteSeekFiveMin) {
     elements.remoteSeekFiveMin.addEventListener('click', () => simulateRemoteSeek({ targetTime: 300 }));
 }
 
+let clearLogsArmed = false;
+let clearLogsArmTimer = null;
+function resetClearLogsArmed() {
+    clearLogsArmed = false;
+    if (clearLogsArmTimer) { clearTimeout(clearLogsArmTimer); clearLogsArmTimer = null; }
+    if (!elements.clearLogs) return;
+    elements.clearLogs.textContent = getMessage('BTN_CLEAR');
+    elements.clearLogs.style.color = '';
+}
 elements.clearLogs.addEventListener('click', () => {
+    // Two-step confirmation: a single stray click must never wipe the logs.
+    if (!clearLogsArmed) {
+        clearLogsArmed = true;
+        elements.clearLogs.textContent = getMessage('BTN_CLEAR_CONFIRM');
+        elements.clearLogs.style.color = 'var(--danger)';
+        clearLogsArmTimer = setTimeout(resetClearLogsArmed, 4000);
+        return;
+    }
+    resetClearLogsArmed();
     chrome.runtime.sendMessage({ type: 'CLEAR_LOGS' }, () => {
         elements.logList.innerHTML = '';
     });
@@ -3254,27 +3272,8 @@ elements.copyLogs.addEventListener('click', () => {
             elements.copyLogs.textContent = getMessage('TOAST_LOGS_COPIED');
             setTimeout(() => { elements.copyLogs.textContent = original; }, 2000);
 
-            // Construct rich multiline toast summary
-            const verStr = safe(status.version, '?');
-            const logsCount = logs.length;
-            const historyCount = history.length;
-            const peersCount = Array.isArray(status.peers) ? status.peers.length : 0;
-
-            let summary = `📋 Debug Report Copied!\n`;
-            summary += `• Version: v${verStr}\n`;
-            summary += `• System Logs: ${logsCount} entries\n`;
-            summary += `• Sync Actions: ${historyCount} captured\n`;
-            if (status.roomId) {
-                summary += `• Peers in Room: ${peersCount}\n`;
-            }
-            if (rawVideo && vs.found) {
-                const stateStr = vs.paused === true ? 'Paused' : (vs.paused === false ? 'Playing' : 'Unknown');
-                const timeStr = typeof vs.currentTime === 'number' ? `${Math.round(vs.currentTime)}s` : '?';
-                summary += `• Video: ${stateStr} at ${timeStr}\n`;
-            }
-            summary += `Paste it in markdown to view!`;
-
-            showToast(summary, 'success', 5000);
+            // Short confirmation only — the report itself is already on the clipboard.
+            showToast(getMessage('TOAST_LOGS_COPIED'), 'success', 2000);
         }).catch(() => {
             showToast(getMessage('TOAST_COPY_FAILED'), 'error');
         });

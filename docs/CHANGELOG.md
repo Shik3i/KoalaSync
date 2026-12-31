@@ -5,6 +5,15 @@ All notable changes to the KoalaSync browser extension and relay server.
 
 ---
 
+## [v3.7.4] — 2026-12-31
+
+### Fixed
+- **Extension: seek threshold lowered to 1s** — `MIN_SEEK_DELTA` is now 1.0s (was 2.0s) for the local micro-seek filter, remote-seek guard and drift checks, so real user seeks of 1s+ are never swallowed while 0.1–0.3s Emby HLS buffer-hole nudges stay filtered.
+- **Extension: shorter copy-logs toast** — copying the debug report now only shows "Copied!" (2s) instead of a multi-line summary.
+- **Extension: confirm before clearing logs** — first click on *Clear* arms a red "Click again to clear" state for 4s; only a second click clears the log output. Localized in all 15 languages.
+
+---
+
 ## [v3.7.3] — 2026-12-31
 
 ### Fixed

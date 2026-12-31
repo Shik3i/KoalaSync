@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Journaux techniques pour le débogage de la connexion",
   "BTN_CLEAR": "EFFACER",
   "BTN_CLEAR_TOOLTIP": "Effacer la sortie des journaux",
+  "BTN_CLEAR_CONFIRM": "Cliquez à nouveau pour effacer",
   "LABEL_GITHUB": "Dépôt GitHub",
   "BTN_ONBOARDING_SKIP": "Passer",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Passer le didacticiel",

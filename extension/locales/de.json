@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Technische Verbindungsprotokolle zur Fehlersuche",
   "BTN_CLEAR": "LEEREN",
   "BTN_CLEAR_TOOLTIP": "Protokollausgabe leeren",
+  "BTN_CLEAR_CONFIRM": "Erneut klicken zum Leeren",
   "LABEL_GITHUB": "GitHub-Repository",
   "BTN_ONBOARDING_SKIP": "Überspringen",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Einführung überspringen",

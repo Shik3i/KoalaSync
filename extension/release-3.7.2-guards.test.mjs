@@ -20,6 +20,7 @@ function between(source, startNeedle, endNeedle) {
 describe('3.7.2 content seek & playback guards', () => {
     it('keeps keyframe-snapped remote seeks from echoing back', () => {
         expect(contentSource).toContain('const EXPECTED_SEEK_TOLERANCE_SEC = 5.0;');
+        expect(contentSource).toContain('const MIN_SEEK_DELTA = 1.0;');
         const seeked = between(contentSource, 'const handleSeeked = event => {', 'const handleSeeking = event => {');
         const seeking = between(contentSource, 'const handleSeeking = event => {', 'let lastVideoSrc = undefined;');
         expect(seeked).toContain('Math.abs(current - expectedSeekTime) < EXPECTED_SEEK_TOLERANCE_SEC');

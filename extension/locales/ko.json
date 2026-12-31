@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "디버깅용 기술 연결 로그",
   "BTN_CLEAR": "지우기",
   "BTN_CLEAR_TOOLTIP": "로그 출력 지우기",
+  "BTN_CLEAR_CONFIRM": "다시 클릭하여 지우기",
   "LABEL_GITHUB": "GitHub 저장소",
   "BTN_ONBOARDING_SKIP": "건너뛰기",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "튜토리얼 건너뛰기",

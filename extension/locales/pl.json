@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Logi połączenia technicznego do debugowania",
   "BTN_CLEAR": "WYCZYŚĆ",
   "BTN_CLEAR_TOOLTIP": "Wyczyść dane wyjściowe logów",
+  "BTN_CLEAR_CONFIRM": "Kliknij ponownie, aby wyczyścić",
   "LABEL_GITHUB": "Repozytorium GitHub",
   "BTN_ONBOARDING_SKIP": "Pomiń",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Pomiń samouczek",

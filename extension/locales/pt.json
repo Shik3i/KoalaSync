@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Registos técnicos para depuração",
   "BTN_CLEAR": "LIMPAR",
   "BTN_CLEAR_TOOLTIP": "Limpar os registos",
+  "BTN_CLEAR_CONFIRM": "Clique novamente para limpar",
   "LABEL_GITHUB": "Repositório GitHub",
   "BTN_ONBOARDING_SKIP": "Saltar",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Saltar o tutorial",

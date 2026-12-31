@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "Log tecnici per il debug",
   "BTN_CLEAR": "PULISCI",
   "BTN_CLEAR_TOOLTIP": "Cancella i log",
+  "BTN_CLEAR_CONFIRM": "Fai clic di nuovo per cancellare",
   "LABEL_GITHUB": "Repository GitHub",
   "BTN_ONBOARDING_SKIP": "Salta",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "Salta il tutorial",

@@ -141,6 +141,7 @@
   "LABEL_LOGS_TOOLTIP": "デバッグ用の技術接続ログ",
   "BTN_CLEAR": "消去",
   "BTN_CLEAR_TOOLTIP": "ログ出力をクリア",
+  "BTN_CLEAR_CONFIRM": "もう一度クリックしてクリア",
   "LABEL_GITHUB": "GitHubリポジトリ",
   "BTN_ONBOARDING_SKIP": "スキップ",
   "BTN_ONBOARDING_SKIP_TOOLTIP": "チュートリアルをスキップ",
