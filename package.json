@@ -28,7 +28,7 @@
   "devDependencies": {
     "@playwright/test": "^1.62.0",
     "@vitest/coverage-v8": "^4.1.12",
-    "addons-linter": "^10.14.0",
+    "addons-linter": "^10.18.0",
     "archiver": "^8.0.0",
     "cheerio": "^1.2.0",
     "esbuild": "^0.28.1",
@@ -44,7 +44,7 @@
     "brace-expansion": "5.0.12",
     "brotli": ">=1.2.1",
     "fast-uri": ">=3.1.9",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "minimatch": ">=11.0.25",
     "postcss": "8.5.30",
     "css-what": "8.1.0"
